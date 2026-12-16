@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import secure %}
+{% block title %}Import items{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">Import items</h1>{% include "partials/desk_nav.html" %}
+  {% if error %}<div class="summary" tabindex="-1" autofocus data-summary><h2 class="summary__title">Nothing was imported</h2><p>{{ error }}</p></div>{% endif %}
+  {% if rows is none %}
+  <p class="lead">Add many items at once from a CSV spreadsheet. You will see a preview before anything is saved.</p>
+  <p>The first row names the columns: {{ columns|join(", ") }}. Only name, shelf and quantity are required. <a class="link" href="/desk/import/sample.csv">Download a sample to fill in</a>.</p>
+  <form class="form" action="/desk/import" method="post" enctype="multipart/form-data">{{ secure(form_token()) }}
+    <div class="field"><label class="field__label" for="file">CSV file</label><input class="input" id="file" name="file" type="file" accept=".csv,text/csv" required></div>
+    <button class="button button--main" type="submit">Preview the file</button></form>
+  {% else %}
+  <h2 class="heading">Preview</h2>
+  <p>{{ good|plural("row") }} ready to add. {% if rows|length > good %}{{ (rows|length - good)|plural("row") }} with errors will be left out.{% endif %}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Preview of the file"><table class="table">
+    <thead><tr><th scope="col">Row</th><th scope="col">Name</th><th scope="col">Shelf</th><th scope="col">Quantity</th><th scope="col">Result</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.number }}</td><th scope="row">{{ row.shown.name or "No name" }}</th><td>{{ row.shown.shelf or "None" }}</td><td>{{ row["values"].quantity if row["values"].quantity != "" else "None" }}</td>
+      <td>{% if row.errors %}<ul class="plain-list">{% for text in row.errors.values() %}<li class="field__error">{{ text }}</li>{% endfor %}</ul>{% else %}Ready{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <form action="/desk/import" method="post" data-once>{{ secure(form_token()) }}<input type="hidden" name="text" value="{{ text }}"><input type="hidden" name="confirm" value="1">
+    <div class="actions">{% if good %}<button class="button button--main" type="submit">Add {{ good|plural("item") }}</button>{% endif %}<a class="button" href="/desk/import">Choose another file</a></div></form>
+  {% endif %}
+</div>
+{% endblock %}

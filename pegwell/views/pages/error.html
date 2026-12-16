@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import art %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <div class="lost">
+    <div class="lost__peg">{{ art("table", "peg__outline") }}</div>
+    <div><h1 class="title">{{ title }}</h1><p class="lead">{{ explanation }}</p>
+      <div class="actions"><a class="button button--main" href="/board">Go to the board</a> <a class="button" href="/">Go to the home page</a></div></div>
+  </div>
+</div>
+{% endblock %}

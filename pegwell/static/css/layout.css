@@ -1,0 +1,68 @@
+/* The frame around every page: header, menu, main, footer and the shared column. */
+@layer layout {
+  .page { min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
+  /* The board keeps its ruler fixed at the bottom, so leave room under the last row. */
+  .page--docked { padding-bottom: 11rem; }
+  :root:has(.page--docked) { scroll-padding-block: 6rem 12rem; }
+  .main { flex: 1; width: 100%; }
+
+  .section { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding: 4rem var(--gutter) 0; }
+  .section:last-child { padding-bottom: 5rem; }
+  .section--top { padding-top: 2.5rem; }
+  .section--top > section { margin-top: 2.5rem; }
+  .section--top > p { margin-bottom: 1rem; }
+  .section--narrow, .section--text { max-width: calc(48rem + 2 * var(--gutter)); margin-inline: max(0px, (100% - var(--page) - 2 * var(--gutter)) / 2); }
+
+  .skip-link { position: absolute; left: 1rem; top: -6rem; z-index: 20; padding: 0.75rem 1rem; background: var(--yellow); color: var(--ink); border-radius: var(--round-press); }
+  .skip-link:focus { top: 0.75rem; position: absolute; }
+
+  .header { background: var(--floor); }
+  .header__inner { max-width: calc(var(--page) + 2 * var(--gutter)); min-height: 4.5rem; margin-inline: auto; padding: 0.5rem var(--gutter); display: flex; align-items: center; gap: 0.5rem 2rem; flex-wrap: wrap; }
+  .header__tools { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+  .header__sign-in { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; color: var(--ink); font-weight: 700; }
+  .wordmark { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--ink); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; text-decoration: none; }
+  .wordmark__mark { width: 2rem; height: 2rem; }
+
+  .menu__list { display: flex; gap: 0.25rem; }
+  .menu__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.25rem 0.75rem; color: var(--ink); text-decoration: none; border-radius: var(--round-press); }
+  .menu__link:hover { text-decoration: underline; }
+  .menu__link[aria-current] { font-weight: 700; background: var(--mist); }
+
+  .footer { margin-top: auto; border-top: 1px solid var(--line); }
+  .footer__inner { max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding: 1.5rem var(--gutter); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: center; justify-content: space-between; }
+  .footer__links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .footer__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
+  .footer__note { color: var(--slate); font-size: var(--size-small); }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (max-width: 63.99em) { .header__inner { column-gap: 0.75rem; } .menu__link { padding-inline: 0.5rem; } }
+
+  /* On phones the main menu becomes a bar along the bottom. */
+  @media (max-width: 47.99em) {
+    :root { --gutter: 1rem; }
+    .page { padding-bottom: 4rem; }
+    .page--docked { padding-bottom: 15rem; }
+    .menu { position: fixed; inset: auto 0 0; z-index: 10; background: var(--paper); border-top: 1px solid var(--line); }
+    .menu__list { gap: 0; }
+    .menu__item { flex: 1; }
+    .menu__link { width: 100%; min-height: 4rem; padding: 0.25rem; justify-content: center; text-align: center; font-size: var(--size-small); line-height: 1.2; border-radius: 0; }
+    .header__inner { min-height: 4rem; gap: 0.25rem; }
+    .header__tools { gap: 0; }
+    .wordmark { font-size: 1.375rem; gap: 0.5rem; }
+    :root:has(.menu) { scroll-padding-bottom: 5rem; }
+    :root:has(.page--docked) { scroll-padding-bottom: 16rem; }
+  }
+
+  /* Very short screens, such as a laptop zoomed to 400%: nothing stays stuck on top of the page. */
+  @media (max-height: 32em) {
+    .menu { position: static; order: 3; width: 100%; border: 0; background: none; }
+    .menu__list { flex-wrap: wrap; }
+    .page, .page--docked { padding-bottom: 0; }
+    :root:has(.menu), :root:has(.page--docked) { scroll-padding-block: 0; }
+  }
+
+  @media print {
+    .header, .footer, .no-print, .skip-link { display: none; }
+  }
+}

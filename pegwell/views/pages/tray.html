@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import tile, secure %}
+{% block title %}Review request{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">Review request</h1>
+  {% if error %}<div class="summary" tabindex="-1" autofocus data-summary><h2 class="summary__title">Not reserved yet</h2><p>{{ error }}</p></div>{% endif %}
+  {% if not lines %}
+  <p class="lead">Your tray is empty.</p>
+  <p><a class="button button--main" href="/board">See what is free</a></p>
+  {% else %}
+  <form class="tray-form" action="/tray/update" method="post">
+    {{ secure(form_token()) }}
+    <div class="tray-form__dates">
+      <div class="field"><label class="field__label" for="from">Pick up</label>
+        <input class="input" id="from" name="from" type="date" min="{{ today }}" value="{{ tray['from'] }}" required></div>
+      <div class="field"><label class="field__label" for="to">Return</label>
+        <input class="input" id="to" name="to" type="date" min="{{ today }}" value="{{ tray['to'] }}" required></div>
+    </div>
+    <ul class="lines">
+      {% for line in lines %}
+      <li class="lines__row">
+        {{ tile(line["item"].art, "small") }}
+        <div class="lines__what">
+          <h2 class="group-title"><a class="link" href="/items/{{ line['item'].slug }}?from={{ tray['from'] }}&amp;to={{ tray['to'] }}">{{ line["item"].name }}</a></h2>
+          {% if line.short %}
+          <p class="field__error" id="short-{{ line['item'].id }}">{{ line.short }} short. {{ line.free }} free on these dates.</p>
+          {% if line.windows %}<p class="small">Enough are free {% for start, end in line.windows %}{{ start|date_range(end) }}{{ " and " if not loop.last }}{% endfor %}.</p>{% endif %}
+          {% if line.stand_ins %}<p class="small">You could use {% for other in line.stand_ins %}<a class="link" href="/items/{{ other.slug }}?from={{ tray['from'] }}&amp;to={{ tray['to'] }}">{{ other.name|lower }}</a>{{ " or " if not loop.last }}{% endfor %} instead.</p>{% endif %}
+          {% else %}<p class="small">{{ line.free }} free on these dates</p>{% endif %}
+        </div>
+        <div class="field"><label class="field__label" for="quantity-{{ line['item'].id }}">How many<span class="visually-hidden"> of {{ line["item"].name }}</span></label>
+          <input class="input input--count{{ ' input--wrong' if line.short }}" id="quantity-{{ line['item'].id }}" name="quantity-{{ line['item'].id }}" type="number" inputmode="numeric" min="0" max="{{ line['item'].quantity }}" value="{{ line.quantity }}"{% if line.short %} aria-describedby="short-{{ line['item'].id }}"{% endif %}></div>
+        <button class="button" name="remove" value="{{ line['item'].id }}">Remove<span class="visually-hidden"> {{ line["item"].name }}</span></button>
+      </li>
+      {% endfor %}
+    </ul>
+    <button class="button" type="submit">Update tray</button>
+  </form>
+  <section class="finish" aria-labelledby="finish-title">
+    <h2 class="heading" id="finish-title">Send it</h2>
+    {% if not can_reserve %}
+    <p>Fix the items marked short, then reserve. Nothing is held until you do.</p>
+    {% elif user %}
+    <form class="finish__form" action="/tray/reserve" method="post" data-once>
+      {{ secure(form_token(), form_key()) }}
+      <div class="field"><label class="field__label" for="purpose">What is it for?</label>
+        <p class="field__hint" id="purpose-hint">This helps the steward. You can leave it blank.</p>
+        <input class="input" id="purpose" name="purpose" maxlength="200" aria-describedby="purpose-hint"></div>
+      <button class="button button--main" type="submit">Reserve {{ lines|length|plural("item") }}</button>
+    </form>
+    {% else %}
+    <p>Sign in to reserve. Your tray will be kept.</p>
+    <p><a class="button button--main" href="/sign-in?next=/tray">Sign in to reserve {{ lines|length|plural("item") }}</a></p>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

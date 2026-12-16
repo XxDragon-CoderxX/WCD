@@ -125,6 +125,8 @@ def _add_loan(conn: sqlite3.Connection, loan: DemoLoan, number: int, user: int, 
               items: dict[str, int], today: date) -> None:
     pickup, back = today + timedelta(days=loan.pickup), today + timedelta(days=loan.back)
     asked = min(pickup - timedelta(days=9), today - timedelta(days=2))
+    # Spread the asking dates out, so "asked first" is easy to see on the desk.
+    asked -= timedelta(days=(len(DEMO_LOANS) - number) % 3)
     request = db.run(conn, "add_request", user_id=user, purpose=loan.purpose,
                      pickup=pickup.isoformat(), back=back.isoformat(), status=loan.status,
                      at=f"{asked} {8 + number // 4:02}:{number % 4 * 15:02}:00",

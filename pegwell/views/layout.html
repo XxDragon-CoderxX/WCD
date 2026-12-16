@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"
+  {%- if display.large %} data-text="large"{% endif %}
+  {%- if display.contrast %} data-contrast="high"{% endif %}
+  {%- if display.still %} data-motion="less"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Pegwell</title>
+  <meta name="description" content="Pegwell is the shared equipment board for local nonprofits.">
+  <meta name="theme-color" content="#1F5C4D">
+  <link rel="icon" href="/static/art/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages.css">
+  <script type="module" src="/static/js/main.js"></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="page {% block page_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  {% include "partials/header.html" %}
+  <main class="main" id="main" tabindex="-1">
+    {% include "partials/messages.html" %}
+    {% block main %}{% endblock %}
+  </main>
+  {% include "partials/footer.html" %}
+  <div class="toast" id="live" role="status" aria-live="polite"></div>
+</body>
+</html>

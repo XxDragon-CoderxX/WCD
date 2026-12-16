@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import tile, secure, source_note %}
+{% block title %}Your pull list{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/plan.js"></script>{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">Your pull list</h1>
+  <p class="lead">{{ kind }} for {{ event.people }}, {{ "outdoors" if event.outdoors else "indoors" }}, {{ "with food" if event.food else "no food" }}. {{ event.pickup|date_range(event.back) }}.</p>
+  <p class="no-print"><a class="link" href="{{ url_for('plan.plan', step=1, **answers) }}">Change your answers</a></p>
+  {% if error %}<div class="summary" tabindex="-1" autofocus data-summary><h2 class="summary__title">Not reserved yet</h2><p>{{ error }}</p></div>{% endif %}
+  <form action="/plan/reserve" method="post" data-pull-list data-once>
+    {{ secure(form_token(), form_key()) }}
+    {% for name, value in answers.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <ul class="lines">
+      {% for line in lines %}
+      <li class="lines__row">
+        {{ tile(line.art, "small") }}
+        <div class="lines__what">
+          <h2 class="group-title">{{ line.name }}</h2>
+          <p>{{ line.reason }}</p>
+          <p class="small">{% if line.source %}{{ source_note(line.source_url, line.source_name, line.source_locator) }}{% else %}House rule{% endif %}</p>
+          {% if line.short %}<p class="field__error" id="short-{{ line.id }}">{{ line.short }} short. {{ line.fix }}</p>{% endif %}
+        </div>
+        <p class="lines__numbers"><strong>{{ line.needed }} needed</strong><br>{{ line.free }} free</p>
+        <div class="field"><label class="field__label" for="quantity-{{ line.id }}">Reserve<span class="visually-hidden"> this many: {{ line.name }}</span></label>
+          <input class="input input--count" id="quantity-{{ line.id }}" name="quantity-{{ line.id }}" type="number" inputmode="numeric" min="0" max="{{ line.owned }}" value="{{ line.take }}"{% if line.short %} aria-describedby="short-{{ line.id }}"{% endif %} data-pull-quantity></div>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="actions no-print">
+      <button class="button button--main" type="submit">{{ "Reserve" if user else "Sign in to reserve" }} <span data-pull-count>{{ count|plural("item") }}</span></button>
+      <button class="button" type="button" data-print hidden>Print the list</button>
+    </div>
+  </form>
+  <p class="small">Planning help, not legal or safety advice. Check your venue's rules.</p>
+</div>
+{% endblock %}

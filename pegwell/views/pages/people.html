@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import field, secure %}
+{% block title %}People{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">People</h1>{% include "partials/desk_nav.html" %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Accounts"><table class="table"><thead><tr><th scope="col">Name</th><th scope="col">Group</th><th scope="col">Email</th><th scope="col">Role</th></tr></thead>
+    <tbody>{% for p in people %}<tr><th scope="row">{{ p.name }}</th><td>{{ p.organization }}</td><td>{{ p.email }}</td><td>{{ p.role|capitalize }}</td></tr>{% endfor %}</tbody></table></div>
+  <section class="section--narrow" aria-labelledby="add-title"><h2 class="heading" id="add-title">Add a person</h2>
+    {% if error %}<div class="summary" tabindex="-1" autofocus data-summary><h3 class="summary__title">Not added yet</h3><p>{{ error }}</p></div>{% endif %}
+    <form class="form" action="/desk/people" method="post" novalidate data-once>{{ secure(form_token()) }}
+      {{ field("name", "Name", values.get("name", "")) }}{{ field("organization", "Organization", values.get("organization", "")) }}{{ field("email", "Email", values.get("email", ""), "email") }}
+      {{ field("password", "First password", "", "password", hint="Use 10 characters or more. They can change it after signing in.", autocomplete="new-password") }}
+      <fieldset class="choices"><legend class="choices__legend">Role</legend>
+        <label class="check"><input class="check__box" type="radio" name="role" value="borrower"{% if values.get("role") != "steward" %} checked{% endif %}> Borrower</label>
+        <label class="check"><input class="check__box" type="radio" name="role" value="steward"{% if values.get("role") == "steward" %} checked{% endif %}> Steward</label></fieldset>
+      <button class="button button--main" type="submit">Add a person</button></form></section>
+</div>
+{% endblock %}

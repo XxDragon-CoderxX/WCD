@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import secure, field %}
+{% block title %}My loans{% endblock %}
+{% macro items(loan) %}
+<ul class="plain-list">{% for line in loan.lines %}<li>{{ line.name }}, {{ line.quantity }}{% if loan.request.status == "out" and line.still_out < line.quantity %}, {{ line.still_out }} still out{% endif %}</li>{% endfor %}</ul>
+{% endmacro %}
+{% macro card(loan) %}
+{% set r = loan.request %}
+<li class="loan">
+  <div class="loan__head">
+    <h3 class="group-title">{{ r.purpose or "Loan" }}</h3>
+    <p class="status{{ ' status--late' if r.status == 'out' and loan.days_late }}">
+      {%- if r.status == "out" and loan.days_late %}{{ loan.days_late|plural("day") }} late
+      {%- elif r.status == "out" %}Out, return {{ r.return_date|long_date }}
+      {%- elif r.status == "waiting" %}Waiting for the steward
+      {%- elif r.status == "approved" %}Approved, pick up {{ r.pickup_date|long_date }}
+      {%- else %}{{ r.status|capitalize }}{% endif -%}
+    </p>
+  </div>
+  <p>{{ r.pickup_date|date_range(r.return_date) }}</p>
+  {{ items(loan) }}
+  {% if r.status == "declined" %}<p>The steward said: {{ r.decline_reason }}</p>{% endif %}
+  {% if r.status in ("waiting", "approved", "out") %}
+  <div class="loan__tools">
+    <a class="button" href="/loans/{{ r.id }}/calendar.ics">Add to calendar<span class="visually-hidden">: {{ r.purpose }}</span></a>
+    {% if r.status != "waiting" %}
+    <details class="more"><summary class="more__button">Ask for more time</summary>
+      <form class="more__form" action="/loans/{{ r.id }}/more-time" method="post" data-once>{{ secure(form_token()) }}
+        {{ field("to", "New return date", "", "date", min=[today|string, r.return_date]|max, required=true, id="more-%d" % r.id, hint="Granted right away if no other group needs the items.") }}
+        <button class="button button--main" type="submit">Ask for more time</button></form></details>
+    <details class="more"><summary class="more__button">Report a problem</summary>
+      <form class="more__form" action="/loans/{{ r.id }}/problem" method="post" data-once>{{ secure(form_token()) }}
+        {{ field("text", "What is wrong?", required=true, id="problem-%d" % r.id) }}
+        <button class="button button--main" type="submit">Report a problem</button></form></details>
+    {% endif %}
+    {% if r.status != "out" %}
+    <details class="more"><summary class="more__button">Cancel</summary>
+      <form class="more__form" action="/loans/{{ r.id }}/cancel" method="post" data-once>{{ secure(form_token()) }}
+        <p>This gives up the items so another group can use them.</p>
+        <button class="button" type="submit">Cancel this loan</button></form></details>
+    {% endif %}
+  </div>
+  {% endif %}
+</li>
+{% endmacro %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">My loans</h1>
+  {% include "partials/notices.html" %}
+  {% if not (out or upcoming or past) %}
+  <p class="lead">Nothing borrowed yet. <a class="link" href="/board">See what is free this weekend.</a></p>
+  {% else %}
+  <section aria-labelledby="out-title"><h2 class="heading" id="out-title">Out now</h2>
+    {% if out %}<ul class="loans">{% for loan in out %}{{ card(loan) }}{% endfor %}</ul>{% else %}<p>Nothing is out.</p>{% endif %}</section>
+  <section aria-labelledby="upcoming-title"><h2 class="heading" id="upcoming-title">Upcoming</h2>
+    {% if upcoming %}<ul class="loans">{% for loan in upcoming %}{{ card(loan) }}{% endfor %}</ul>{% else %}<p>Nothing is reserved. <a class="link" href="/board">See what is free.</a></p>{% endif %}</section>
+  {% endif %}
+  {% if waitlist %}
+  <section aria-labelledby="wait-title"><h2 class="heading" id="wait-title">Waitlist</h2>
+    <ul class="loans">{% for w in waitlist %}<li class="loan"><h3 class="group-title">{{ w.name }}</h3><p>{{ w.quantity }} wanted, {{ w.pickup_date|date_range(w.return_date) }}. We will tell you here if that opens up.</p>
+      <form action="/waitlist/leave" method="post">{{ secure(form_token()) }}<input type="hidden" name="id" value="{{ w.id }}"><button class="button" type="submit">Leave the waitlist<span class="visually-hidden"> for {{ w.name }}</span></button></form></li>{% endfor %}</ul></section>
+  {% endif %}
+  {% if past %}<section aria-labelledby="past-title"><h2 class="heading" id="past-title">Past</h2><ul class="loans">{% for loan in past %}{{ card(loan) }}{% endfor %}</ul></section>{% endif %}
+</div>
+{% endblock %}

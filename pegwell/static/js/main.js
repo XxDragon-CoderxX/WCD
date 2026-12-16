@@ -1,0 +1,85 @@
+// Loaded on every page: menus, steppers, double-tap protection and messages.
+
+import { announce } from "./announce.js";
+
+// A drop-down menu closes with Escape or a press outside it.
+function setUpMenus() {
+  const menus = [...document.querySelectorAll("[data-drop]")];
+  document.addEventListener("click", (event) => {
+    for (const menu of menus) {
+      if (!menu.contains(event.target)) menu.open = false;
+    }
+  });
+  for (const menu of menus) {
+    menu.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    });
+  }
+}
+
+// Plus and minus buttons beside a number. Hidden until this script is running.
+export function setUpSteppers(root = document) {
+  for (const stepper of root.querySelectorAll("[data-stepper]")) {
+    const input = stepper.querySelector("input");
+    for (const button of stepper.querySelectorAll("[data-step]")) {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const next = Number(input.value || 0) + Number(button.dataset.step);
+        const lowest = Math.max(1, Number(input.min));
+        input.value = Math.min(Math.max(next, lowest), Number(input.max));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        announce(input.value);
+      });
+    }
+  }
+}
+
+// Ignore a second press while the first is still being sent. The server also checks.
+function setUpOnce() {
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!form.matches("[data-once]")) return;
+    if (form.dataset.sent) {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.sent = "yes";
+    event.submitter?.setAttribute("aria-busy", "true");
+  });
+  // Coming back with the Back button should leave the form usable.
+  window.addEventListener("pageshow", () => {
+    for (const form of document.querySelectorAll("[data-sent]")) {
+      delete form.dataset.sent;
+      form.querySelector("[aria-busy]")?.removeAttribute("aria-busy");
+    }
+  });
+}
+
+// On a phone the desk menu scrolls sideways, so bring the current page into view.
+function showCurrentTab() {
+  const link = document.querySelector(".sub-menu__link[aria-current]");
+  if (link) link.closest(".sub-menu").scrollLeft = link.offsetLeft - 60;
+}
+
+function setUpPrint() {
+  for (const button of document.querySelectorAll("[data-print]")) {
+    button.hidden = false;
+    button.addEventListener("click", () => window.print());
+  }
+}
+
+// Read out the message shown at the top of the page, and move to an error summary.
+function greet() {
+  const messages = [...document.querySelectorAll("[data-message]")].map((m) => m.textContent.trim());
+  if (messages.length) announce(messages.join(" "));
+  document.querySelector("[data-summary]")?.focus();
+}
+
+setUpMenus();
+showCurrentTab();
+setUpSteppers();
+setUpOnce();
+setUpPrint();
+greet();

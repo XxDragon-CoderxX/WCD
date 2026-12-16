@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import tile %}
+{% block title %}Items{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">Items</h1>{% include "partials/desk_nav.html" %}
+  <p><a class="button button--main" href="/desk/items/new">Add an item</a></p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="All items">
+  <table class="table"><thead><tr><th scope="col">Item</th><th scope="col">Shelf</th><th scope="col">We own</th><th scope="col">Lent out?</th><th scope="col">Action</th></tr></thead>
+    <tbody>{% for item in items %}<tr><th scope="row">{{ item.name }}</th><td>{{ item.shelf }}</td><td>{{ item.quantity }}</td><td>{{ "Yes" if item.active else "No, hidden" }}</td><td><a class="link link--row" href="/desk/items/{{ item.slug }}">Edit<span class="visually-hidden"> {{ item.name }}</span></a></td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

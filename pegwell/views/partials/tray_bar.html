@@ -1,0 +1,4 @@
+<div class="tray" id="tray-bar" data-count="{{ tray.count }}"{% if not tray.count %} hidden{% endif %}>
+  <p class="tray__text"><strong class="tray__count">Tray: {{ tray.text }}</strong> <span class="tray__dates">{{ tray["from"]|date_range(tray["to"]) }}</span></p>
+  <a class="button button--main" href="/tray">Review request</a>
+</div>

@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import art %}
+{% block title %}How it works{% endblock %}
+{% macro state(symbol, away, tag, late, count) %}
+<div class="peg"><span class="peg__spot">{{ art(symbol, "peg__outline") }}{{ art(symbol, "peg__item" + (" peg__item--away" if away else "")) }}</span>
+  {% if tag %}<span class="peg__tag{{ ' peg__tag--late' if late }}">{% for line in tag %}<span class="peg__line">{{ line }}</span>{% endfor %}</span>{% endif %}
+  <span class="peg__count">{{ count }}</span></div>
+{% endmacro %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">How it works</h1>
+  <p class="lead">Small nonprofits each buy the same canopy, tables and speaker, use them a few days a year and store them the rest. Pegwell puts that equipment in one shared pool that everyone can see.</p>
+</div>
+<section class="section" aria-labelledby="read-title">
+  <h2 class="heading" id="read-title">Reading the board</h2>
+  <p>In a workshop, each tool's outline is painted on the pegboard, so a missing tool is easy to spot. This board works the same way.</p>
+  <ul class="states">
+    <li class="states__item">{{ state("table", false, none, false, "12 of 12 free") }}<h3 class="group-title">In</h3><p>The item hangs over its outline. You can reserve it.</p></li>
+    <li class="states__item">{{ state("chair", false, none, false, "90 of 150 free") }}<h3 class="group-title">Partly out</h3><p>Some are out. The count says how many are free.</p></li>
+    <li class="states__item">{{ state("projector", true, ["Out", "back Monday"], false, "0 of 1 free") }}<h3 class="group-title">Out</h3><p>Only the outline shows. The tag says when it is back.</p></li>
+    <li class="states__item">{{ state("megaphone", true, ["Out", "2 days late"], true, "0 of 1 free") }}<h3 class="group-title">Late</h3><p>The tag has a cut corner and says how late it is.</p></li>
+  </ul>
+</section>
+<section class="section" aria-labelledby="borrow-title">
+  <h2 class="heading" id="borrow-title">Borrowing</h2>
+  <ol class="steps">
+    <li class="steps__item"><h3 class="steps__name">Pick your dates</h3><p>Move the day ruler, or type your dates. The pickup day and the return day both count.</p></li>
+    <li class="steps__item"><h3 class="steps__name">Reserve</h3><p>Add items to the tray and send one request. You get the whole list, or we tell you what fell short.</p></li>
+    <li class="steps__item"><h3 class="steps__name">Pick up</h3><p>A steward approves the request and hands the items out at the shed.</p></li>
+    <li class="steps__item"><h3 class="steps__name">Hang it back</h3><p>Bring everything back by the return date. Tell us if something broke, so it can be fixed.</p></li>
+  </ol>
+</section>
+<section class="section section--text" aria-labelledby="questions-title">
+  <h2 class="heading" id="questions-title">Good questions</h2>
+  <h3 class="group-title">What if I need more time?</h3>
+  <p>Open <a class="link" href="/loans">My loans</a> and choose Ask for more time. If no other group needs the items, the new date is set at once.</p>
+  <h3 class="group-title">Why can I not see who has an item?</h3>
+  <p>Group names are shown only to people who sign in. Visitors see when an item is back.</p>
+  <h3 class="group-title">What does the steward do?</h3>
+  <p>The steward runs the shed: says yes to requests, hands items out, checks them in and sends broken ones to repair.</p>
+  <h3 class="group-title">How does the planner choose numbers?</h3>
+  <p>Each number comes from a rule. Some rules are from published guides, which are linked and listed on the <a class="link" href="/sources">Sources</a> page. The others are our own and say “House rule.”</p>
+  <p><a class="button button--main" href="/board">See what is free</a></p>
+</section>
+{% endblock %}

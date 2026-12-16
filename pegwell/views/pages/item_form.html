@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import field, error_summary, secure, tile %}
+{% block title %}{{ "Edit " + item.name if item else "Add an item" }}{% endblock %}
+{% block main %}
+<div class="section section--top section--narrow">
+  <p class="back"><a class="link" href="/desk/items">Back to items</a></p>
+  <h1 class="title">{{ "Edit " + item.name|lower if item else "Add an item" }}</h1>
+  {{ error_summary(errors) }}
+  <form class="form" method="post" action="{{ '/desk/items/' + item.slug if item else '/desk/items/new' }}" novalidate data-once>{{ secure(form_token()) }}
+    {{ field("name", "Name", values.name, error=errors.get("name"), required=true) }}
+    <div class="field"><label class="field__label" for="shelf">Shelf</label>{% if errors.shelf %}<p class="field__error" id="shelf-error">{{ errors.shelf }}</p>{% endif %}
+      <select class="input" id="shelf" name="shelf"{% if errors.shelf %} aria-invalid="true" aria-describedby="shelf-error"{% endif %}><option value="">Choose a shelf</option>{% for s in shelves %}<option{% if s.name == values.shelf %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+    <div class="pair">{{ field("quantity", "How many we own", values.quantity, "number", errors.get("quantity"), min=0) }}
+    {{ field("cleaning_days", "Cleaning days after a loan", values.cleaning_days, "number", errors.get("cleaning_days"), min=0) }}</div>
+    <div class="pair">{{ field("size", "Size", values["size"]) }}{{ field("weight", "Weight", values.weight) }}</div>
+    {{ field("carriers", "People needed to carry it", values.carriers, "number", errors.get("carriers"), min=1) }}
+    {{ field("included", "What comes with it", values.included, hint="Separate things with semicolons.") }}
+    {{ field("notes", "Condition notes", values.notes) }}
+    <fieldset class="choices"><legend class="choices__legend">Fits in a car?</legend>
+      <label class="check"><input class="check__box" type="radio" name="fits_in_car" value="yes"{% if values.fits_in_car != "no" %} checked{% endif %}> Yes</label>
+      <label class="check"><input class="check__box" type="radio" name="fits_in_car" value="no"{% if values.fits_in_car == "no" %} checked{% endif %}> No</label></fieldset>
+    <fieldset class="choices"><legend class="choices__legend">Show it on the board?</legend>
+      <label class="check"><input class="check__box" type="radio" name="active" value="yes"{% if values.active != "no" %} checked{% endif %}> Yes</label>
+      <label class="check"><input class="check__box" type="radio" name="active" value="no"{% if values.active == "no" %} checked{% endif %}> No</label></fieldset>
+    <fieldset class="choices"><legend class="choices__legend">Drawing</legend>
+      <div class="drawings">{% for art_name in arts %}<label class="drawings__choice"><input class="check__box" type="radio" name="art" value="{{ art_name }}"{% if art_name == values.art %} checked{% endif %}>{{ tile(art_name, "small") }}<span>{{ art_name|replace("-", " ")|capitalize }}</span></label>{% endfor %}</div></fieldset>
+    <button class="button button--main" type="submit">Save item</button></form>
+</div>
+{% endblock %}

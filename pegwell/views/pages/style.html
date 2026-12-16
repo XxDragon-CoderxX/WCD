@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import art, tile, field, error_summary, stepper %}
+{% block title %}Style guide{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <h1 class="title">Style guide</h1><p class="lead">Every color, type size, part and peg state. Shown only in development.</p>
+  <h2 class="heading">Colors</h2>
+  <ul class="swatches">{% for name in ("floor", "paper", "ink", "slate", "board", "board-deep", "outline", "steel", "yellow", "red", "blue", "line", "mist", "coral", "sky") %}<li class="swatch"><span class="swatch__color swatch__color--{{ name }}"></span>{{ name }}</li>{% endfor %}</ul>
+  <h2 class="heading">Type</h2>
+  <p class="hero__title">Home headline</p><p class="title">Page title</p><p class="heading">Section heading</p><p class="group-title">Item name, form group</p><p class="lead">Lead paragraph</p><p>Body text with a <a class="link" href="/style">link</a>.</p><p class="small">Small print</p>
+  <h2 class="heading">Buttons and messages</h2>
+  <div class="actions"><button class="button button--main" type="button">Main action</button><button class="button" type="button">Other action</button></div>
+  <p class="message">2 items reserved.</p><p class="message message--problem">Only 3 free. Choose fewer.</p>
+  <h2 class="heading">Forms</h2>
+  {{ error_summary({"sample-wrong": "Enter your email address."}) }}
+  {{ field("sample", "A field", "Filled in", hint="A hint.") }}{{ field("sample-wrong", "A field with an error", "", error="Enter your email address.") }}{{ stepper("sample-count", "n", 3, 12, "How many") }}
+  <label class="check"><input class="check__box" type="checkbox" checked> A choice</label>
+  <h2 class="heading">Peg states</h2>
+  <div class="pegs pegs--plain">{% for symbol, tag, late, away, count in (("canopy", [], false, false, "6 of 6 free"), ("table", [], false, false, "7 of 12 free"), ("speaker", ["Riverside Choir", "back Monday"], false, true, "0 of 1 free"), ("megaphone", ["Scout Troop 12", "2 days late"], true, true, "0 of 1 free"), ("drink-cooler", ["1 in repair"], false, false, "2 of 3 free")) %}
+    <div class="peg"><span class="peg__spot">{{ art(symbol, "peg__outline") }}{{ art(symbol, "peg__item" + (" peg__item--away" if away else "")) }}</span>{% if tag %}<span class="peg__tag{{ ' peg__tag--late' if late }}{{ ' peg__tag--low' if not away }}">{% for l in tag %}<span class="peg__line">{{ l }}</span>{% endfor %}</span>{% endif %}<span class="peg__count">{{ count }}</span></div>{% endfor %}</div>
+  <h2 class="heading">Drawings</h2>
+  <ul class="swatches">{% for item in items %}<li class="swatch">{{ tile(item.art) }}{{ item.name }}</li>{% endfor %}</ul>
+</div>
+{% endblock %}

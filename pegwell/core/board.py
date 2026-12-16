@@ -63,7 +63,7 @@ def _out_tag(away: list[Booking], stock: Stock, day: date, today: date,
     if not away:
         return ["Being readied", f"free {near_day(next_free_day(stock, day, today), day)}"]
     soonest = min(away, key=lambda b: b.back)
-    back = f"back {near_day(soonest.back, day)}"
+    back = "back today" if soonest.back == day == today else f"back {near_day(soonest.back, day)}"
     if show_names:
         groups = {b.who for b in away}
         return [soonest.who if len(groups) == 1 else f"{len(groups)} groups", back]

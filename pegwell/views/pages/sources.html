@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Sources{% endblock %}
+{% block main %}
+<div class="section section--top section--text">
+  <h1 class="title">Sources</h1>
+  <p class="lead">Every figure on this site comes from one of these works. Numbers without a source are marked “House rule.”</p>
+  <h2 class="heading">Works cited</h2>
+  <ul class="works">
+    {% for work in works %}
+    <li class="works__entry">
+      <p class="works__mla">{{ work.mla }} <a class="link link--long" href="{{ work.url }}">{{ work.url|replace("https://", "") }}</a></p>
+      <ul class="plain-list">
+        {% for claim in work.claims %}
+        <li id="{{ claim.row.slug }}">{{ claim.row.claim }} ({{ claim.row.locator }}) Used on {% for path, name in claim.pages %}<a class="link" href="{{ path }}">{{ name }}</a>{{ " and " if not loop.last }}{% endfor %}.</li>
+        {% endfor %}
+      </ul>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

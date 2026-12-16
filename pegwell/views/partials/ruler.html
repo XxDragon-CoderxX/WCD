@@ -1,0 +1,23 @@
+{# The day ruler. A plain form, so it also works with JavaScript turned off. #}
+<form class="ruler" action="{{ request.path }}" method="get" data-ruler aria-label="Choose a day">
+  {% for name in ("q", "shelf", "free", "from", "to", "view") if request.args.get(name) %}
+  <input type="hidden" name="{{ name }}" value="{{ request.args[name] }}">
+  {% endfor %}
+  <div class="ruler__bar">
+    <button class="button button--deep" name="day" value="{{ days[[day_index - 1, 0]|max] }}" data-ruler-step="-1"{% if day_index == 0 %} aria-disabled="true"{% endif %}>Previous day</button>
+    <p class="ruler__text"><span class="ruler__day" data-ruler-day>{{ day|long_date }}</span> <span class="ruler__summary" data-ruler-summary>{{ summary }}</span></p>
+    <button class="button button--deep" name="day" value="{{ days[[day_index + 1, days|length - 1]|min] }}" data-ruler-step="1"{% if day_index == days|length - 1 %} aria-disabled="true"{% endif %}>Next day</button>
+  </div>
+  <div class="ruler__scroll" data-ruler-scroll>
+    <div class="ruler__track">
+      <label class="visually-hidden" for="ruler-day">Day</label>
+      <input class="ruler__range" id="ruler-day" type="range" name="offset" min="0" max="{{ days|length - 1 }}" step="1" value="{{ day_index }}" aria-valuetext="{{ day|long_date }}. {{ summary }}" autocomplete="off">
+      <ol class="ruler__days" aria-hidden="true">
+        {% for d in days %}
+        <li class="ruler__cell{{ ' ruler__cell--chosen' if loop.index0 == day_index }}"><span class="ruler__weekday">{{ d.strftime("%a") }}</span><span class="ruler__number">{{ d.day }}</span></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <noscript><button class="button button--deep" type="submit">Show the day on the ruler</button></noscript>
+</form>

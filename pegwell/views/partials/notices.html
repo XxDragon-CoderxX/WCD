@@ -1,0 +1,8 @@
+{% from "partials/macros.html" import secure %}
+{% if notices %}
+<section class="notices" aria-labelledby="notices-title">
+  <h2 class="group-title" id="notices-title">New since your last visit</h2>
+  <ul class="plain-list">{% for n in notices %}<li>{{ n.text }}{% if n.link and n.link != request.path %} <a class="link" href="{{ n.link }}">See it</a>{% endif %}</li>{% endfor %}</ul>
+  <form action="/notices/read" method="post">{{ secure(form_token()) }}<button class="button" type="submit">Mark as read</button></form>
+</section>
+{% endif %}

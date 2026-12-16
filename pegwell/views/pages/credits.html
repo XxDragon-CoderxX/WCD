@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}Credits{% endblock %}
+{% block main %}
+<div class="section section--top section--text">
+  <h1 class="title">Credits</h1>
+  <p class="lead">The code and item drawings on this site were written by Claude Code, an AI tool made by Anthropic, from the direction of our FBLA team.</p>
+  <h2 class="heading">What we used</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Software and font">
+  <table class="table">
+    <thead><tr><th scope="col">Name</th><th scope="col">What it does</th><th scope="col">License</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Python</th><td>Runs the site</td><td>PSF License</td></tr>
+      <tr><th scope="row">SQLite</th><td>Stores the records</td><td>Public domain</td></tr>
+      <tr><th scope="row">Flask</th><td>Connects addresses to pages</td><td>BSD 3-Clause</td></tr>
+      <tr><th scope="row">Waitress</th><td>Serves the pages</td><td>ZPL 2.1</td></tr>
+      <tr><th scope="row">Segno</th><td>Draws QR codes for labels</td><td>BSD 3-Clause</td></tr>
+      <tr><th scope="row">Atkinson Hyperlegible Next</th><td>The typeface, from the Braille Institute</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><th scope="row">pytest, Playwright and axe-core</th><td>Testing only</td><td>MIT, Apache 2.0 and MPL 2.0</td></tr>
+    </tbody>
+  </table></div>
+  <p>No templates, themes, icon packs or design kits were used.</p>
+  <h2 class="heading">Invented for the demo</h2>
+  <p>The groups, people and loans in the demo are made up. Facts and figures are real and are listed on the <a class="link" href="/sources">Sources</a> page.</p>
+</div>
+{% endblock %}

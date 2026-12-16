@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import field, error_summary %}
+{% block title %}Plan an event, question {{ step }} of 4{% endblock %}
+{% block main %}
+<div class="section section--top section--narrow">
+  <h1 class="title">Plan an event</h1>
+  <p class="lead">Answer four questions and get a list of what to borrow.</p>
+  {{ error_summary(errors, {"kind": "kind-1", "place": "place-outdoors", "food": "food-yes"}) }}
+  <form class="question" action="/plan" method="get">
+    {% for name, value in rest.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <input type="hidden" name="sent" value="{{ step }}">
+    <p class="question__place">Question {{ step }} of 4</p>
+    {% if step == 1 %}
+    <fieldset class="choices">
+      <legend class="question__title">What kind of event is it?</legend>
+      {% if errors.kind %}<p class="field__error">{{ errors.kind }}</p>{% endif %}
+      {% for kind in kinds %}
+      <label class="option"><input class="check__box" type="radio" name="kind" id="kind-{{ loop.index }}" value="{{ kind.slug }}"{% if answers.kind == kind.slug %} checked{% endif %}>
+        <span><span class="option__name">{{ kind.name }}</span><span class="option__note">{{ kind.description }}</span></span></label>
+      {% endfor %}
+    </fieldset>
+    {% elif step == 2 %}
+    <h2 class="question__title">When do you need things?</h2>
+    <div class="pair">
+      {{ field("from", "Pick up", answers.get("from", ""), "date", errors.get("from"), min=today) }}
+      {{ field("to", "Return", answers.get("to", ""), "date", min=today) }}
+    </div>
+    {% elif step == 3 %}
+    <h2 class="question__title">How many people will come?</h2>
+    {{ field("people", "Number of people", answers.get("people", ""), "number", errors.get("people"), hint="A good guess is fine.", min=1, max=most_people) }}
+    {% else %}
+    <h2 class="question__title">Where is it, and is there food?</h2>
+    <fieldset class="choices">
+      <legend class="choices__legend">Where is it?</legend>
+      {% if errors.place %}<p class="field__error">{{ errors.place }}</p>{% endif %}
+      {% for value, text in (("outdoors", "Outdoors"), ("indoors", "Indoors")) %}
+      <label class="check"><input class="check__box" type="radio" name="place" id="place-{{ value }}" value="{{ value }}"{% if answers.place == value %} checked{% endif %}> {{ text }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="choices">
+      <legend class="choices__legend">Will you serve food?</legend>
+      {% if errors.food %}<p class="field__error">{{ errors.food }}</p>{% endif %}
+      {% for value, text in (("yes", "Yes"), ("no", "No")) %}
+      <label class="check"><input class="check__box" type="radio" name="food" id="food-{{ value }}" value="{{ value }}"{% if answers.food == value %} checked{% endif %}> {{ text }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <div class="actions">
+      <button class="button button--main" type="submit">{{ "See your list" if step == 4 else "Next question" }}</button>
+      {% if step > 1 %}<a class="button" href="{{ url_for('plan.plan', step=step - 1, **answers) }}">Back</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

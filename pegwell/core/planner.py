@@ -87,7 +87,8 @@ def suggest_fix(line: dict, stock, event: Event, today: date, stand_ins: list[di
     if line["needed"] <= stock.usable:
         windows = nearest_windows(stock, event.pickup, event.back, line["needed"], today, count=1)
         if windows:
-            return f"All {line['needed']} are free {date_range(*windows[0])}."
+            count = "One is" if line["needed"] == 1 else f"All {line['needed']} are"
+            return f"{count} free {date_range(*windows[0])}."
     if stand_ins:
         first = stand_ins[0]
         return f"Add up to {first['free']} of this instead: {first['name'].lower()}."

@@ -1,0 +1,76 @@
+{# Small pieces of HTML used on many pages. #}
+
+{% macro art(symbol, class="art") -%}
+<svg class="{{ class }}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="/static/art/items.svg#{{ symbol }}"></use></svg>
+{%- endmacro %}
+
+{% macro tile(symbol, size="") -%}
+<span class="tile{{ ' tile--' + size if size }}">{{ art(symbol) }}</span>
+{%- endmacro %}
+
+{% macro secure(token, key=none) -%}
+<input type="hidden" name="token" value="{{ token }}">
+{%- if key %}<input type="hidden" name="form_key" value="{{ key }}">{% endif %}
+{%- endmacro %}
+
+{% macro field(name, label, value="", type="text", error=none, hint="", required=false, autocomplete="", min="", max="", id="") -%}
+{% set id = id or name %}
+<div class="field">
+  <label class="field__label" for="{{ id }}">{{ label }}</label>
+  {% if hint %}<p class="field__hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+  {% if error %}<p class="field__error" id="{{ id }}-error">{{ error }}</p>{% endif %}
+  <input class="input{{ ' input--wrong' if error }}" id="{{ id }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+    {%- if required %} required{% endif %}
+    {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+    {%- if min != "" %} min="{{ min }}"{% endif %}
+    {%- if max != "" %} max="{{ max }}"{% endif %}
+    {%- if type == "number" %} inputmode="numeric"{% endif %}
+    {%- if error %} aria-invalid="true"{% endif %}
+    {%- if hint or error %} aria-describedby="{{ (id + '-hint ') if hint }}{{ (id + '-error') if error }}"{% endif %}>
+</div>
+{%- endmacro %}
+
+{% macro error_summary(errors, ids=none) -%}
+{% if errors %}
+<div class="summary" tabindex="-1" autofocus data-summary>
+  <h2 class="summary__title">{{ "Fix this to go on" if errors|length == 1 else "Fix these to go on" }}</h2>
+  <ul class="summary__list">
+    {% for name, text in errors.items() %}
+    <li><a class="summary__link" href="#{{ (ids or {}).get(name, name) }}">{{ text }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro stepper(id, name, value, max, label) -%}
+<div class="field">
+  <label class="field__label" for="{{ id }}">{{ label }}</label>
+  <div class="stepper" data-stepper>
+    <button class="stepper__button" type="button" data-step="-1" aria-label="One fewer" hidden>−</button>
+    <input class="input input--count" id="{{ id }}" name="{{ name }}" type="number" inputmode="numeric" min="0" max="{{ max }}" value="{{ value }}">
+    <button class="stepper__button" type="button" data-step="1" aria-label="One more" hidden>+</button>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro peg(entry, day, dates=none, hidden=false) -%}
+{% set item, now = entry.item, entry.now %}
+<li class="peg" data-item="{{ item.id }}"{% if hidden %} hidden{% endif %}>
+  <a class="peg__link" href="/items/{{ item.slug }}?day={{ day }}{% if dates %}&amp;from={{ dates[0] }}&amp;to={{ dates[1] }}{% endif %}" aria-label="{{ now.label }}" data-slug="{{ item.slug }}">
+    <span class="peg__spot">
+      {{ art(item.art, "peg__outline") }}
+      {{ art(item.art, "peg__item" + ("" if now.hanging else " peg__item--away")) }}
+    </span>
+    <span class="peg__name">{{ item.name }}</span>
+    <span class="peg__count">{{ now.free }} of {{ now.total }} free</span>
+  </a>
+  <span class="peg__tag{{ ' peg__tag--late' if now.state == 'late' }}{{ ' peg__tag--low' if now.hanging }}" aria-hidden="true"{% if not now.tag %} hidden{% endif %}>
+    {%- for line in now.tag %}<span class="peg__line">{{ line }}</span>{% endfor -%}
+  </span>
+</li>
+{%- endmacro %}
+
+{% macro source_note(url, name, locator="") -%}
+Source: <a class="link" href="{{ url }}">{{ name }}</a>{{ ", " + locator if locator }}
+{%- endmacro %}

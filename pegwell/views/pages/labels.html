@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import secure %}
+{% block title %}Labels{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <div class="no-print"><h1 class="title">Labels</h1>{% include "partials/desk_nav.html" %}
+    <p class="lead">Print these and stick one on each item. Scanning the square opens the item's page.</p>
+    <p>The squares use this site's address right now: {{ request.host }}. Open this page from the address your phones use before you print.</p>
+    <p><button class="button button--main" type="button" data-print hidden>Print the labels</button></p></div>
+  <ul class="labels">{% for item in items %}<li class="label"><img class="label__qr" src="/desk/labels/{{ item.id }}.svg" alt="QR code for {{ item.name }}" width="116" height="116" loading="lazy"><p class="label__text"><strong>{{ item.name }}</strong><br>{{ item.code }}<br>{{ item.shelf }} shelf<br>Pegwell</p></li>{% endfor %}</ul>
+</div>
+{% endblock %}

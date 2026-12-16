@@ -1,0 +1,31 @@
+{# What opens when a peg is pressed. Loaded into the dialog by board.js. #}
+{% from "partials/macros.html" import tile, stepper, secure %}
+<div class="panel__head">
+  {{ tile(item.art) }}
+  <div>
+    <h2 class="panel__title" id="panel-title">{{ item.name }}</h2>
+    <p class="panel__free">{{ free }} of {{ item.quantity }} free<br>{{ pickup|date_range(back) }}</p>
+  </div>
+</div>
+{% if peg.tag %}<p class="panel__note">{{ peg.tag|join(", ") }}.</p>{% endif %}
+<form class="panel__form" action="/tray/add" method="post" data-tray-add data-slug="{{ item.slug }}">
+  {{ secure(form_token()) }}
+  <input type="hidden" name="item" value="{{ item.id }}">
+  <div class="pair">
+    <div class="field"><label class="field__label" for="panel-from">Pick up</label>
+      <input class="input" id="panel-from" type="date" name="from" value="{{ pickup }}" min="{{ today }}" required data-panel-date></div>
+    <div class="field"><label class="field__label" for="panel-to">Return</label>
+      <input class="input" id="panel-to" type="date" name="to" value="{{ back }}" min="{{ today }}" required data-panel-date></div>
+  </div>
+  {% if free %}
+  {{ stepper("panel-quantity", "quantity", in_tray or 1, free, "How many") }}
+  {% else %}
+  <p class="panel__note">None are free for these dates. Try other dates, or see details for the nearest open days.</p>
+  {% endif %}
+  <p class="field__error" data-panel-error hidden></p>
+  <div class="actions">
+    {% if free %}<button class="button button--main" type="submit">{{ "Change tray" if in_tray else "Add to tray" }}</button>{% endif %}
+    <a class="button" href="/items/{{ item.slug }}?from={{ pickup }}&amp;to={{ back }}">See details</a>
+    <button class="button" type="button" data-close>Close</button>
+  </div>
+</form>
