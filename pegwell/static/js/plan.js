@@ -7,4 +7,8 @@ function countItems() {
   form.querySelector("[data-pull-count]").textContent = `${chosen.length} ${chosen.length === 1 ? "item" : "items"}`;
 }
 
-form?.addEventListener("input", countItems);
+if (form) {
+  form.addEventListener("input", countItems);
+  // A number may have been changed before this script arrived.
+  countItems();
+}

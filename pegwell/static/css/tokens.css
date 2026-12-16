@@ -13,9 +13,9 @@
 @font-face {
   font-family: "Pegwell Fallback";
   src: local("Arial"), local("Liberation Sans"), local("Roboto");
-  size-adjust: 101%;
-  ascent-override: 97.4%;
-  descent-override: 31.3%;
+  size-adjust: 99%;
+  ascent-override: 99.4%;
+  descent-override: 31.9%;
   line-gap-override: 0%;
 }
 

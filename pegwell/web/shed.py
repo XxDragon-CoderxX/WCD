@@ -66,11 +66,11 @@ def _save_item(item):
     values = {key: request.form.get(key, "").strip() for key in catalog.BLANK}
     cleaned, errors = catalog.check(get_conn(), values)
     if errors:
-        return _item_form(values, errors, item), 422
+        return _item_form(values, errors, item)
     try:
         item_id = catalog.save(get_conn(), cleaned, item["id"] if item else None)
     except Problem as problem:
-        return _item_form(values, {"name": str(problem)}, item), 422
+        return _item_form(values, {"name": str(problem)}, item)
     announce_change([item_id])
     flash(f"{cleaned['name']} saved.", "done")
     return redirect(url_for("shed.items"))
@@ -107,7 +107,7 @@ def import_items_send():
 
 def _import_error(message: str):
     return render_template("pages/import.html", rows=None, text="", error=message,
-                           columns=catalog.COLUMNS), 422
+                           columns=catalog.COLUMNS)
 
 
 @bp.get("/desk/import/sample.csv")
@@ -172,6 +172,6 @@ def people_send():
         accounts.add_account(get_conn(), **values)
     except Problem as problem:
         return render_template("pages/people.html", people=db.rows(get_conn(), "all_users"),
-                               values=values, error=str(problem)), 422
+                               values=values, error=str(problem))
     flash(f"{values['name'].strip()} can now sign in.", "done")
     return redirect(url_for("shed.people"))

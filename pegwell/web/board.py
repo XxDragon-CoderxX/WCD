@@ -172,7 +172,7 @@ def tray_add():
         error = str(problem)
     if wants_json():
         bar = render_template("partials/tray_bar.html", tray=tray_summary())
-        return {"error": error, "message": message, "tray": bar}, 422 if error else 200
+        return {"error": error, "message": message, "tray": bar}
     flash(error or message, "problem" if error else "done")
     return redirect(safe_next(request.form.get("next", "/board")))
 
@@ -213,7 +213,7 @@ def tray_update():
     try:
         reservations.check_dates(pickup, back, clock.today())
     except Problem as problem:
-        return _tray_page(str(problem)), 422
+        return _tray_page(str(problem))
     save_tray(pickup, back, lines)
     flash("Tray updated.", "done")
     return redirect(url_for("board.tray"))
@@ -230,9 +230,9 @@ def tray_reserve():
     except AlreadyDone:
         return redirect(url_for("loans.loans"))
     except NotEnough as problem:
-        return _tray_page(str(problem)), 409
+        return _tray_page(str(problem))
     except Problem as problem:
-        return _tray_page(str(problem)), 422
+        return _tray_page(str(problem))
     announce_change(reservations.items_in(get_conn(), request_id))
     empty_tray()
     flash(f"{plural(len(tray['lines']), 'item')} reserved. The steward will confirm before "

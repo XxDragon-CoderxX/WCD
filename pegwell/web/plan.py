@@ -120,9 +120,9 @@ def plan_reserve():
     except AlreadyDone:
         return redirect(url_for("loans.loans"))
     except NotEnough as problem:
-        return result_page(answers, str(problem), chosen), 409
+        return result_page(answers, str(problem), chosen)
     except Problem as problem:
-        return result_page(answers, str(problem), chosen), 422
+        return result_page(answers, str(problem), chosen)
     announce_change(reservations.items_in(get_conn(), request_id))
     empty_tray()
     flash(f"{plural(len(lines), 'item')} reserved. The steward will confirm before "

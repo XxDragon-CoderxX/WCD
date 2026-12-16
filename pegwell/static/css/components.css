@@ -90,7 +90,7 @@
   .peg__spot { display: grid; place-items: center; height: 8.5rem; margin-bottom: 0.5rem; background: url("/static/art/holes.svg") center / 1.5rem 1.5rem; }
   .peg__outline, .peg__item { grid-area: 1 / 1; width: 7rem; height: 7rem; }
   .peg__item { transform: translate(-3px, -4px); }
-  .peg__item--away { visibility: hidden; opacity: 0; transform: translate(40px, -12px); }
+  .peg__item--away { visibility: hidden; opacity: 0; }
   .peg__outline--glow { --item-a: var(--yellow); --item-b: var(--yellow); --item-c: var(--yellow); --item-d: var(--yellow); --item-e: var(--yellow); --item-s: var(--yellow); z-index: 1; }
   .peg__item--flying { position: fixed; z-index: 20; transform-origin: 0 0; pointer-events: none; }
   .peg__tag { position: absolute; left: 50%; top: 4.25rem; z-index: 3; pointer-events: none; width: max-content; max-width: calc(100% - 0.25rem); padding: 0.375rem 0.625rem; background: var(--paper); color: var(--ink); border: 1px solid transparent; border-radius: var(--round-tag); font-size: var(--size-small); line-height: 1.25; text-align: left; transform: translate(-50%, -50%) rotate(-3deg); }
