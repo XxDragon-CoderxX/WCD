@@ -1,0 +1,15 @@
+# How AI was used
+
+**The code in this project was written by Claude Code** (model: Claude Opus 5.5), an AI tool made by Anthropic, from the student's written direction.
+
+| Date | Asked for | What the AI did | What the student did |
+|---|---|---|---|
+| December 16, 2026 | The whole site described in `docs/SPEC.md` | Wrote all Python, SQL, HTML, CSS, JavaScript, item drawings, tests and documents. Chose the details listed in `docs/DECISIONS.md`. Looked up the web addresses, author and title for the sources. | Supplied the specification, including the idea, design system, rules, required test values and source claims |
+
+As of December 16, 2026, the student has not edited the code. Each later change should get its own row, saying who made it and what it was.
+
+## Suggested citation (MLA)
+
+Claude Code, model Claude Opus 5.5. Anthropic, 16 Dec. 2026, claude.com/claude-code.
+
+Check the current FBLA guidelines for the wording they require.

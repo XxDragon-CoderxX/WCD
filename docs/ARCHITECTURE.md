@@ -1,0 +1,51 @@
+# How Pegwell fits together
+
+```text
+Browser  ->  web/ (routes)  ->  core/ (decisions)  ->  db.py  ->  queries/*.sql  ->  SQLite
+   ^              |
+   |              v
+   +-- live.py: "these items changed"
+```
+
+## The layers
+
+| Folder | Job | Rule |
+|---|---|---|
+| `views/` | HTML pages | No styles or scripts inside |
+| `static/css/` | Looks. Layers: tokens, base, layout, components, pages | Colors only in `tokens.css` |
+| `static/js/` | Movement and instant updates | Pages still work without it |
+| `web/` | One function for each address: check who, read the form, call core, answer | Thin |
+| `core/` | All decisions: what is free, what is late, who can reserve | Never imports Flask |
+| `queries/` | All SQL, each with a name | None in Python |
+
+## One reservation, step by step
+
+1. The browser sends the form to `tray_reserve` in `web/board.py`.
+2. `security.py` has already checked the form token. The `@access("borrower")` line checks the person is signed in.
+3. `reserve` in `core/reservations.py` opens a transaction with `BEGIN IMMEDIATE`. From here nobody else can write.
+4. It records the form's one-time key. If the key was used before, this is a double tap, and it stops.
+5. It loads bookings and repairs, and asks `availability.py` about each item.
+6. Anything short: undo everything and name each item. Nothing short: save the request and its lines, then commit.
+7. After the commit, `live.py` sends the item numbers to every open page. Each page fetches just those pegs.
+
+## The tables that matter most
+
+- `requests` and `request_lines`: who wants what, and when.
+- `movements`: the ledger. Every hand-out and check-in adds a row. Triggers block changing or deleting rows.
+- `repairs`: units that cannot be lent.
+
+Nothing stores "how many are free" or "late." Both are worked out when asked, so they cannot go out of date.
+
+## Live updates
+
+Each open board keeps one Server-Sent Events connection to `/events`. That costs one server thread, so there are 24 threads and at most 10 streams. The eleventh page, or one whose connection drops, asks `/api/board/version` every 5 seconds instead. Messages hold item numbers and a version, never names.
+
+## Security in one list
+
+Scrypt password hashes; signed, HttpOnly, SameSite cookies; a new session at sign-in; a form token on every change; a role on every route, proved by a test that visits them all; SQL values always passed separately; a one-minute wait after five wrong passwords; a content policy that refuses code from anywhere else.
+
+## Limits to know about
+
+- One process only, because the list of live streams is in memory.
+- SQLite allows one writer at a time. That is plenty for a town, not for a country.
+- The sign-in limit is in memory and resets when the server restarts.
