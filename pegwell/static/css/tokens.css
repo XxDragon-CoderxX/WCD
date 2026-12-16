@@ -1,0 +1,72 @@
+/* Design tokens: the only place in the site where colors, type sizes and
+   spacing steps are defined. This file also fixes the order of the layers. */
+@layer tokens, base, layout, components, pages;
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Arial resized to take up the same room, so text does not jump when the real font arrives. */
+@font-face {
+  font-family: "Pegwell Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 101%;
+  ascent-override: 97.4%;
+  descent-override: 31.3%;
+  line-gap-override: 0%;
+}
+
+@layer tokens {
+  :root {
+    --floor: #EDF1EF;
+    --paper: #FFFFFF;
+    --ink: #14231D;
+    --slate: #4A5B54;
+    --board: #1F5C4D;
+    --board-deep: #174539;
+    --outline: #8CC3AF;
+    --steel: #D5E0DB;
+    --yellow: #FFC42E;
+    --red: #B3261E;
+    --blue: #1C4E9C;
+    --line: #7C8D86;
+    --mist: #D9E3DF;
+    --coral: #F26A4B;
+    --sky: #6FB1E8;
+
+    --font: "Atkinson Hyperlegible Next", "Pegwell Fallback", system-ui, sans-serif;
+    --size-hero: clamp(3.125rem, 1.9rem + 3.2vw, 4.75rem);
+    --size-title: clamp(2.25rem, 1.75rem + 2.2vw, 3.5rem);
+    --size-heading: clamp(1.75rem, 1.5rem + 1.1vw, 2.5rem);
+    --size-name: 1.3125rem;
+    --size-name-small: 1.0625rem;
+    --size-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+    --size-body: 1.0625rem;
+    --size-small: 0.9375rem;
+
+    --step: 0.5rem;
+    --gutter: 1.5rem;
+    --page: 75rem;
+    --measure: 70ch;
+
+    --round-board: 14px;
+    --round-press: 6px;
+    --round-tag: 4px;
+  }
+
+  /* Display menu: larger text. Every size is in rem, so the root size moves them all. */
+  :root[data-text="large"] { font-size: 120%; }
+
+  /* Display menu: higher contrast. Swaps tokens only; no new colors. */
+  :root[data-contrast="high"] {
+    --floor: #FFFFFF;
+    --slate: #14231D;
+    --line: #14231D;
+    --board: #174539;
+    --outline: #D5E0DB;
+    --mist: #D5E0DB;
+  }
+}

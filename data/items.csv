@@ -1,0 +1,25 @@
+slug,name,shelf,art,quantity,cleaning_days,size,weight,carriers,fits_in_car,bulk,home_position,included,notes
+canopy,Canopy 10 by 10,Shelter,canopy,6,0,10 ft by 10 ft open; 5 ft long in its bag,48 lb,2,yes,5,1,Frame; fabric top; roller bag,One top has a small patch near a corner. It does not leak.
+canopy-weight,Canopy weight 40 lb,Shelter,canopy-weight,24,0,10 in by 10 in,40 lb each,1,yes,1,,Strap with a clip,Lift with your knees. One weight goes on each leg.
+patio-umbrella,Patio umbrella,Shelter,umbrella,4,0,9 ft across,32 lb with its base,2,yes,4,,Pole; umbrella; base,Close it when the wind picks up.
+folding-table,Folding table,Seating,table,12,0,6 ft by 30 in,34 lb,2,yes,4,2,Nothing extra needed,Tops are scuffed but flat. Seats eight.
+accessible-table,Accessible table,Seating,accessible-table,4,0,6 ft by 36 in,46 lb,2,yes,4,,Nothing extra needed,Two wheelchair places each. Keep the open side clear.
+folding-chair,Folding chair,Seating,chair,150,0,18 in by 18 in,9 lb each,1,yes,1,3,Rolling cart for each 50 chairs,Check the feet for missing rubber caps.
+pa-speaker,PA speaker,Sound and screen,speaker,1,0,15 in speaker on a 6 ft stand,52 lb,2,yes,4,4,Stand; power cord; 25 ft cable,Reaches a crowd in an open field. Keep it dry.
+microphone,Microphone,Sound and screen,microphone,2,0,10 in long,1 lb,1,yes,1,,20 ft cable; stand clip,Plugs into the PA speaker.
+megaphone,Megaphone,Sound and screen,megaphone,1,0,14 in long,3 lb,1,yes,2,5,Shoulder strap; batteries,Test the siren button before you leave.
+projector,Projector,Sound and screen,projector,1,0,12 in by 10 in,7 lb,1,yes,2,6,Power cord; HDMI cable; remote; bag,Let the fan stop before you pack it.
+projection-screen,Projection screen,Sound and screen,screen,1,0,8 ft wide; 5 ft long when closed,22 lb,1,yes,3,,Folding stand,Wipe with a dry cloth only.
+cord-reel,Cord reel,Sound and screen,cord-reel,2,0,50 ft of cord,12 lb,1,yes,2,,Four outlets on the reel,Unroll it all the way before heavy use.
+safety-cone,Safety cone,Safety,cone,24,0,18 in tall,3 lb each,1,yes,1,7,Nothing extra needed,They stack. Bring them back in stacks of six.
+first-aid-kit,First aid kit,Safety,first-aid,2,0,12 in by 9 in,4 lb,1,yes,1,8,Bandages; gloves; cold packs; checklist,Write what you used on the checklist.
+lantern,Lantern,Safety,lantern,8,0,11 in tall,2 lb each,1,yes,1,9,Batteries,Bright enough for one table each.
+sign-stand,Sign stand,Safety,sign-stand,6,0,24 in by 36 in,14 lb,1,yes,2,,Two clear covers for paper signs,Holds a poster on each side.
+drink-cooler,Drink cooler,Food service,drink-cooler,3,1,5 gallons,9 lb empty,1,yes,2,10,Lid; spout,About 50 lb when full. Fill it where you will use it.
+ice-chest,Ice chest,Food service,ice-chest,4,1,60 quarts,18 lb empty,2,yes,3,,Drain plug,Leave the lid open to dry.
+coffee-urn,Coffee urn,Food service,coffee-urn,2,1,60 cups,11 lb empty,1,yes,2,,Filter basket; power cord,Takes about an hour to brew a full urn.
+hand-truck,Hand truck,Moving,hand-truck,2,0,52 in tall,28 lb,1,yes,3,11,Two straps,Tires are solid and never go flat.
+wagon,Wagon,Moving,wagon,2,0,48 in by 24 in,38 lb,1,no,4,,Nothing extra needed,The handle sticks a little on one of them.
+clothing-rack,Clothing rack,Moving,clothing-rack,5,0,5 ft wide; 5 ft 6 in tall,24 lb,2,no,4,12,40 hangers on each rack,Wheels lock. Do not roll it with clothes on.
+storage-bin,Storage bin,Moving,storage-bin,10,0,27 gallons,7 lb empty,1,yes,2,,Lid,Lids are numbered to match their bins.
+step-ladder,Step ladder,Moving,step-ladder,1,0,6 ft tall,21 lb,1,yes,3,,Nothing extra needed,Stay off the top step.
