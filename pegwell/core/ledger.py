@@ -92,7 +92,7 @@ def undo(conn: sqlite3.Connection, batch: str, by_user: int) -> int:
             opposite = "in" if old["kind"] == "out" else "out"
             _move(conn, new_batch, old["item_id"], old["request_id"], opposite, old["quantity"],
                   by_user, reverses=old["id"])
-        db.run(conn, "close_repairs_in_batch", batch=batch, at=stamp())
+        db.run(conn, "cancel_repairs_in_batch", batch=batch)
         settle_status(conn, movements[0]["request_id"])
         return movements[0]["request_id"]
 

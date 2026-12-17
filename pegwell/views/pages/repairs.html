@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import art, field, secure %}
+{% block title %}Repairs{% endblock %}
+{% block scene %}desk{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/desk.js"></script>{% endblock %}
+{% block main %}
+<div class="section section--top" data-desk>
+  <h1 class="title">Repairs</h1>{% include "partials/desk_nav.html" %}
+  {% include "partials/undo.html" %}
+  <div class="split split--repairs">
+    <section class="pane glass pane-a" aria-labelledby="add-title" id="add">
+      <h2 class="heading" id="add-title">Add a repair</h2>
+      {% if affected %}
+      <div class="warning" tabindex="-1" autofocus data-summary>
+        <h3 class="group-title">{{ affected|length|plural("approved loan") }} will not have enough</h3>
+        <ul class="plain-list">{% for b in affected %}<li>{{ b.who }}, {{ b.quantity }} for {{ b.pickup|date_range(b.back) }}</li>{% endfor %}</ul>
+        <p>If they are broken, send them anyway, then call {{ "this group" if affected|length == 1 else "these groups" }}.</p>
+      </div>
+      {% elif error %}<p class="field__error" tabindex="-1" autofocus id="repair-error" data-summary>{{ error }}</p>{% endif %}
+      <form class="form" action="/desk/repairs" method="post" data-once>
+        {{ secure(form_token(), form_key()) }}
+        <div class="field"><label class="field__label" for="item">Item</label>
+          <select class="input" id="item" name="item" required{% if error %} aria-describedby="repair-error"{% endif %}>
+            <option value="">Choose an item</option>
+            {% for entry in items %}<option value="{{ entry["item"].id }}"{% if entry["item"].id == values.item %} selected{% endif %}>{{ entry["item"].name }}, {{ entry.here }} in the shed</option>{% endfor %}
+          </select></div>
+        {{ field("quantity", "How many", values.quantity, "number", min=1, required=true) }}
+        {{ field("reason", "What is wrong", values.reason, required=true, max="") }}
+        {% if affected %}<button class="button button--main" type="submit" name="sure" value="yes">Send to repair anyway</button>
+        <a class="link link--row" href="/desk/repairs">Cancel</a>
+        {% else %}<button class="button button--main" type="submit">Send to repair</button>{% endif %}
+      </form>
+    </section>
+    <div class="pane glass pane-b" data-live-part>
+      <section aria-labelledby="open-title"><h2 class="heading" id="open-title" data-list-title tabindex="-1">In repair now</h2>
+        <ul class="jobs" data-rows>{% for repair in repairs %}<li class="job" id="repair-{{ repair.id }}">
+          <span class="job__art">{{ art(repair.art) }}</span>
+          <div class="job__what"><h3 class="job__who"><a class="job__link" href="/items/{{ repair.slug }}">{{ repair.quantity|count_of(repair.name) if repair.quantity > 1 else repair.name }}</a></h3><p class="small">{{ repair.reason or "No reason given." }} Since {{ repair.opened_at|short_date }}.</p></div>
+          <form class="job__tools" action="/desk/repairs/{{ repair.id }}/finish" method="post" data-work>{{ secure(form_token()) }}<input type="hidden" name="next" value="/desk/repairs"><button class="button button--solid" type="submit" data-first>Finish repair<span class="visually-hidden"> of {{ repair.name }}</span></button><p class="field__error" data-work-error hidden></p></form></li>{% endfor %}</ul>
+        <p class="jobs__empty">Nothing is broken. Enjoy it while it lasts.</p></section>
+      <section class="repairs__past" aria-labelledby="past-title"><h2 class="heading" id="past-title">Finished</h2>
+        {% if finished %}<div class="table-wrap" tabindex="0" role="region" aria-label="Table of finished repairs"><table class="table">
+          <thead><tr><th scope="col">Item</th><th scope="col">What was wrong</th><th scope="col">Back on</th><th scope="col">Took</th></tr></thead>
+          <tbody>{% for repair in finished %}<tr><th scope="row">{{ repair.name }}, {{ repair.quantity }}</th><td>{{ repair.reason or "No reason given." }}</td><td>{{ repair.closed_at|short_date }}</td><td>{{ repair.took }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p>No finished repairs yet. They are listed here with how long each one took.</p>{% endif %}</section>
+    </div>
+  </div>
+</div>
+{% endblock %}

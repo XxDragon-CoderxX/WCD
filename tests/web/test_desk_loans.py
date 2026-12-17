@@ -112,3 +112,36 @@ def test_the_form_goes_back_to_the_page_it_was_on(steward, conn):
     request = next(r for r in db.rows(conn, "every_request") if r["status"] == "waiting")
     answer = steward.post(f"/desk/requests/{request['id']}/approve", {"next": "/desk/loans?show=all"})
     assert answer.location == "/desk/loans?show=all"
+
+
+# ---------- Repairs ----------
+
+def test_the_repairs_page(steward, conn):
+    ice = db.row(conn, "item_by_slug", slug="ice-chest")["id"]
+    page = steward.post("/desk/repairs", {"item": ice, "quantity": 9, "reason": "Cracked"})
+    assert "Only 4 are in the shed now" in page.text and 'value="Cracked"' in page.text
+    assert steward.post("/desk/repairs", {"item": ice, "quantity": 2, "reason": "Cracked"}).status_code == 302
+    page = steward.get("/desk/repairs").text
+    assert "2 ice chests sent to repair." in page and "Undo" in page
+    batch = re.search(r'name="batch" value="(\w+)"', page).group(1)
+    assert "2 of 4 free" in steward.get("/board").text
+    steward.post("/desk/undo", {"batch": batch, "next": "/desk/repairs"})
+    assert "4 of 4 free" in steward.get("/board").text
+
+
+def test_the_warning_names_the_loans(steward, conn):
+    canopy = db.row(conn, "item_by_slug", slug="canopy")["id"]
+    values = {"item": canopy, "quantity": 1, "reason": "Torn"}
+    page = steward.post("/desk/repairs", values).text
+    assert "1 approved loan will not have enough" in page and "Scout Troop 12, 6 for" in page
+    assert steward.post("/desk/repairs", {**values, "sure": "yes"}).status_code == 302
+
+
+def test_the_repair_card_always_shows(steward, conn, choir, visitor):
+    assert "Add a repair" in steward.get("/dashboard").text
+    steward.post(f"/desk/repairs/{db.rows(conn, 'open_repairs')[0]['id']}/finish")
+    page = steward.get("/dashboard").text
+    assert "Nothing is broken." in page and "Add a repair" in page
+    assert "Send to repair" in steward.get("/items/canopy").text
+    for person in (choir, visitor):
+        assert "Send to repair" not in person.get("/items/canopy").text

@@ -152,3 +152,28 @@ def test_a_day_without_javascript(open_page):
     page = open_page("laptop", "steward", java_script_enabled=False)
     page.goto("/dashboard?day=2027-05-20")
     assert "on Thursday, May 20" in page.locator("[data-week-title]").inner_text()
+
+
+# ---------- Repairs ----------
+
+@pytest.mark.parametrize("size, look", [("phone", "dark"), ("tablet", "light"), ("laptop", "dark")])
+def test_a_repair_reaches_every_screen_and_can_be_undone(look_page, size, look):
+    board = look_page("laptop", None, look)
+    board.goto("/board")
+    board.locator("html[data-board-ready=yes]").wait_for(state="attached")
+    board.wait_for_timeout(400)
+    count = "document.querySelector('.peg__link[data-slug=\"wagon\"] .peg__count').textContent"
+    assert board.evaluate(count) == "1 of 2 free"
+    page = look_page(size, "steward", look)
+    page.goto("/items/wagon")
+    page.get_by_role("link", name="Send to repair").click()
+    page.get_by_label("What is wrong").fill("Flat tire")
+    page.get_by_role("button", name="Send to repair").click()
+    page.get_by_text("will not have enough").wait_for()
+    assert page.evaluate("document.activeElement.matches('[data-summary]')")
+    page.get_by_role("button", name="Send to repair anyway").click()
+    page.locator("[data-undo]", has_text="1 wagon sent to repair.").wait_for()
+    wait_until(board, f"{count} === '0 of 2 free'")
+    page.get_by_role("button", name="Undo").click()
+    wait_until(board, f"{count} === '1 of 2 free'")
+    wait_until(page, "!document.querySelector('[data-live-part]').textContent.includes('Wagon')")

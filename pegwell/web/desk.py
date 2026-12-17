@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, flash, redirect, request, session, url_for
 
 from .. import db
-from ..core import clock, decisions, ledger, reservations
+from ..core import clock, decisions, ledger, repairs, reservations
 from ..core.decisions import UNDO_SECONDS
 from ..core.errors import AlreadyDone, Problem
 from ..core.ledger import CheckIn
@@ -72,10 +72,15 @@ def recent_undo() -> dict | None:
     return {**saved, "seconds": UNDO_SECONDS - int(age.total_seconds())}
 
 
+def offer_undo(message: str, batch: str) -> None:
+    """The next page a steward sees shows this message with an Undo button, for 10 seconds."""
+    session["undo"] = {"batch": batch, "at": clock.now().isoformat(), "message": message}
+
+
 def reply(message: str = "", batch: str = "", error: str = ""):
     """Answer the script with JSON, or a plain form with the page it came from."""
     if batch:
-        session["undo"] = {"batch": batch, "at": clock.now().isoformat(), "message": message}
+        offer_undo(message, batch)
     if wants_json():
         return {"error": error, "message": message, "batch": batch}
     if error:
@@ -184,12 +189,14 @@ def answer_join(person_id: int, is_yes: bool):
 @bp.post("/desk/undo")
 @access("steward")
 def undo():
-    """Reverse the last action: a movement of items, or a decision."""
+    """Reverse the last action: a movement of items, a repair or a decision."""
     session.pop("undo", None)
     conn, batch, steward = get_conn(), request.form.get("batch", ""), current_user()["id"]
     try:
         if db.rows(conn, "movements_in_batch", batch=batch):
             announce_loan(ledger.undo(conn, batch, steward))
+        elif item_id := repairs.undo(conn, batch):
+            announce_change([item_id])
         else:
             old = decisions.undo(conn, batch, steward)
             if old["request_id"]:

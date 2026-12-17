@@ -8,7 +8,7 @@ from flask import Flask, render_template, request
 
 from . import db, live, security, seed
 from .core import words
-from .web import api, auth, board, dashboard, desk, desk_loans, loans, pages, plan, shed, wanted
+from .web import api, auth, board, dashboard, desk, desk_loans, loans, pages, plan, repairs, shed, wanted
 from .web.common import close_connection, page_values
 
 log = logging.getLogger("pegwell")
@@ -40,7 +40,7 @@ def create_app(database: str | Path, secret_key: str, dev: bool = False) -> Flas
     security.protect(app)
     app.context_processor(page_values)
     app.teardown_appcontext(close_connection)
-    for module in (pages, board, plan, loans, dashboard, desk, desk_loans, shed, auth, wanted, api):
+    for module in (pages, board, plan, loans, dashboard, desk, desk_loans, repairs, shed, auth, wanted, api):
         app.register_blueprint(module.bp)
     if dev:
         app.register_blueprint(pages.dev)

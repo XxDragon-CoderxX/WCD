@@ -2,6 +2,7 @@
 {% from "partials/macros.html" import stepper, secure %}
 {% if user and user.role == "steward" %}
 <p class="small">Borrowers reserve items. You can hand them out from <a class="link" href="/dashboard">your dashboard</a>.</p>
+<p><a class="button" href="/desk/repairs?item={{ item.slug }}#add">Send to repair</a></p>
 {% else %}
 <form class="pick__add" action="{{ "/tray/add" if user else "/want" }}" method="post" {{ "data-tray-add" if user else "data-want" }}>
   {{ secure(form_token()) }}

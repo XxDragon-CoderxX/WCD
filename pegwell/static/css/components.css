@@ -219,6 +219,8 @@
   .chips__one:hover { background: var(--track); }
   .chips__one[aria-current] { background: var(--paper); color: var(--ink); }
 
+  .warning { display: grid; gap: 0.5rem; margin-bottom: 1.25rem; padding: 1rem; border: 2px solid var(--alert); border-radius: var(--round-control); }
+
   .sub-menu { margin: 0.5rem 0 1.25rem; overflow-x: auto; scrollbar-width: none; background: var(--glass-deep); border-radius: var(--round-full); width: fit-content; max-width: 100%; }
   .sub-menu__list { display: flex; padding: 0.25rem; }
   .sub-menu__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1.125rem; color: var(--text); font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: var(--round-full); }

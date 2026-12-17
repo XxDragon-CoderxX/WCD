@@ -51,7 +51,7 @@ WHERE r.status IN ('waiting', 'approved', 'out')
 ORDER BY r.pickup_date, r.id;
 
 -- name: open_repairs
-SELECT r.id, r.item_id, r.quantity, r.reason, r.opened_at, i.name, i.slug
+SELECT r.id, r.item_id, r.quantity, r.reason, r.opened_at, i.name, i.slug, i.art
 FROM repairs r JOIN items i ON i.id = r.item_id
 WHERE r.closed_at IS NULL ORDER BY r.opened_at, r.id;
 
@@ -62,8 +62,19 @@ VALUES (:item_id, :quantity, :reason, :at, NULL, :batch);
 -- name: close_repair
 UPDATE repairs SET closed_at = :at WHERE id = :id AND closed_at IS NULL;
 
--- name: close_repairs_in_batch
-UPDATE repairs SET closed_at = :at WHERE batch = :batch AND closed_at IS NULL;
+-- name: cancel_repairs_in_batch
+-- Undo. Closing a repair at the very moment it was opened means it never happened.
+UPDATE repairs SET closed_at = opened_at WHERE batch = :batch AND closed_at IS NULL;
+
+-- name: open_repair_in_batch
+-- Only a repair a steward added by hand. One found at check-in is undone with its check-in.
+SELECT item_id, opened_at FROM repairs r WHERE batch = :batch AND closed_at IS NULL
+  AND NOT EXISTS (SELECT 1 FROM movements m WHERE m.batch = r.batch);
+
+-- name: finished_repairs
+SELECT r.id, r.quantity, r.reason, r.opened_at, r.closed_at, i.name
+FROM repairs r JOIN items i ON i.id = r.item_id
+WHERE r.closed_at > r.opened_at ORDER BY r.closed_at DESC, r.id DESC LIMIT 50;
 
 -- name: repair_by_id
 SELECT id, item_id, quantity, closed_at FROM repairs WHERE id = :id;

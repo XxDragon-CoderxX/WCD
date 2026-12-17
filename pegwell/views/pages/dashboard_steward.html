@@ -78,12 +78,14 @@
       <a class="link link--row" href="/desk/loans?day={{ chosen.day }}" data-week-link>See these loans</a>
     </section>
 
-    <div class="dash__panel--12" data-part-of="repairs">{% if repairs %}
-    <section class="dash__panel solid" aria-labelledby="repair-title"><h2 class="dash__title" id="repair-title">In repair</h2>
-      <ul class="jobs">{% for repair in repairs %}<li class="job">
-        <div class="job__what"><h3 class="job__who">{{ repair.name }}, {{ repair.quantity }}</h3><p class="small">{{ repair.reason or "No reason given." }} Since {{ repair.opened_at|short_date }}.</p></div>
-        <form class="job__tools" action="/desk/repairs/{{ repair.id }}/finish" method="post" data-work>{{ secure(form_token()) }}<button class="button" type="submit">Finish repair<span class="visually-hidden"> of {{ repair.name }}</span></button><p class="field__error" data-work-error hidden></p></form></li>{% endfor %}</ul></section>
-    {% endif %}</div>
+    <section class="dash__panel dash__panel--12 dash__panel--link solid" aria-labelledby="repair-title">
+      <div class="dash__head"><h2 class="dash__title" id="repair-title">{{ card_link("/desk/repairs", "In repair") }}</h2><a class="button" href="/desk/repairs#add">Add a repair</a></div>
+      <ul class="jobs" data-rows>{% for repair in repairs %}<li class="job" id="repair-{{ repair.id }}">
+        <span class="job__art">{{ art(repair.art) }}</span>
+        <div class="job__what"><h3 class="job__who"><a class="job__link" href="/items/{{ repair.slug }}">{{ repair.quantity|count_of(repair.name) if repair.quantity > 1 else repair.name }}</a></h3><p class="small">{{ repair.reason or "No reason given." }} Since {{ repair.opened_at|short_date }}.</p></div>
+        <form class="job__tools" action="/desk/repairs/{{ repair.id }}/finish" method="post" data-work>{{ secure(form_token()) }}<button class="button" type="submit">Finish repair<span class="visually-hidden"> of {{ repair.name }}</span></button><p class="field__error" data-work-error hidden></p></form></li>{% endfor %}</ul>
+      <p class="jobs__empty">Nothing is broken. If something comes back damaged, add it here.</p>
+    </section>
   </div>
 </div>
 {% endblock %}

@@ -186,6 +186,7 @@ csv
 cups
 current
 cut
+damaged
 dana
 dark
 dash
@@ -238,6 +239,7 @@ email
 empty
 end
 ends
+enjoy
 enough
 enter
 environmental
@@ -271,6 +273,7 @@ filter
 filters
 find
 finish
+finished
 first
 fits
 five
@@ -402,6 +405,7 @@ lanterns
 laptop
 larger
 last
+lasts
 late
 later
 lawn
@@ -624,6 +628,7 @@ reference
 rehearsal
 remote
 repair
+repairs
 report
 request
 requests
@@ -812,6 +817,7 @@ to
 today
 today's
 tom
+took
 tool
 tool's
 toolbank
@@ -884,6 +890,7 @@ wheels
 when
 where
 which
+while
 whitlock
 who
 whole

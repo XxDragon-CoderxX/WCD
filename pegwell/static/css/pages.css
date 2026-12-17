@@ -149,6 +149,7 @@
   .check-in:not(:has([data-no]:checked)) > .check-in__repair { display: none; }
   .undo__text { font-weight: 700; }
   .undo > .button { background: var(--surface-text); color: var(--surface); border-color: var(--surface-text); }
+  .repairs__past { margin-top: 2rem; }
   .bar { display: flex; align-items: center; gap: 0.75rem; }
   .bar__track { flex: none; width: min(10rem, 24vw); height: 0.875rem; background: var(--track); border-radius: var(--round-full); }
   .bar__fill { fill: var(--yellow); }
