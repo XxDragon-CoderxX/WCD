@@ -19,6 +19,7 @@ advice
 after
 again
 agencies
+ahead
 ai
 aid
 alert
@@ -29,7 +30,9 @@ amara
 amounts
 an
 and
+animations
 another
+answers
 anthropic
 any
 anything
@@ -38,6 +41,8 @@ appears
 approve
 approved
 approves
+approving
+apps
 apr
 april
 are
@@ -45,6 +50,7 @@ arrow
 as
 ask
 asked
+asks
 at
 atkinson
 august
@@ -72,6 +78,7 @@ bell
 belong
 between
 big
+bigger
 bin
 bins
 board
@@ -88,9 +95,11 @@ bottom
 bought
 braille
 brand
+breaks
 brew
 bright
 bring
+brings
 broke
 broken
 bsd
@@ -106,6 +115,7 @@ cable
 calendar
 california
 call
+camera
 camp
 can
 cancel
@@ -121,15 +131,18 @@ chair
 chairs
 change
 characters
+charges
 check
 checked
 checker
+checking
 checklist
 checks
 chest
 choice
 choir
 choose
+chooses
 cited
 class
 claude
@@ -153,6 +166,7 @@ cold
 color
 colors
 columns
+come
 comes
 coming
 command
@@ -175,9 +189,11 @@ coral
 cord
 core
 corner
+cost
 could
 council
 count
+counting
 counts
 county
 covers
@@ -200,12 +216,15 @@ day
 days
 dec
 december
+decides
 decline
+declining
 demo
 department
 design
 development
 device
+device's
 dial
 did
 dining
@@ -237,6 +256,7 @@ easy
 economic
 edit
 eight
+else
 email
 empty
 end
@@ -262,6 +282,7 @@ far
 fbla
 feb
 february
+fees
 feet
 fell
 fellows
@@ -286,9 +307,11 @@ fixed
 flask
 flat
 folding
+follows
 font
 food
 for
+forgot
 form
 forms
 four
@@ -326,12 +349,14 @@ guides
 had
 hand
 handed
+handing
 handle
 hands
 hang
 hangers
 hanging
 hangs
+happens
 hard
 harvest
 has
@@ -342,6 +367,7 @@ heading
 headline
 health
 heavy
+held
 hello
 help
 helped
@@ -351,6 +377,7 @@ hill
 hint
 history
 hoffman
+hold
 holds
 holiday
 home
@@ -405,6 +432,7 @@ kit
 kits
 knees
 know
+label
 labels
 ladder
 lakeside
@@ -422,6 +450,8 @@ lead
 leak
 least
 leave
+leaves
+leaving
 left
 leg
 legal
@@ -459,6 +489,8 @@ losing
 lunch
 made
 main
+make
+manage
 many
 maple
 mar
@@ -473,11 +505,15 @@ measured
 meeting
 megaphone
 member
+members
+menu
+message
 messages
 microphone
 microphones
 minus
 missing
+mistake
 mit
 mode
 mon
@@ -526,6 +562,7 @@ october
 of
 off
 okafor
+old
 on
 once
 one
@@ -569,12 +606,14 @@ past
 patch
 patio
 pattern
+payments
 peg
 pegboard
 pegwell
 people
 person
 phone
+phone's
 phones
 pick
 picked
@@ -582,11 +621,13 @@ picks
 pickup
 pickups
 pictures
+place
 places
 plain
 plan
 planned
 planner
+planner's
 planning
 planting
 playwright
@@ -601,7 +642,9 @@ power
 press
 preview
 previous
+prices
 print
+printed
 priya
 problem
 problems
@@ -622,6 +665,7 @@ python
 qr
 quantity
 quarts
+question
 questions
 rack
 racks
@@ -630,6 +674,7 @@ rc
 rd
 reaches
 reader
+readers
 readied
 reading
 readme
@@ -639,6 +684,7 @@ reason
 reconnecting
 records
 red
+reduced
 reel
 reference
 rehearsal
@@ -649,8 +695,10 @@ report
 request
 requests
 required
+reservation
 reserve
 reserved
+reset
 rest
 return
 returned
@@ -679,9 +727,11 @@ sat
 saturday
 save
 saved
+saves
 say
 says
 scale
+scan
 scanning
 scene
 scout
@@ -693,12 +743,15 @@ seated
 seating
 seats
 second
+seconds
 section
 see
 seed
+sees
 segno
 semicolons
 send
+sending
 sends
 sent
 separate
@@ -709,7 +762,10 @@ serves
 service
 serving
 set
+setting
+several
 shades
+share
 shared
 sharing
 shed
@@ -724,6 +780,7 @@ shown
 shows
 side
 sign
+signed
 signing
 signs
 sil
@@ -797,6 +854,7 @@ table
 tables
 tablet
 tag
+take
 takes
 tall
 tap
@@ -819,6 +877,7 @@ then
 there
 these
 they
+thing
 things
 this
 those
@@ -834,7 +893,9 @@ title
 to
 today
 today's
+told
 tom
+too
 took
 tool
 tool's
@@ -849,6 +910,7 @@ tray
 troop
 truck
 trucks
+try
 tue
 tuesday
 turn
@@ -860,6 +922,7 @@ type
 typeface
 uc
 umbrella
+under
 undo
 uniform
 united
@@ -889,6 +952,7 @@ waitlist
 waitress
 want
 wants
+warned
 was
 wash
 way

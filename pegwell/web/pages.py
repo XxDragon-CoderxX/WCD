@@ -84,12 +84,13 @@ def credits():
 def display():
     """Save the display choices when JavaScript is off. Otherwise js/display.js writes the same cookie.
 
-    The dark button sends only itself, so the other choices stay. The cookie holds only these
+    The dark button, and the actions in Search and help, send only themselves, so the other choices stay. The cookie holds only these
     choices, so scripts may read and write it.
     """
     saved = request.cookies.get("look", "").split(".")
-    if request.form.get("turn") == "dark":
-        chosen = [c for c in DISPLAY_CHOICES if (c in saved) != (c == "dark")]
+    turn = request.form.get("turn")
+    if turn in DISPLAY_CHOICES:
+        chosen = [c for c in DISPLAY_CHOICES if (c in saved) != (c == turn)]
     else:
         chosen = [c for c in DISPLAY_CHOICES if (c in saved if c == "dark" else request.form.get(c))]
     flash("Display saved.", "done")

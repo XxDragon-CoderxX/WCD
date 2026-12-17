@@ -318,3 +318,68 @@ def test_the_calendar_without_javascript(open_page):
     page.locator("[data-reserve]").get_by_role("button", name="Add to tray").click()
     page.wait_for_url("**/tray")
     assert page.locator("[name=from]").first.input_value() == "2027-05-07"
+
+
+# ---------- Search and help ----------
+
+@pytest.mark.parametrize("look", LOOKS)
+@pytest.mark.parametrize("size", SIZES)
+def test_the_search_box(look_page, size, look):
+    page = look_page(size, "steward", look)
+    page.goto("/board")
+    page.keyboard.press("Control+k")
+    box = page.get_by_role("dialog", name="Search and help")
+    box.get_by_role("link", name="Add a repair").wait_for()
+    assert box.locator(".found__row").count() == 4
+    field = box.get_by_label("Search or ask a question")
+    field.fill("undo a mistaek")
+    box.get_by_text("You have 10 seconds.").wait_for()
+    field.fill("chair")
+    row = box.get_by_role("link", name="Folding chair 90 of 150 free today")
+    row.wait_for()
+    page.keyboard.press("ArrowDown")
+    assert row.evaluate("row => row === document.activeElement")
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/items/folding-chair")
+
+
+def test_escape_returns_the_focus(open_page):
+    page = open_page("laptop", "choir")
+    page.goto("/board")
+    page.get_by_label("Search", exact=True).focus()
+    page.keyboard.press("Meta+k")
+    page.get_by_role("dialog").wait_for()
+    page.keyboard.press("Escape")
+    page.get_by_role("dialog").wait_for(state="hidden")
+    assert page.evaluate("document.activeElement.id") == "q"
+    opener = page.get_by_role("link", name="Search and help").first
+    opener.click()
+    page.get_by_role("dialog").wait_for()
+    page.keyboard.press("Escape")
+    assert opener.evaluate("link => link === document.activeElement")
+
+
+def test_actions_from_the_search_box(open_page):
+    page = open_page("phone")
+    page.goto("/how-it-works")
+    page.get_by_role("link", name="Search and help").first.click()
+    box = page.get_by_role("dialog", name="Search and help")
+    box.get_by_role("link", name="How does borrowing work?").click()
+    box.get_by_text("Pick your dates, add items to the tray").wait_for()
+    field = box.get_by_label("Search or ask a question")
+    field.fill("dark mode")
+    box.get_by_role("button", name="Turn on dark mode").click()
+    wait_until(page, "document.documentElement.dataset.theme === 'dark'")
+    page.keyboard.press("Control+k")
+    field.fill("plan for 80 people")
+    box.get_by_role("link", name="Plan for 80 people").click()
+    page.wait_for_url("**/plan?*people=80*")
+
+
+def test_search_and_help_without_javascript(open_page):
+    page = open_page("phone", java_script_enabled=False)
+    page.goto("/board")
+    page.get_by_role("link", name="Search and help").first.click()
+    page.get_by_label("Search or ask a question").first.fill("how do i give it back late")
+    page.locator("main").get_by_role("button", name="Search").click()
+    page.get_by_text("It shows as late on the board").first.wait_for()

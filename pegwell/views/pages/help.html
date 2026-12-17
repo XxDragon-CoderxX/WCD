@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}{{ question + ", s" if question else "S" }}earch and help{% endblock %}
+{% block main %}
+<div class="section section--top help">
+  <h1 class="title">Search and help</h1>
+  <form class="find" action="/help" method="get" role="search">
+    <label class="visually-hidden" for="q">Search or ask a question</label>
+    <input class="find__input" id="q" name="q" type="search" value="{{ question }}" placeholder="Search or ask a question" maxlength="120" autocomplete="off">
+    <button class="find__button" type="submit" aria-label="Search"><svg class="find__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="3"></circle><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
+  </form>
+  <div class="pane glass pane-a">{% include "partials/found.html" %}</div>
+</div>
+{% if not question %}
+<section class="section" aria-labelledby="every-title"><div class="pane glass pane-b">
+  <h2 class="heading" id="every-title">Every question</h2>
+  <div class="help__all">
+    {% for a in everything %}<details class="help__one"><summary class="help__question">{{ a.question }}</summary><p>{{ a.answer }}</p><p><a class="link link--row" href="{{ a.link }}">{{ a.page }}</a></p></details>{% endfor %}
+  </div>
+</div></section>
+{% endif %}
+{% endblock %}

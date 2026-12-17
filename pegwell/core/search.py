@@ -55,6 +55,11 @@ def word_matches(typed: str, word: str) -> bool:
     return allowed > 0 and edit_distance(typed, word) <= allowed
 
 
+def other_names(typed: str) -> list[str]:
+    """What the shed calls something people know by another name: "tent" gives "canopy"."""
+    return [part for art, names in ALSO_CALLED.items() if typed in names.split() for part in art.split("-")]
+
+
 def matches(query: str, item: sqlite3.Row | dict) -> bool:
     """Every word typed must match a word in the item's name, shelf or drawing name."""
     known = words_in(f"{item['name']} {item['shelf']} {item['art']} "

@@ -97,7 +97,7 @@ def test_core_tasks_without_javascript(open_page):
     page.goto("/board")
     page.get_by_role("button", name="Next day").click()
     assert "Friday, April 16" in page.locator("[data-ruler-day]").text_content()
-    page.get_by_label("Search").fill("lantern")
+    page.get_by_label("Search", exact=True).fill("lantern")
     page.get_by_role("button", name="Show items").click()
     page.get_by_role("link", name="Lantern, 8 of 8 free on Friday").click()
     page.get_by_label("How many").fill("2")

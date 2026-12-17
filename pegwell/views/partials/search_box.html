@@ -1,0 +1,11 @@
+{# Search and help, over any page. js/search.js opens it. Without scripts the dock links to /help. #}
+<dialog class="seek" aria-label="Search and help" data-seek>
+  <form class="seek__form" action="/help" method="get">
+    <svg class="find__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="3"></circle><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+    <label class="visually-hidden" for="seek-q">Search or ask a question</label>
+    <input class="seek__input" id="seek-q" name="q" type="text" maxlength="120" placeholder="Search or ask a question" autocomplete="off" enterkeyhint="go" spellcheck="false" data-seek-input>
+    <button class="seek__close" type="button" data-seek-close>Close</button>
+  </form>
+  <p class="visually-hidden" role="status" data-seek-status></p>
+  <div class="seek__results" data-seek-results></div>
+</dialog>

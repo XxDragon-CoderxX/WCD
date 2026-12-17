@@ -33,15 +33,28 @@
 <section class="section" aria-labelledby="questions-title"><div class="pane glass">
   <h2 class="heading" id="questions-title">Good questions</h2>
   <div class="questions">
-    <div class="questions__one"><h3 class="group-title">What if I need more time?</h3>
+    <div class="questions__one" id="more-time"><h3 class="group-title">What if I need more time?</h3>
   <p>Open <a class="link" href="/loans">My loans</a> and choose Ask for more time. If no other group needs the items, the new date is set at once.</p></div>
-    <div class="questions__one"><h3 class="group-title">Why can I not see who has an item?</h3>
+    <div class="questions__one" id="late"><h3 class="group-title">What if I return something late?</h3>
+  <p>The board shows it as late, and nobody else can take it until it is back. Bring it as soon as you can. Pegwell charges no fees.</p></div>
+    <div class="questions__one" id="same-day"><h3 class="group-title">What if two groups want the same day?</h3>
+  <p>The group that asks first holds its items while a steward decides. If a repair leaves too few for both, the steward chooses.</p></div>
+    <div class="questions__one" id="waitlist"><h3 class="group-title">What if nothing is free?</h3>
+  <p>Press Join the waitlist on the item's page. You get a message on your dashboard if it opens up. The waitlist does not hold the item.</p></div>
+    <div class="questions__one" id="broken"><h3 class="group-title">What if something breaks?</h3>
+  <p>Open <a class="link" href="/loans">My loans</a> and choose Report a problem. The steward can send the item to repair.</p></div>
+    <div class="questions__one" id="membership"><h3 class="group-title">How do I join my group?</h3>
+  <p>Pick your group when you create an account. A steward confirms that you belong to it. Then everyone confirmed for the group sees the same loans.</p></div>
+    <div class="questions__one" id="messages"><h3 class="group-title">Does Pegwell send email?</h3>
+  <p>No. Messages show on your dashboard and on My loans.</p></div>
+    <div class="questions__one" id="names"><h3 class="group-title">Why can I not see who has an item?</h3>
   <p>Group names are shown only to people who sign in. Visitors see when an item is back.</p></div>
     <div class="questions__one"><h3 class="group-title">What does the steward do?</h3>
   <p>The steward runs the shed: says yes to requests, hands items out, checks them in and sends broken ones to repair.</p></div>
     <div class="questions__one"><h3 class="group-title">How does the planner choose numbers?</h3>
   <p>Each number comes from a rule. Some rules are from published guides, which are linked and listed on the <a class="link" href="/sources">Sources</a> page. The others are our own and say “House rule.”</p></div>
   </div>
+  <p><a class="link link--row" href="/help">More questions and answers</a></p>
   <p><a class="button button--main" href="/board?day={{ saturday(today) }}">See what is free</a></p>
 </div></section>
 {% endblock %}

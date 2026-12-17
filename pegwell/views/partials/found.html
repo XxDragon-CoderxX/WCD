@@ -1,0 +1,37 @@
+{# What Search and help found. The page at /help and the box in js/search.js both show this. #}
+{% from "partials/macros.html" import art %}
+{% macro group(title, id) %}
+<section class="found__group" aria-labelledby="found-{{ id }}"><h2 class="found__title" id="found-{{ id }}">{{ title }}</h2>{{ caller() }}</section>
+{% endmacro %}
+{% set total = (answers or [])|length + (items or [])|length + (pages or [])|length + (actions or [])|length %}
+<div class="found" data-found-count="{{ total }}">
+  {% if suggestions %}
+  {% call group("Try one of these", "try") %}<ul class="found__list">
+    {% for s in suggestions %}<li><a class="found__row" href="{{ s.link }}"{% if s.asks %} data-asks="{{ s.name }}"{% endif %}>{{ s.name }}</a></li>{% endfor %}</ul>{% endcall %}
+  {% elif not total %}
+  <p class="found__none">I could not find that.</p>
+  {% call group("These may help", "try") %}<ul class="found__list">
+    <li><a class="found__row" href="/board">The board</a></li>
+    <li><a class="found__row" href="/plan">Plan an event</a></li>
+    <li><a class="found__row" href="/how-it-works">How it works</a></li></ul>{% endcall %}
+  {% endif %}
+  {% if answers %}
+  {% call group("Answers", "answers") %}
+    <div class="found__answer"><h3 class="found__question">{{ answers[0].question }}</h3><p>{{ answers[0].answer }}</p>
+      <a class="link link--row" href="{{ answers[0].link }}" data-first>{{ answers[0].page }}</a></div>
+    {% if answers|length > 1 %}<ul class="found__list">{% for a in answers[1:] %}<li><a class="found__row" href="/help?q={{ a.question|urlencode }}" data-asks="{{ a.question }}">{{ a.question }}</a></li>{% endfor %}</ul>{% endif %}
+  {% endcall %}
+  {% endif %}
+  {% if items %}
+  {% call group("Items", "items") %}<ul class="found__list">
+    {% for item in items %}<li><a class="found__row found__row--item" href="{{ item.link }}">{{ art(item.art) }}<span>{{ item.name }}</span><span class="found__count">{% if item.free %}{{ item.free }} of {{ item.total }} free today{% else %}None free today{% endif %}</span></a></li>{% endfor %}</ul>{% endcall %}
+  {% endif %}
+  {% if pages %}
+  {% call group("Pages", "pages") %}<ul class="found__list">
+    {% for p in pages %}<li><a class="found__row" href="{{ p.link }}">{{ p.name }}</a></li>{% endfor %}</ul>{% endcall %}
+  {% endif %}
+  {% if actions %}
+  {% call group("Actions", "actions") %}<ul class="found__list">
+    {% for a in actions %}<li>{% if a.press %}<button class="found__row" type="submit" form="display-form" name="turn" value="{{ a.press }}" data-press="{{ a.press }}">{{ a.name }}</button>{% else %}<a class="found__row" href="{{ a.link }}">{{ a.name }}</a>{% endif %}</li>{% endfor %}</ul>{% endcall %}
+  {% endif %}
+</div>

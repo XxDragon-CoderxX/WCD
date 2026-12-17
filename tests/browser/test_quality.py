@@ -7,11 +7,11 @@ PLAN = "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&
 PAGES = {
     None: ["/", "/board", "/board?view=list", "/board?q=generator", "/items/canopy-weight", "/items/projector",
            "/plan", "/plan?kind=meal", "/plan?kind=meal&people=0", "/plan?step=4", PLAN, "/how-it-works",
-           "/sources", "/accessibility", "/credits", "/sign-in", "/signup"],
+           "/sources", "/accessibility", "/credits", "/sign-in", "/signup", "/help", "/help?q=late"],
     "scouts": ["/dashboard", "/board", "/loans", "/account", "/tray"],
     "new": ["/dashboard", "/tray"],
     "steward": ["/dashboard", "/desk/items", "/desk/items/canopy", "/desk/import", "/desk/labels",
-                "/desk/insights", "/desk/people"],
+                "/desk/insights", "/desk/people", "/desk/loans", "/desk/loans?show=out", "/desk/repairs", "/i/PW-009", "/help?q=repair"],
 }
 EVERY = [(size, user) for size in SIZES for user in PAGES]
 RULES = "{runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}"

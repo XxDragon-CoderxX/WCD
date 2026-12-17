@@ -71,6 +71,38 @@
   .gate__art { display: grid; justify-content: center; }
   .gate__art > * { grid-area: 1 / 1; width: 7.5rem; height: 7.5rem; }
 
+  /* Search and help, over any page: the box on top, and one list of rows under it */
+  .seek { width: min(94vw, 42rem); max-height: min(80vh, 44rem); margin: min(12vh, 6rem) auto auto; padding: 0; border: 1px solid var(--glass-shine); border-radius: var(--round-pane); background: var(--night); color: var(--text); overflow: hidden; }
+  .seek[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: seek-in 220ms var(--glide); }
+  .seek::backdrop { background: var(--shade); }
+  .seek__form { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1.25rem; border-bottom: 1px solid var(--rule); }
+  .seek__form > .find__icon { flex: none; }
+  .seek__input { flex: 1; min-width: 0; height: 3.25rem; padding: 0 0.875rem; border: 0; background: none; color: var(--text); font-size: var(--size-lead); }
+  .seek__input::placeholder { color: var(--steel); opacity: 1; }
+  .seek__input:focus-visible { outline: 2px solid var(--yellow); outline-offset: -4px; box-shadow: none; border-radius: var(--round-control); }
+  .seek__close { flex: none; min-height: 2.75rem; padding: 0 0.875rem; border: 0; border-radius: var(--round-control); background: var(--chip); color: var(--text); font-size: var(--size-small); font-weight: 650; }
+  .seek__results { overflow-y: auto; padding: 1rem 0.75rem 1.25rem; }
+
+  .found { display: grid; gap: 1.25rem; }
+  .found__title { padding-inline: 0.75rem; color: var(--steel); font-size: var(--size-small); font-weight: 650; }
+  .found__list { display: grid; margin-top: 0.25rem; }
+  .found__row { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 2.875rem; padding: 0.5rem 0.75rem; border: 0; border-radius: var(--round-control); background: none; color: var(--text); font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none; }
+  .found__row:hover, .found__row:focus-visible { background: var(--chip); }
+  .found__row:focus-visible { outline-offset: -3px; }
+  .found__row > .art { flex: none; width: 2.5rem; height: 2.5rem; }
+  .found__count { margin-left: auto; font-size: var(--size-small); font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+  .found__answer { display: grid; gap: 0.25rem; margin-top: 0.5rem; padding: 0.875rem 1rem 0.5rem; border-left: 4px solid var(--yellow); border-radius: var(--round-inner); background: var(--chip); }
+  .found__question { font-size: var(--size-name); font-weight: 750; line-height: 1.25; }
+  .found__none { padding-inline: 0.75rem; font-size: var(--size-name); font-weight: 700; }
+
+  .help { display: grid; gap: 1.25rem; justify-items: start; }
+  .help > .pane { width: 100%; }
+  .help > .find { margin-top: 0; width: min(100%, 42rem); }
+  .help__all { margin-top: 0.75rem; }
+  .help__one { border-top: 1px solid var(--rule); }
+  .help__one[open] { padding-bottom: 0.75rem; }
+  .help__question { padding-block: 0.75rem; font-weight: 650; cursor: pointer; }
+
   /* A switch is a real checkbox. The whole row can be pressed. */
   .switch { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; min-height: 3.75rem; padding: 0.5rem 1rem; border-radius: var(--round-control); background: var(--chip); font-weight: 650; cursor: pointer; }
   .switch__box { position: relative; flex: none; width: 3.25rem; height: 2rem; margin: 0; appearance: none; background: var(--track); border: 1px solid var(--glass-shine); border-radius: var(--round-full); cursor: pointer; transition: background-color 250ms; }
@@ -242,6 +274,8 @@
   }
 
   @media (max-width: 47.99em) {
+    .seek__form { padding-left: 0.5rem; }
+    .seek__form > .find__icon { display: none; }
     .sub-menu { border-radius: var(--round-pane); }
     .sub-menu__list { flex-wrap: wrap; }
       .lines__tools--stacked { flex-direction: row; align-items: center; gap: 0.625rem; }
@@ -277,4 +311,5 @@
   }
 }
 
+@keyframes seek-in { from { opacity: 0; transform: translateY(-14px); } }
 @keyframes gate-in { from { opacity: 0; transform: translateY(24px) scale(0.94); } }

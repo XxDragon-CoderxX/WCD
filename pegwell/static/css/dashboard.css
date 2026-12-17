@@ -251,6 +251,7 @@
   }
   /* Very large text: pictures give way to words. */
   @media (max-width: 22em) {
+    .scan__item { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
     .donut, .dash__stack, .trio { grid-template-columns: minmax(0, 1fr); }
     .due { flex-wrap: wrap; }
     .tabs { flex-wrap: wrap; }

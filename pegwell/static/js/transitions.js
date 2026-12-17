@@ -3,7 +3,7 @@
 // which way to move, which item travels, and where the dock's highlight came from.
 
 (() => {
-  const ORDER = ["", "dashboard", "board", "items", "plan", "tray", "sign-in", "signup", "loans", "desk", "i", "account"];
+  const ORDER = ["", "dashboard", "board", "items", "plan", "tray", "sign-in", "signup", "loans", "desk", "i", "account", "help"];
   const SPRING = "cubic-bezier(0.3, 1.5, 0.5, 1)";
   const root = document.documentElement;
 
