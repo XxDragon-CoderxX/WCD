@@ -8,7 +8,7 @@
 {# One arc of the ring chart. The circle is 100 long, so each arc is a share of it. #}
 {% macro arc(name, part, before) %}
 {% set share = 100 * part / (where.total or 1) %}
-<circle class="donut__arc donut__arc--{{ name }}" cx="50" cy="50" r="39" pathLength="100" stroke-dasharray="{{ [share - 2.4, 0]|max|round(2) }} 100" stroke-dashoffset="{{ (-100 * before / (where.total or 1))|round(2) }}" data-arc></circle>
+<circle class="donut__arc donut__arc--{{ name }}" cx="50" cy="50" r="39" pathLength="100" stroke-dasharray="{{ [share - 2.4, 0]|max|round(2) }} 100" stroke-dashoffset="{{ (-100 * before / (where.total or 1) - 1.2)|round(2) }}" data-arc></circle>
 {% endmacro %}
 
 {% block main %}

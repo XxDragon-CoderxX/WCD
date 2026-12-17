@@ -4,9 +4,9 @@ Run everything: `.venv/bin/python -m pytest` (several minutes; the browser tests
 
 | Folder | What it proves |
 |---|---|
-| `tests/core` | The eight availability values in the spec; 1,000 random cases against a simple day-by-day count; all-or-nothing reservations; 40 people at once for one step ladder, 20 rounds, always one winner; the ledger and undo; the planner example; search |
-| `tests/web` | Every route's permission; every form needs its token; no dead links; visitors never see names; spelling; contrast of solid color pairs; the project's own rules, such as no SQL in Python |
-| `tests/browser` | Chromium at 390x844, 820x1180 and 1440x900: axe on every page, no console errors, no outside requests, 400% zoom, day strip and dial by mouse and keyboard, the strip by touch, at most four glass panes on a screen, page changes under 600 ms, live update within a second, the whole loan ten times in a row, and core tasks with JavaScript off |
+| `tests/core` | The eight availability values in the spec; 1,000 random cases against a simple day-by-day count; all-or-nothing reservations; 40 people at once for one step ladder, 20 rounds, always one winner; the ledger and undo, for items and for decisions; the dashboard numbers; upgrading an older database; the planner example; search |
+| `tests/web` | Every route's permission; every form needs its token; no dead links; visitors never see names; sign-up and the remembered item; one group cannot reach another's loans; every dashboard number against a separate query; spelling; contrast of solid color pairs; the project's own rules, such as no SQL in Python |
+| `tests/browser` | Chromium at 390x844, 820x1180 and 1440x900: axe on every page, no console errors, no outside requests, 400% zoom, day strip and dial by mouse and keyboard, the strip by touch, at most four glass panes on a screen, page changes under 600 ms, live update within a second, the whole loan ten times in a row, and core tasks with JavaScript off; the landing page, sign-in window and both dashboards |
 
 `tests/browser/test_contrast.py` measures text on glass. It photographs each screenful with and without its text, finds the pixels that are letters, and compares the text color with what was really behind them. Every page is checked at phone and laptop size, in the normal look and in dark mode, and must reach 4.5 to 1.
 
@@ -20,6 +20,20 @@ The glass look replaced some things the first tests described. No test was skipp
 - The side panel test became an item page test. Tapping an item now opens its page.
 - The peg movement test expects pegs to start 35 ms apart. The old limit of 400 ms for the whole wave is gone.
 - The journeys press the new buttons, and the Display checks open the Menu first.
+
+## Tests the landing page and dashboards changed
+
+The new rules replaced some old behavior. No test was skipped. These were rewritten:
+
+- Visitors had a tray that was kept through sign-in. Now they have none, so those tests sign in first, and new ones cover the remembered item.
+- The Home overview test became a test that Home is for visitors and the dashboard is for everyone else.
+- Sign-in leads to `/dashboard` in place of `/board`.
+- The steward journeys press the buttons in the work list, where "Check in" opens a form that ends with "Finish check in."
+- Dark mode is a button in the dock, so its tests press that. Larger text and Less motion are in the footer.
+- The names check leaves out `/signup`, where the groups are listed to pick from.
+- The content policy test expects `img-src 'self' data:`.
+
+These tests also found a real fault: a planner row that was still sliding away was sent with the form. It is fixed.
 
 How the internet is kept out: the browser tests block and report any request to another address.
 

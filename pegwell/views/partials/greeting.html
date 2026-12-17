@@ -1,7 +1,7 @@
 {# "Hello" until js/greeting.js reads the visitor's own clock, which happens before the first paint. #}
 <div class="dash-top">
   <div>
-    <h1 class="title"><span data-greeting>Hello</span>, {{ name }}</h1>
+    <h1 class="title"><span data-greeting>Hello</span>, <span data-part-of="name">{{ name }}</span></h1>
     <script src="/static/js/greeting.js"></script>
     <p class="lead" data-summary-line>{{ summary }}</p>
   </div>

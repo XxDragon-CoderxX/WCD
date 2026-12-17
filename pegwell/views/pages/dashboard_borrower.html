@@ -7,7 +7,7 @@
 {% block main %}
 <div class="section section--top dash-page" data-dashboard>
   {% with action = ("/board?day=" ~ saturday, "Borrow something") %}{% include "partials/greeting.html" %}{% endwith %}
-  {% if user.membership == "asked" %}<p class="notices">A steward still has to confirm that you belong to {{ user.organization }}. Until then you see only your own requests.</p>{% endif %}
+  <div data-part-of="membership">{% if user.membership == "asked" %}<p class="notices">A steward still has to confirm that you belong to {{ user.organization }}. Until then you see only your own requests.</p>{% endif %}</div>
 
   <div class="dash" data-borrower>
     <section class="dash__panel dash__panel--4 accent pane-a" aria-labelledby="back-title">

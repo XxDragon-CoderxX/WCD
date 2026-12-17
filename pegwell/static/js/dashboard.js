@@ -33,8 +33,10 @@ function arrive() {
 const ask = makeAsker((fresh) => {
   const next = fresh.querySelector("[data-dashboard]");
   if (!next) return;
-  for (const part of ["[data-summary-line]", "[data-part-of=conflicts]", ".dash"]) {
-    const [now, then] = [page.querySelector(part), next.querySelector(part)];
+  // The name and the initials change when a steward confirms someone's group.
+  for (const part of [".dock__initials", "[data-part-of=name]", "[data-part-of=membership]", "[data-summary-line]",
+    "[data-part-of=conflicts]", ".dash"]) {
+    const [now, then] = [document.querySelector(part), fresh.querySelector(part)];
     if (now && then) morph(now, then);
   }
   if (work) showTab(shownTab);

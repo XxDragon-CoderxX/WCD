@@ -1,6 +1,7 @@
 /* The steward's and the borrower's dashboards. Both use the same grid of twelve columns. */
 @layer pages {
   .dash-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 1.5rem; margin-bottom: 1.5rem; }
+  .dash-top > div { flex: 1 1 0; min-width: min(100%, 20rem); }
   .dash-top .lead { margin-bottom: 0; }
   .news { margin-bottom: var(--gap); }
   .news > .notices { margin-top: 0.75rem; }
@@ -20,7 +21,7 @@
   /* Small panels: one solid color, no blur. */
   .solid { background: var(--panel); border: 1px solid var(--glass-line); }
 
-  /* The one colored panel on each dashboard. White on it is never below 5.6 to 1. */
+  /* The one colored panel on each dashboard. White on it is never below 5.5 to 1. */
   .accent { display: flex; flex-direction: column; background: linear-gradient(135deg, var(--accent-from), var(--accent-to)); color: var(--paper); border: var(--accent-edge); }
   .accent__number { margin-top: 0.5rem; color: var(--accent-number); font-size: 4.5rem; font-weight: 780; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
   .accent__more { margin-top: auto; }

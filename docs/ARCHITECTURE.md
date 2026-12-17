@@ -32,6 +32,10 @@ Browser  ->  web/ (routes)  ->  core/ (decisions)  ->  db.py  ->  queries/*.sql 
 
 - `requests` and `request_lines`: who wants what, and when.
 - `movements`: the ledger. Every hand-out and check-in adds a row. Triggers block changing or deleting rows.
+- `decisions`: the same idea for approvals and for people joining a group. Undo adds a row that reverses an earlier one.
+- `users.membership`: `asked` until a steward confirms that someone belongs to a group that already exists. The `borrowers` view gives the name each kind of reader may see.
+
+`upgrade.sql` adds the newer parts to an older database when the site starts. A test checks that it agrees with `schema.sql`.
 - `repairs`: units that cannot be lent.
 
 Nothing stores "how many are free" or "late." Both are worked out when asked, so they cannot go out of date.
@@ -39,6 +43,8 @@ Nothing stores "how many are free" or "late." Both are worked out when asked, so
 ## Live updates
 
 Each open board keeps one Server-Sent Events connection to `/events`. That costs one server thread, so there are 24 threads and at most 10 streams. The eleventh page, or one whose connection drops, asks `/api/board/version` every 5 seconds instead. Messages hold item numbers and a version, never names.
+
+Dashboards use `/events?about=loans`. The server decides whose changes each one hears: all of them for a steward, and only the group's for a borrower. The message says only that something changed. The page fetches itself again, and `js/morph.js` changes what is different without touching a form in use.
 
 ## Movement
 
@@ -51,10 +57,12 @@ The server always sends the finished page. Scripts add movement on the way to it
 
 ## Security in one list
 
-Scrypt password hashes; signed, HttpOnly, SameSite cookies; a new session at sign-in; a form token on every change; a role on every route, proved by a test that visits them all; SQL values always passed separately; a one-minute wait after five wrong passwords; a content policy that refuses code from anywhere else.
+Scrypt password hashes; signed, HttpOnly, SameSite cookies; a new session at sign-in; a form token on every change; a role on every route, proved by a test that visits them all; sign-up that can only make borrowers; visitors refused by every tray route on the server; SQL values always passed separately; a one-minute wait after five wrong passwords; a limit of eight sign-ups in ten minutes from one address; a content policy that refuses code from anywhere else. The policy allows `data:` pictures, because the landing page turns our own drawings into pictures for its rings.
 
 ## Limits to know about
 
 - One process only, because the list of live streams is in memory.
 - SQLite allows one writer at a time. That is plenty for a town, not for a country.
-- The sign-in limit is in memory and resets when the server restarts.
+- The sign-in and sign-up limits are in memory and reset when the server restarts.
+- The sign-up page lists the names of the groups so people can pick theirs. It shows nothing about their loans.
+- The tray and the remembered item live in the signed session cookie. People cannot change it, but they could read their own.

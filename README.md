@@ -35,17 +35,21 @@ The commands below are written for a Mac. On Windows, use `.venv\Scripts\python`
 
 ## Demo accounts
 
-The password for every account is `hang-it-back`.
+The password for every account is `hang-it-back`. The first three are printed when the demo starts.
 
 | Email | Who |
 |---|---|
-| steward@pegwell.example | The steward, who runs the desk |
-| choir@pegwell.example | Riverside Choir |
+| steward@pegwell.example | The steward |
+| choir@pegwell.example | Riverside Choir, a borrower with loans |
+| new@pegwell.example | Lakeside Tutoring, brand new |
 | pantry@pegwell.example | Eastside Food Pantry |
 | scouts@pegwell.example | Scout Troop 12 |
 | garden@pegwell.example | Maple Street Garden |
 | band@pegwell.example | Oak Hill Band Boosters |
 | readers@pegwell.example | Northgate Reading Club |
+| jordan@pegwell.example | Jordan, waiting to join Riverside Choir |
+
+Anyone can also create a borrower account from the first page.
 
 ## Show it on a phone and a laptop together
 
@@ -62,7 +66,7 @@ School Wi-Fi often stops devices from seeing each other. If the phone cannot con
 | `python run.py --demo --reset` | Rebuilds the demo so every date is fresh, then starts |
 | `python run.py --demo` | Starts with the demo as you left it |
 | `python run.py --demo --dev` | Also turns on the style guide at `/style` |
-| `python run.py --add-steward` | Creates the first steward account for real use |
+| `python run.py --add-steward` | Creates a steward account for real use. This is the only way to make one. Add `--demo` for the demo |
 | `python run.py` | Runs with real data. Needs a secret key; it tells you how to make one |
 
 Add `--port 8001` if another program is using 8000. `--reset` refuses to run without `--demo`, so it cannot erase real records.

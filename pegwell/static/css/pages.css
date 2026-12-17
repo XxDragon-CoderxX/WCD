@@ -202,6 +202,12 @@
     .lost { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   }
 
+  /* Upright screens have room above the words, so the rings go there. */
+  @media (max-width: 63.99em) and (orientation: portrait) {
+    .landing { align-content: end; }
+    .landing__rings { top: 27%; width: 100vw; transform: translate(12vw, -50%); }
+  }
+
   @media (max-width: 47.99em) {
     .landing { align-content: end; min-height: calc(100svh - var(--dock-space) - 5rem); padding-bottom: 4rem; }
     .landing__rings { top: 22%; width: 124vw; transform: translate(34vw, -50%); opacity: 0.5; }

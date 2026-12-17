@@ -57,3 +57,18 @@ Found by using the finished redesign as a first-time visitor.
 32. **The display cookie can be read by scripts.** That is what lets a choice work at once with no request to the server. It holds only the three choices. The sign-in cookie is still closed to scripts. It has a new name, `look`, because a script cannot replace the older closed cookie.
 33. **A Save button appears only when JavaScript is off,** because nothing else could send the choice.
 34. **On a phone the dock says "Plan,"** so five places fit on one line. Screen readers still hear "Plan an event."
+
+## Landing page, accounts and dashboards
+
+35. **Undo for approvals has its own table.** Movements record items, and an approval moves nothing. `decisions` follows the same rule: add a reversing row, never delete.
+36. **Typing an existing group's name counts as asking to join,** the same as picking it, even with different capitals or extra spaces. Otherwise typing would be a way around the steward.
+37. **Until confirmed, a person is greeted by their own name** and sees no borrower names on the board. They may still send requests, marked "Not confirmed" for the steward.
+38. **A taken email and a badly typed one get the same message,** "Check your details or sign in." Nobody can use the form to learn who has an account, except by trying to finish a sign-up, which is limited to eight in ten minutes.
+39. **The People page makes only borrowers now.** The brief says stewards come only from the command line.
+40. **Stewards have no tray anywhere.** The item page points them to their dashboard.
+41. **"Your next request" shows the soonest one coming up.** A request for May stays out of the way of one for this Friday.
+42. **"Check in" opens a short form** for how many and "Good to lend again?" "Hand out" is one press, with "Change amounts" beside it.
+43. **The landing board opens on Saturday,** to match its link and the search answers.
+44. **Larger text and Less motion moved to the bottom of every page,** because the dock now has only dark mode and the account.
+45. **New messages are a small button on the dashboard,** so they do not push the day's work down.
+46. **Jordan and Lakeside Tutoring joined the invented demo data,** to show someone asking to join and a brand new account.

@@ -147,8 +147,9 @@ def test_someone_asks_to_join_and_is_confirmed(open_page):
     page.get_by_text("A steward still has to confirm").wait_for()
     row = steward.locator(".job", has_text="Sky wants to join Riverside Choir")
     row.get_by_role("button", name="Confirm Sky Marsh").click(timeout=2000)
-    page.reload()
-    page.get_by_role("heading", name="Riverside Choir").wait_for()
+    # The person's open page follows without a reload.
+    page.get_by_role("heading", name="Riverside Choir").wait_for(timeout=3000)
+    page.get_by_text("A steward still has to confirm").wait_for(state="hidden")
     assert page.get_by_role("heading", name="60 folding chairs").is_visible()
 
 
