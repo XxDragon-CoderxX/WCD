@@ -4,7 +4,7 @@ Read this with the site open. Try to say each answer in your own words.
 
 ## The site in one minute
 
-Small nonprofits each buy the same canopy and tables, use them a few days a year, and store them the rest. Pegwell is one shared pool with one place to see it, reserve from it and return to it. The board works like a workshop wall where each tool's outline is painted behind it: an empty outline means the item is out, and its tag says when it is back. Slide the day ruler and the board shows any of the next 14 days.
+Small nonprofits each buy the same canopy and tables, use them a few days a year, and store them the rest. Pegwell is one shared pool with one place to see it, reserve from it and return to it. The board works like a workshop wall where each tool's outline is painted behind it: an empty outline means the item is out, and its tag says when it is back. Tap a day and the board shows any of the next 14 days.
 
 Three kinds of people use it. **Visitors** look, but never see names. **Borrowers** plan, reserve and return. **Stewards** approve, hand out, check in and look after items.
 
@@ -22,7 +22,9 @@ Three kinds of people use it. **Visitors** look, but never see names. **Borrower
 - **`pegwell/core/board.py`** decides what each peg and tag says.
 - **`pegwell/security.py`** holds form tokens, headers, the role check and the sign-in limit.
 - **`pegwell/live.py`** tells open pages that something changed.
-- **`pegwell/static/js/board.js`** runs the board in the browser. `ruler.js`, `pegs.js`, `panel.js` and `motion.js` each do one part.
+- **`pegwell/static/js/board.js`** runs the board in the browser. `ruler.js` (the day strip), `pegs.js` and `motion.js` each do one part.
+- **`pegwell/static/js/item.js`**, **`plan.js`** and **`dial.js`** run the item page and the planner.
+- **`pegwell/static/js/transitions.js`** decides what moves when one page changes into the next.
 - **`pegwell/static/css/tokens.css`** is every color and size.
 - **`pegwell/static/art/items.svg`** is every drawing.
 
@@ -60,7 +62,7 @@ Claude Code, an AI tool, wrote it from my specification. I decided the idea, the
 Ask me how availability works. It finds the busiest single day, rather than adding every booking together. I can work the tables example by hand. *Show: `core/availability.py`.*
 
 **4. Why does the board look like this?**
-Workshops paint an outline behind each tool so a missing one is obvious. You understand the board before you read a word. *Show: `/board`, then move the ruler.*
+Workshops paint an outline behind each tool so a missing one is obvious. You understand the board before you read a word. *Show: `/board`, then tap a day.*
 
 **5. Did you use a template or framework for the design?**
 No. There is no CSS framework, theme, icon pack or site builder. Flask is used on the server to connect addresses to pages. The CSS, JavaScript and drawings were made for this site. *Show: `static/css/`.*
@@ -96,10 +98,10 @@ Every route has an `@access` line. A test loops over every route as a visitor an
 Visitors see "Out, back Monday," never who has it. The server leaves the name out, so it is not hidden in the page either. *Show: `_out_tag` in `core/board.py`.*
 
 **16. How is it accessible?**
-Everything works by keyboard. Status uses words and shape as well as color. There is a plain list view, larger text, higher contrast and less motion. axe finds no problems on any page at three sizes. We have not yet tested with people who use screen readers daily. *Show: the ruler with arrow keys.*
+Everything works by keyboard. Status uses words and shape as well as color. Because the glass lets color through, a test measures text contrast from pictures of every page. There is a plain list view, larger text, higher contrast and less motion. axe finds no problems on any page at three sizes. We have not yet tested with people who use screen readers daily. *Show: the day strip with arrow keys.*
 
 **17. What does it do on a phone?**
-The menu moves to the bottom, pegs go two across, the ruler shows one week and swipes, and the Desk becomes tabs. *Show: a phone, or a narrow window.*
+The dock moves to the bottom, pegs go two across, the day strip swipes, and the Desk becomes tabs. *Show: a phone, or a narrow window.*
 
 **18. Where do your figures come from?**
 From `data/sources.csv`. Each figure has a link beside it and an entry on the Sources page. Our own planning numbers say "House rule." Before presenting, I open each source myself. *Show: `/sources`.*
@@ -127,4 +129,4 @@ Try it with real groups and a real steward, test with screen reader users, add e
 
 ## Practice
 
-Run `--demo --reset` just before you present. Then do this, talking as you go: move the ruler; reserve lanterns as the garden; approve and hand them out as the steward; check in the megaphone on the phone while the laptop shows the board.
+Run `--demo --reset` just before you present. Then do this, talking as you go: tap a few days; turn the planner dial; reserve lanterns as the garden; approve and hand them out as the steward; check in the megaphone on the phone while the laptop shows the board.

@@ -40,6 +40,15 @@ Nothing stores "how many are free" or "late." Both are worked out when asked, so
 
 Each open board keeps one Server-Sent Events connection to `/events`. That costs one server thread, so there are 24 threads and at most 10 streams. The eleventh page, or one whose connection drops, asks `/api/board/version` every 5 seconds instead. Messages hold item numbers and a version, never names.
 
+## Movement
+
+The server always sends the finished page. Scripts add movement on the way to it.
+
+- **Between pages:** the browser's own cross-document view transitions, in `css/transitions.css`. `js/transitions.js` loads in the head and decides the direction, which drawing travels, and where the dock's highlight starts. A press during the movement ends it at once and still counts.
+- **On a page:** `js/motion.js` holds every animation. With less motion it makes each change instant.
+- **Planner and item page:** `js/fresh.js` asks the server for the new page and the script merges it into the old one. The rules stay in Python and are never copied into JavaScript.
+- **Glass:** a pane's blur stops working if a parent has opacity, a filter or a transition name, so names sit on the panes themselves. A test checks this.
+
 ## Security in one list
 
 Scrypt password hashes; signed, HttpOnly, SameSite cookies; a new session at sign-in; a form token on every change; a role on every route, proved by a test that visits them all; SQL values always passed separately; a one-minute wait after five wrong passwords; a content policy that refuses code from anywhere else.
