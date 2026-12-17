@@ -2,9 +2,10 @@
 {% from "partials/macros.html" import art, ring, secure, source_note %}
 {% block errors %}{% if error %}<div class="summary" tabindex="-1" autofocus data-summary><h2 class="summary__title">Not reserved yet</h2><p>{{ error }}</p></div>{% endif %}{% endblock %}
 {% block pull %}
-<form action="/plan/reserve" method="post" data-pull-list data-once>
+<form action="{{ "/plan/reserve" if user else "/want" }}" method="post" data-pull-list{{ " data-once" if user }}>
   <div data-pull-hidden>{{ secure(form_token(), form_key()) }}
-  {% for name, value in answers.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}</div>
+  {% for name, value in answers.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  {% if not user %}<input type="hidden" name="next" value="/plan?{{ answers|urlencode }}">{% endif %}</div>
   <h2 class="group-title" id="pull-title">Your pull list</h2>
   <p class="small" data-pull-lead>{{ kind }} for {{ event.people }}, {{ "outdoors" if event.outdoors else "indoors" }}, {{ "with food" if event.food else "no food" }}. {{ event.pickup|date_range(event.back) }}.</p>
   <ul class="lines" data-lines>
@@ -24,7 +25,7 @@
   </ul>
   {% if not lines %}<p class="pull__none">This event needs nothing from the pool.</p>{% endif %}
   <div class="actions no-print">
-    <button class="button button--main" type="submit" data-pull-button>{{ "Reserve" if user else "Sign in to reserve" }} <span data-pull-count>{{ count|plural("item") }}</span></button>
+    {% if not user or user.role == "borrower" %}<button class="button button--main" type="submit" data-pull-button>Reserve <span data-pull-count>{{ count|plural("item") }}</span></button>{% endif %}
     <button class="button" type="button" data-print hidden>Print the list</button>
   </div>
   <p class="small pull__note">Planning help, not legal or safety advice. Check your venue's rules.</p>

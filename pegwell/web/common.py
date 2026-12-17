@@ -7,7 +7,7 @@ from datetime import date
 from flask import current_app, g, request, session
 
 from .. import db, seed
-from ..core import clock
+from ..core import clock, reservations
 from ..core.board import RULER_DAYS, ruler_days
 from ..core.words import plural
 from ..security import form_token, new_form_key
@@ -33,9 +33,42 @@ def current_user() -> sqlite3.Row | None:
     return g.user
 
 
-def announce_change(item_ids: list[int]) -> None:
-    """Tell every open page. Call only after the change is saved."""
-    current_app.config["LIVE"].broadcast(item_ids)
+def sees_names() -> bool:
+    """Borrower names are for stewards and confirmed members, never for visitors."""
+    user = current_user()
+    return user is not None and user["membership"] == "member"
+
+
+def audience_of(user: sqlite3.Row) -> set[str]:
+    """Whose loans an account hears about live. Confirmed members share their group's."""
+    if user["role"] == "steward":
+        return {"steward"}
+    own = {f"person-{user['id']}"}
+    return own | {f"group-{user['organization_id']}"} if user["membership"] == "member" else own
+
+
+def announce_change(item_ids: list[int], owner_id: int | None = None) -> None:
+    """Tell every open page. Call only after the change is saved.
+
+    `owner_id` is the person whose loan or membership changed. Their group and every steward hear too.
+    """
+    owner = db.row(get_conn(), "user_by_id", id=owner_id) if owner_id else None
+    current_app.config["LIVE"].broadcast(item_ids, {"steward"} | (audience_of(owner) if owner else set()))
+
+
+def announce_loan(request_id: int) -> None:
+    owner = reservations.get_request(get_conn(), request_id)["user_id"]
+    announce_change(reservations.items_in(get_conn(), request_id), owner)
+
+
+def who_for(user: sqlite3.Row) -> str:
+    """The name on a borrower's dashboard: the group, or their own name until a steward confirms them."""
+    return user["organization"] if user["membership"] == "member" else user["name"]
+
+
+def initials(user: sqlite3.Row) -> str:
+    name = user["name"] if user["role"] == "steward" else who_for(user)
+    return "".join(word[0] for word in name.split()[:2]).upper()
 
 
 def wants_json() -> bool:
@@ -48,6 +81,8 @@ def page_values() -> dict:
     display = request.cookies.get("look", "").split(".")
     return {
         "user": user,
+        "initials": initials(user) if user else "",
+        "sees_names": sees_names(),
         "notices": db.rows(get_conn(), "unread_notices", user_id=user["id"]) if user else [],
         "is_demo": seed.has_demo(get_conn()),
         "form_token": form_token,
@@ -73,13 +108,13 @@ def read_number(text: str | None, default: int = 0) -> int:
         return default
 
 
-def chosen_day() -> date:
+def chosen_day(otherwise: date | None = None) -> date:
     """The day on the ruler: ?day=2027-04-17, or ?offset=2 from the plain form."""
     days = ruler_days(clock.today())
     day = read_date(request.args.get("day"))
     if day is None and "offset" in request.args:
         day = days[min(read_number(request.args["offset"]), RULER_DAYS - 1)]
-    return min(max(day or days[0], days[0]), days[-1])
+    return min(max(day or otherwise or days[0], days[0]), days[-1])
 
 
 def chosen_dates() -> tuple[date, date] | None:
@@ -95,7 +130,7 @@ def chosen_dates() -> tuple[date, date] | None:
     return None
 
 
-# The tray lives in the signed session cookie, so it works before signing in.
+# The tray lives in the signed session cookie. Only borrowers have one.
 
 def get_tray() -> dict:
     saved = session.get("tray") or {}

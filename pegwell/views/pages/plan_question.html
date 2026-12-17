@@ -18,4 +18,5 @@
     </section>
   </div>
 </div>
+{% if not user %}{% with art_name = "table", what = "this list" %}{% include "partials/gate.html" %}{% endwith %}{% endif %}
 {% endblock %}

@@ -2,7 +2,8 @@
 {% from "partials/macros.html" import peg, art, dial, saturday, source_note, switch %}
 {% block title %}Shared equipment for local nonprofits{% endblock %}
 {% block scripts %}<script type="module" src="/static/js/board.js"></script>
-  <script type="module" src="/static/js/home.js"></script>{% endblock %}
+  <script type="module" src="/static/js/home.js"></script>
+  <script type="module" src="/static/js/rings.js"></script>{% endblock %}
 
 {% macro calendar(loans, upto) %}
 <ol class="april" aria-label="April">
@@ -14,17 +15,28 @@
 </ol>
 {% endmacro %}
 
+{% block scene %}landing{% endblock %}
+
 {% block main %}
-<div class="section section--top">
-  <div class="hero">
-    <h1 class="hero__title"><span class="hero__line">Borrow it.</span> <span class="hero__line">Use it.</span> <span class="hero__line">Hang it back.</span></h1>
-    <p class="lead">Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group.</p>
-    <p class="hero__action"><a class="button button--main" href="/board?day={{ saturday(today) }}">See what is free</a></p>
+<div class="section section--top landing">
+  {# js/rings.js draws the outline of an item here and echoes it outward. #}
+  <canvas class="landing__rings" aria-hidden="true" data-rings></canvas>
+  <div class="landing__words">
+    <h1 class="landing__title"><span class="landing__line">Borrow it.</span> <span class="landing__line">Use it.</span> <span class="landing__line">Hang it back.</span></h1>
+    <p class="landing__lead">Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group.</p>
+    <form class="find" action="/board" method="get" role="search" data-find>
+      <label class="visually-hidden" for="q">What do you need?</label>
+      <input class="find__input" id="q" name="q" type="search" placeholder="What do you need?" maxlength="60" autocomplete="off">
+      <input type="hidden" name="day" value="{{ saturday(today) }}">
+      <button class="find__button" type="submit" aria-label="Search"><svg class="find__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="3"></circle><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg></button>
+    </form>
+    <p class="landing__found" role="status" data-found></p>
+    <div class="landing__actions"><a class="button button--main" href="/signup">Create a borrower account</a> <a class="button button--large" href="/sign-in">Sign in</a></div>
+    <p class="landing__down"><a class="link link--row" href="#today">See what is free on Saturday</a></p>
   </div>
-  <section class="pane glass pane-a" aria-label="Overview" data-overview>{% include "partials/overview.html" %}</section>
 </div>
 
-<section class="section section--next" aria-labelledby="today-title">
+<section class="section section--next" aria-labelledby="today-title" id="today">
   <div class="pane glass pane-b">
     <div class="hero__day"><h2 class="heading" id="today-title">On the board</h2> <p>{% include "partials/day_line.html" %}</p></div>
     {% with in_pane = true %}{% include "partials/ruler.html" %}{% endwith %}

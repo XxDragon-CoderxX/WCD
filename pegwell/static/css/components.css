@@ -23,6 +23,7 @@
   .button:active { transform: scale(0.975); }
   .button--main { min-height: 3.5rem; padding-inline: 1.75rem; background: var(--yellow); border-color: var(--yellow); color: var(--ink); font-size: var(--size-lead); font-weight: 700; }
   .button--main:hover { background: var(--yellow); text-decoration: underline; text-underline-offset: 0.2em; }
+  .button--large { min-height: 3.5rem; padding-inline: 1.75rem; border: 2px solid var(--glass-shine); border-radius: var(--round-full); background: none; font-size: var(--size-lead); font-weight: 700; }
   .button--solid { background: var(--paper); border-color: var(--paper); color: var(--ink); font-weight: 700; }
   .button--solid:hover { background: var(--mist); }
   .button--wide { width: 100%; }
@@ -54,6 +55,22 @@
   .stepper__number { width: 6rem; height: 3.125rem; background: transparent; color: var(--text); border: 1px solid var(--glass-shine); border-radius: 16px; font-size: 1.625rem; font-weight: 700; text-align: center; appearance: textfield; font-variant-numeric: tabular-nums; }
   .stepper__number::-webkit-inner-spin-button { appearance: none; }
 
+  .plain-button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+
+  /* The Show button sits inside the password box */
+  .secret { position: relative; display: grid; }
+  .secret > .input { padding-right: 5rem; }
+  .secret__button { position: absolute; right: 0.375rem; top: 50%; transform: translateY(-50%); min-height: 2.5rem; padding: 0 0.875rem; border: 0; border-radius: 12px; background: none; color: var(--surface-text); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+  .secret__button[aria-pressed="true"] { background: var(--surface-hover); }
+
+  /* The small window for visitors: sign in to use your tray */
+  .gate { width: min(92vw, 27.5rem); margin: auto; padding: 1.875rem; border: 1px solid var(--glass-shine); border-radius: var(--round-pane); background: var(--panel-deep); color: var(--text); text-align: center; }
+  .gate[open] { display: grid; gap: 0.625rem; animation: gate-in 360ms var(--spring); }
+  .gate::backdrop { background: var(--shade); }
+  .gate__title { font-size: var(--size-heading); font-weight: 750; line-height: 1.12; letter-spacing: -0.02em; }
+  .gate__art { display: grid; justify-content: center; }
+  .gate__art > * { grid-area: 1 / 1; width: 7.5rem; height: 7.5rem; }
+
   /* A switch is a real checkbox. The whole row can be pressed. */
   .switch { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; min-height: 3.75rem; padding: 0.5rem 1rem; border-radius: var(--round-control); background: var(--chip); font-weight: 650; cursor: pointer; }
   .switch__box { position: relative; flex: none; width: 3.25rem; height: 2rem; margin: 0; appearance: none; background: var(--track); border: 1px solid var(--glass-shine); border-radius: var(--round-full); cursor: pointer; transition: background-color 250ms; }
@@ -80,16 +97,14 @@
   .summary__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--surface-alert); font-weight: 700; }
   .status-line { margin-bottom: 1rem; font-weight: 700; }
 
-  /* The menu at the end of the dock. It is solid, because a pane cannot sit inside a pane. */
+  /* The account menu at the end of the dock. It is solid, because a pane cannot sit inside a pane. */
   .drop { position: relative; }
   .drop > .dock__link::-webkit-details-marker { display: none; }
-  .drop__arrow { width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .drop__panel { position: absolute; right: 0; top: calc(100% + 0.875rem); width: min(19rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 8rem); overflow: auto; padding: 1.25rem; display: grid; gap: 1rem; background: var(--night); border: 1px solid var(--glass-shine); border-radius: var(--round-pane); box-shadow: var(--glass-shadow); }
   .drop__who { font-weight: 700; line-height: 1.35; }
   .drop__links { display: grid; }
   .drop__link { display: flex; align-items: center; min-height: 2.75rem; margin-inline: -0.75rem; padding-inline: 0.75rem; color: var(--text); font-weight: 650; text-decoration: none; border-radius: 14px; }
   .drop__link:hover { background: var(--chip); }
-  .drop__form { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
 
   /* Item drawings. One drawing, two states: these classes only change the colors. */
   .art, .peg__item { --item-a: var(--yellow); --item-b: var(--paper); --item-c: var(--ink); --item-d: var(--sky); --item-e: var(--coral); --item-s: var(--steel); }
@@ -186,7 +201,7 @@
   .table th, .table td { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
   .table thead th { border-bottom: 2px solid var(--text); }
 
-  /* Loans and desk tickets */
+  /* Loans */
   .status { font-weight: 700; }
   .status--late { width: fit-content; padding: 0.25rem 1.25rem 0.25rem 0.75rem; background: var(--red); color: var(--paper); clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%); }
   .more { max-width: 100%; }
@@ -221,8 +236,7 @@
   @media (max-width: 47.99em) {
     .sub-menu { border-radius: var(--round-pane); }
     .sub-menu__list { flex-wrap: wrap; }
-    .drop__arrow { display: none; }
-    .lines__tools--stacked { flex-direction: row; align-items: center; gap: 0.625rem; }
+      .lines__tools--stacked { flex-direction: row; align-items: center; gap: 0.625rem; }
     .pegs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ruler__track { width: 51rem; }
     .toast { inset: 1rem 1rem auto; }
@@ -254,3 +268,5 @@
     .ring { display: none; }
   }
 }
+
+@keyframes gate-in { from { opacity: 0; transform: translateY(24px) scale(0.94); } }

@@ -59,6 +59,16 @@
     --rule: rgb(255 255 255 / 0.16);
     --track: rgb(255 255 255 / 0.26);
 
+    /* Dashboards: small solid panels, the one colored panel, and the week's bars */
+    --panel: rgb(9 36 30 / 0.8);
+    --panel-deep: rgb(8 36 29 / 0.94);
+    --shade: rgb(2 12 9 / 0.62);
+    --accent-from: #B4432B;
+    --accent-to: #8C2C57;
+    --accent-edge: 1px solid rgb(255 255 255 / 0.28);
+    --accent-number: var(--paper);
+    --bar: rgb(255 255 255 / 0.38);
+
     /* The scene: peg holes, painted outlines and pools of light. Pages move the light. */
     --hole: rgb(4 18 14 / 0.5);
     --painted: rgb(191 227 211 / 0.12);
@@ -73,7 +83,7 @@
     --light-navy: rgb(38 84 128 / 0.72);
 
     --font: "Atkinson Hyperlegible Next", "Pegwell Fallback", system-ui, sans-serif;
-    --size-hero: clamp(3rem, 1.9rem + 2.6vw, 4.25rem);
+    --size-landing: clamp(3.25rem, 1.5rem + 5.4vw, 7rem);
     --size-title: clamp(2.375rem, 1.6rem + 2.8vw, 4rem);
     --size-heading: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
     --size-amount: 2rem;
@@ -98,10 +108,10 @@
     --glide: cubic-bezier(0.22, 0.8, 0.2, 1);
   }
 
-  /* Display menu: larger text. Every size is in rem, so the root size moves them all. */
+  /* Display switches: larger text. Every size is in rem, so the root size moves them all. */
   :root[data-text="large"] { font-size: 120%; }
 
-  /* Display menu: dark mode. Panes are solid with a clear edge, so this is also the high contrast look. */
+  /* Dark mode, from the button in the dock. Panes are solid with a clear edge, so this is also the high contrast look. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --night: #141A18;
@@ -120,6 +130,12 @@
     --glass-shine: var(--line);
     --glass-light: transparent;
     --glass-blur: none;
+    --panel: var(--night);
+    --panel-deep: var(--night);
+    --accent-from: #0D0F0E;
+    --accent-to: #0D0F0E;
+    --accent-edge: 2px solid var(--yellow);
+    --accent-number: var(--yellow);
     --hole: rgb(255 255 255 / 0.06);
     --painted: rgb(191 227 211 / 0.05);
     --light-green: rgb(42 122 97 / 0.2);
@@ -141,6 +157,7 @@
       --glass-shine: var(--paper);
       --glass-light: transparent;
       --glass-blur: none;
+      --panel: var(--night);
       --rule: var(--paper);
     }
   }
@@ -153,6 +170,8 @@
       --surface-text: var(--ink);
       --alert: var(--red);
       --glass: transparent;
+      --panel: transparent;
+      --bar: var(--line);
       --glass-line: transparent;
       --glass-shine: transparent;
       --glass-light: transparent;

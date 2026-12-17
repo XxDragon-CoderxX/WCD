@@ -1,0 +1,6 @@
+{# The same message as the small window, at the top of the sign-in and sign-up forms. #}
+{% from "partials/macros.html" import art, secure %}
+<div class="wanted">{{ art(wanted.first.art) }}
+  <div><p class="group-title">Sign in to use your tray</p>
+    <p class="small">We saved {{ wanted.first.name|lower if wanted.lines|length == 1 else wanted.lines|length|plural("item") }} for you and will add {{ "it" if wanted.lines|length == 1 else "them" }} as soon as you are in.</p></div>
+  <form action="/want/forget" method="post">{{ secure(form_token()) }}<button class="plain-button" type="submit">Keep looking</button></form></div>

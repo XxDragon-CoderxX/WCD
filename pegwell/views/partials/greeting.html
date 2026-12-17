@@ -1,0 +1,11 @@
+{# "Hello" until js/greeting.js reads the visitor's own clock, which happens before the first paint. #}
+<div class="dash-top">
+  <div>
+    <h1 class="title"><span data-greeting>Hello</span>, {{ name }}</h1>
+    <script src="/static/js/greeting.js"></script>
+    <p class="lead" data-summary-line>{{ summary }}</p>
+  </div>
+  <a class="button button--main" href="{{ action[0] }}">{{ action[1] }}</a>
+</div>
+<p class="status-line" data-live-status hidden>Reconnecting.</p>
+{% include "partials/notices.html" %}

@@ -1,25 +1,25 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import field, error_summary, secure %}
+{% from "partials/macros.html" import error_summary, field, password, secure %}
 {% block title %}Sign in{% endblock %}
+{% block scene %}door{% endblock %}
 {% block main %}
 <div class="section section--top">
-  <h1 class="title">Sign in</h1>
-  <p class="lead">No account yet? Ask your steward to add your group. You can look at <a class="link" href="/board">the board</a> without one.</p>
-  {{ error_summary(errors) }}
-  <div class="split">
-  <form class="pane glass pane-a form" action="/sign-in" method="post" novalidate>
-    {{ secure(form_token()) }}<input type="hidden" name="next" value="{{ next }}">
-    {{ field("email", "Email", email, "email", errors.get("email"), required=true, autocomplete="username") }}
-    {{ field("password", "Password", "", "password", errors.get("password"), required=true, autocomplete="current-password") }}
-    <button class="button button--main button--wide" type="submit">Sign in</button>
-  </form>
-  {% if demo_accounts %}
-  <section class="pane glass pane-b" aria-labelledby="demo-title"><h2 class="group-title" id="demo-title">Demo accounts</h2>
-    <p>The password for each one is <strong>{{ demo_password }}</strong></p>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Table of demo accounts">
-    <table class="table"><thead><tr><th scope="col">Email</th><th scope="col">Group</th><th scope="col">Role</th></tr></thead>
-      <tbody>{% for a in demo_accounts %}<tr><td>{{ a.email }}</td><td>{{ a.name }}</td><td>{{ a.role|capitalize }}</td></tr>{% endfor %}</tbody></table></div></section>
-  {% endif %}
+  <div class="sheet glass pane-b">
+    <h1 class="title">Sign in</h1>
+    {% if wanted %}{% include "partials/wanted.html" %}{% else %}<p class="sheet__lead">Welcome back to the board.</p>{% endif %}
+    {{ error_summary(errors) }}
+    <form class="form" action="/sign-in" method="post" novalidate>
+      {{ secure(form_token()) }}<input type="hidden" name="next" value="{{ next }}">
+      {{ field("email", "Email", email, "email", errors.get("email"), required=true, autocomplete="username") }}
+      {{ password("Password", errors.get("password")) }}
+      <button class="button button--main button--wide" type="submit">Sign in</button>
+    </form>
+    <p>New here? <a class="link link--row" href="/signup{% if next %}?next={{ next|urlencode }}{% endif %}">Create a borrower account</a></p>
   </div>
+  {% if demo_accounts %}
+  <section class="sheet glass" aria-labelledby="demo-title"><h2 class="group-title" id="demo-title">Demo accounts</h2>
+    <p>The password for each one is <strong>{{ demo_password }}</strong></p>
+    <dl class="demo">{% for a in demo_accounts %}<div class="demo__row"><dt>{{ a.show }}</dt><dd>{{ a.email }}</dd></div>{% endfor %}</dl></section>
+  {% endif %}
 </div>
 {% endblock %}

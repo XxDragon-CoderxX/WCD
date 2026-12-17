@@ -107,10 +107,13 @@ def add_demo(conn: sqlite3.Connection) -> None:
     password_hash = generate_password_hash(DEMO_PASSWORD)
     users = {}
     for row in read_csv("organizations.csv"):
-        organization = db.run(conn, "add_organization", name=row["name"], is_demo=1).lastrowid
-        users[row["name"]] = db.run(conn, "add_user", name=row["person"], email=row["email"],
-                                    password_hash=password_hash, role=row["role"], membership="member",
-                                    organization_id=organization).lastrowid
+        group = db.row(conn, "organization_by_name", name=row["name"])
+        group_id = group["id"] if group else db.run(
+            conn, "add_organization", name=row["name"], is_demo=1).lastrowid
+        user_id = db.run(conn, "add_user", name=row["person"], email=row["email"], role=row["role"],
+                         password_hash=password_hash, organization_id=group_id,
+                         membership="asked" if row["joins"] else "member").lastrowid
+        users.setdefault(row["name"], user_id)
     steward = users["Pegwell Shed"]
     items = {item["slug"]: item["id"] for item in db.rows(conn, "all_items")}
     for number, loan in enumerate(DEMO_LOANS):
@@ -150,6 +153,11 @@ def build(conn: sqlite3.Connection, demo: bool) -> None:
         add_catalog(conn)
         if demo:
             add_demo(conn)
+
+
+def accounts_to_show() -> list[dict[str, str]]:
+    """The three demo accounts to try: the steward, a borrower with loans, and a brand new one."""
+    return [row for row in read_csv("organizations.csv") if row["show"]]
 
 
 def has_demo(conn: sqlite3.Connection) -> bool:

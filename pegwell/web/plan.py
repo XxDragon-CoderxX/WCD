@@ -1,18 +1,18 @@
 """Plan an event: four questions, then a list of what to borrow."""
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from .. import db
 from ..core import clock, reservations
+from ..core.dashboard import next_saturday
 from ..core.errors import AlreadyDone, NotEnough, Problem
 from ..core.planner import MOST_PEOPLE, Event, pull_list
 from ..core.words import long_date, plural
 from ..security import access
-from .common import (announce_change, current_user, empty_tray, get_conn, read_date, read_number,
-                     save_tray)
+from .common import announce_loan, current_user, empty_tray, get_conn, read_date, read_number
 
 bp = Blueprint("plan", __name__)
 FIELDS = ("kind", "from", "to", "people", "place", "food")
@@ -98,9 +98,9 @@ def result_page(answers: dict[str, str], error: str = "", chosen: dict | None = 
 
 
 @bp.post("/plan/reserve")
-@access("public")
+@access("borrower")
 def plan_reserve():
-    """Reserve the whole list or nothing. Visitors sign in first and keep the list."""
+    """Reserve the whole list or nothing. A visitor's list goes to /want instead."""
     answers = read_answers(request.form)
     kinds = [k["slug"] for k in db.rows(get_conn(), "event_types")]
     if next_question(answers, check_answers(answers, kinds)):
@@ -109,13 +109,9 @@ def plan_reserve():
     chosen = {line["id"]: read_number(request.form.get(f"quantity-{line['id']}"))
               for line in pull_list(get_conn(), event, clock.today())}
     lines = {i: q for i, q in chosen.items() if q > 0}
-    user = current_user()
-    if user is None:
-        save_tray(event.pickup, event.back, lines)
-        return redirect(url_for("auth.sign_in", next="/tray"))
     try:
         request_id = reservations.reserve(
-            get_conn(), user["id"], lines, event.pickup, event.back,
+            get_conn(), current_user()["id"], lines, event.pickup, event.back,
             request.form.get("purpose", ""), clock.today(), request.form.get("form_key", ""))
     except AlreadyDone:
         return redirect(url_for("loans.loans"))
@@ -123,7 +119,7 @@ def plan_reserve():
         return result_page(answers, str(problem), chosen)
     except Problem as problem:
         return result_page(answers, str(problem), chosen)
-    announce_change(reservations.items_in(get_conn(), request_id))
+    announce_loan(request_id)
     empty_tray()
     flash(f"{plural(len(lines), 'item')} reserved. The steward will confirm before "
           f"{long_date(event.pickup)}.", "done")
@@ -140,7 +136,7 @@ def quick_plan() -> dict | None:
         return {"error": f"Enter a whole number of people from 1 to {MOST_PEOPLE}.", "people": "",
                 "place": place or "outdoors"}
     today = clock.today()
-    saturday = today + timedelta(days=(5 - today.weekday()) % 7 or 7)
+    saturday = next_saturday(today)
     event = Event("meal", people, place == "outdoors", True, saturday, saturday)
     return {"people": people, "place": place, "saturday": saturday, "error": "",
             "lines": pull_list(get_conn(), event, today)}

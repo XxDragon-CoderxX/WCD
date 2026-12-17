@@ -9,10 +9,18 @@ from .. import db
 from ..core import clock, ledger, reservations
 from ..core.errors import Problem
 from ..core.words import as_date, long_date, plural
-from ..security import access
-from .common import announce_change, current_user, get_conn, read_date, read_number
+from ..security import access, safe_next
+from .common import announce_loan, current_user, get_conn, read_date, read_number
 
 bp = Blueprint("loans", __name__)
+
+
+def loans_for(user) -> list[dict]:
+    """Every request this person may see: their own, and their group's once they are confirmed."""
+    conn, today = get_conn(), clock.today()
+    return [{"request": row, "lines": reservations.get_lines(conn, row["id"]),
+             "days_late": max(0, (today - as_date(row["return_date"])).days)}
+            for row in db.rows(conn, "requests_for_user", user_id=user["id"])]
 
 
 @bp.get("/loans")
@@ -20,9 +28,8 @@ bp = Blueprint("loans", __name__)
 def loans():
     conn, today, user = get_conn(), clock.today(), current_user()
     groups: dict[str, list] = {"out": [], "upcoming": [], "past": []}
-    for row in db.rows(conn, "requests_for_user", user_id=user["id"]):
-        loan = {"request": row, "lines": reservations.get_lines(conn, row["id"]),
-                "days_late": max(0, (today - as_date(row["return_date"])).days)}
+    for loan in loans_for(user):
+        row = loan["request"]
         if row["status"] == "out":
             groups["out"].append(loan)
         elif row["status"] in ("waiting", "approved") and row["return_date"] >= today.isoformat():
@@ -36,7 +43,7 @@ def loans():
 
 def own_request(request_id: int):
     row = db.row(get_conn(), "request_by_id", id=request_id)
-    if row is None or row["user_id"] != current_user()["id"]:
+    if row is None or not reservations.may_use(get_conn(), row, current_user()["id"]):
         abort(404)
     return row
 
@@ -76,9 +83,9 @@ def _change(request_id: int, done: str, action):
     except Problem as problem:
         flash(str(problem), "problem")
     else:
-        announce_change(reservations.items_in(get_conn(), request_id))
+        announce_loan(request_id)
         flash(done, "done")
-    return redirect(url_for("loans.loans"))
+    return redirect(safe_next(request.form.get("next"), "/loans"))
 
 
 @bp.post("/waitlist/leave")
@@ -92,11 +99,11 @@ def leave_waitlist():
 
 
 @bp.post("/notices/read")
-@access("borrower")
+@access("account")
 def notices_read():
     with db.write(get_conn()):
         db.run(get_conn(), "mark_notices_read", user_id=current_user()["id"], at=clock.stamp())
-    return redirect(url_for("desk.desk" if current_user()["role"] == "steward" else "loans.loans"))
+    return redirect(safe_next(request.form.get("next"), "/dashboard"))
 
 
 @bp.get("/loans/<int:request_id>/calendar.ics")

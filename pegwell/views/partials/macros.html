@@ -15,6 +15,17 @@
 <svg class="ring{{ ' ' + class if class }}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ring__track" cx="24" cy="24" r="20"></circle><circle class="ring__value{{ ' ring__value--short' if short }}" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="{{ share }} 100" data-ring></circle></svg>
 {%- endmacro %}
 
+{# A password box with a button that shows what was typed. js/main.js turns the button on. #}
+{% macro password(label, error=none, hint="", autocomplete="current-password") -%}
+<div class="field">
+  <label class="field__label" for="password">{{ label }}</label>
+  {% if hint %}<p class="field__hint" id="password-hint">{{ hint }}</p>{% endif %}
+  {% if error %}<p class="field__error" id="password-error">{{ error }}</p>{% endif %}
+  <div class="secret"><input class="input{{ ' input--wrong' if error }}" id="password" name="password" type="password" required autocomplete="{{ autocomplete }}"
+    {%- if error %} aria-invalid="true"{% endif %}{% if hint or error %} aria-describedby="{{ "password-hint " if hint }}{{ "password-error" if error }}"{% endif %}><button class="secret__button" type="button" aria-pressed="false" data-show-password hidden>Show<span class="visually-hidden"> password</span></button></div>
+</div>
+{%- endmacro %}
+
 {# An on and off switch. The hidden field answers for it when it is off. #}
 {% macro switch(name, label, on, yes, no) -%}
 <div><label class="switch"><span>{{ label }}</span><input class="switch__box" type="checkbox" role="switch" id="{{ name }}" name="{{ name }}" value="{{ yes }}"{% if on %} checked{% endif %}></label><input type="hidden" name="{{ name }}" value="{{ no }}"></div>

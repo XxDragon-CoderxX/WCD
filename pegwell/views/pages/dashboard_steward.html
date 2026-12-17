@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import art, saturday, secure %}
+{% block title %}Dashboard{% endblock %}
+{% block scene %}desk{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/dashboard.js"></script>{% endblock %}
+
+{# One arc of the ring chart. The circle is 100 long, so each arc is a share of it. #}
+{% macro arc(name, part, before) %}
+{% set share = 100 * part / (where.total or 1) %}
+<circle class="donut__arc donut__arc--{{ name }}" cx="50" cy="50" r="39" pathLength="100" stroke-dasharray="{{ [share - 2.4, 0]|max|round(2) }} 100" stroke-dashoffset="{{ (-100 * before / (where.total or 1))|round(2) }}" data-arc></circle>
+{% endmacro %}
+
+{% block main %}
+<div class="section section--top dash-page" data-dashboard>
+  {% with action = ("/board?day=" ~ saturday(today), "Open the board") %}{% include "partials/greeting.html" %}{% endwith %}
+
+  <form class="undo" action="/desk/undo" method="post" data-undo="{{ undo.seconds if undo else 10 }}"{% if not undo %} hidden{% endif %}>
+    {{ secure(form_token()) }}<input type="hidden" name="batch" value="{{ undo.batch if undo }}">
+    <p class="undo__text"{% if undo %} data-message{% endif %} data-undo-text>{{ undo.message if undo }}</p><button class="button" type="submit">Undo</button>
+  </form>
+
+  <div data-part-of="conflicts">{% if conflicts %}
+  <div class="notices"><h2 class="group-title">More promised than we have</h2>
+    <ul class="plain-list">{% for c in conflicts %}<li>{{ c.name }}: {{ c.short }} short on {{ c.day|long_date }}. Decline a request, finish a repair, or call the group that has it.</li>{% endfor %}</ul></div>
+  {% endif %}</div>
+
+  <div class="dash">
+    <section class="dash__panel dash__panel--4 accent pane-a" aria-labelledby="out-title">
+      <h2 class="dash__title" id="out-title">Loans out today</h2>
+      <p class="accent__number" data-number data-figure="out">{{ out.lines }}</p>
+      <svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Loans out on each of 14 days, from {{ days|map(attribute="count")|min }} to {{ most }}. Today, {{ out.lines }}.">
+        <path class="spark__today" d="M{{ line.today }} 2V54"></path><path class="spark__line" d="{{ line.path }}" data-line></path></svg>
+      <ol class="visually-hidden">{% for d in days %}<li>{{ d.day|long_date }}: {{ d.count }}</li>{% endfor %}</ol>
+      <dl class="trio">{% for name, key in (("Groups", "groups"), ("Units", "units"), ("Late", "late")) %}<div><dt>{{ name }}</dt><dd class="trio__number" data-number data-figure="{{ key }}">{{ out[key] }}</dd></div>{% endfor %}</dl>
+    </section>
+
+    <section class="dash__panel dash__panel--5 glass" aria-labelledby="where-title">
+      <h2 class="dash__title" id="where-title">Where everything is</h2>
+      <div class="donut">
+        <dl class="donut__key">{% for key, name in (("here", "All here"), ("some", "Some out"), ("gone", "All out")) %}
+          <div class="donut__row"><dt><span class="donut__dot donut__dot--{{ key }}" aria-hidden="true"></span>{{ name }}</dt><dd class="donut__count" data-number data-figure="{{ key }}">{{ where[key] }}</dd></div>{% endfor %}</dl>
+        <div class="donut__ring"><svg viewBox="0 0 100 100" role="img" aria-label="{{ where.here }} kinds of item are all here, {{ where.some }} are partly out, and {{ where.gone }} are all out.">
+          {{ arc("here", where.here, 0) }}{{ arc("some", where.some, where.here) }}{{ arc("gone", where.gone, where.here + where.some) }}</svg>
+          <p class="donut__middle"><strong class="donut__free" data-number data-figure="free">{{ where.free }}</strong><span class="small">of {{ where.total }} free</span></p></div>
+      </div>
+    </section>
+
+    <div class="dash__stack dash__panel--3">
+      {% for meter in meters %}
+      <section class="dash__panel solid meter" aria-labelledby="meter-{{ meter.key }}">
+        <h2 class="dash__title" id="meter-{{ meter.key }}">{{ meter.name }}</h2>
+        <p class="meter__count" data-figure="meter-{{ meter.key }}"><span data-number>{{ meter.done }}</span> of <span data-number>{{ meter.all }}</span></p>
+        <svg class="meter__track" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter__fill" width="{{ (100 * meter.done / meter.all)|round(1) if meter.all else 0 }}" height="10" data-fill></rect></svg>
+      </section>
+      {% endfor %}
+    </div>
+
+    {% include "partials/work_list.html" %}
+
+    <section class="dash__panel dash__panel--4 glass" aria-labelledby="week-title" data-week>
+      <h2 class="dash__title" id="week-title" data-week-title>{{ chosen.count|plural("loan") }} out {{ "today" if chosen.day == today else "on " ~ chosen.day.strftime("%A") }}</h2>
+      <p class="small" data-week-text>{{ chosen.pickups|plural("pickup") }} and {{ chosen.returns|plural("return") }} planned.</p>
+      <div class="week">
+        {% for d in week %}
+        {% set tall = [100 * d.count / (most or 1), 4]|max %}
+        <a class="week__day" href="/dashboard?day={{ d.day }}"{% if d.day == chosen.day %} aria-current="date"{% endif %}
+          data-title="{{ d.count|plural("loan") }} out {{ "today" if d.day == today else "on " ~ d.day.strftime("%A") }}" data-text="{{ d.pickups|plural("pickup") }} and {{ d.returns|plural("return") }} planned.">
+          <svg class="week__art" viewBox="0 0 16 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="week__bar" width="16" y="{{ (100 - tall)|round(1) }}" height="{{ tall|round(1) }}" rx="6" ry="4" data-bar></rect></svg><span aria-hidden="true">{{ d.day.strftime("%a") }}</span><span class="visually-hidden">{{ d.day|long_date }}: {{ d.count|plural("loan") }} out, {{ d.pickups|plural("pickup") }} and {{ d.returns|plural("return") }} planned</span></a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="dash__panel--12" data-part-of="repairs">{% if repairs %}
+    <section class="dash__panel solid" aria-labelledby="repair-title"><h2 class="dash__title" id="repair-title">In repair</h2>
+      <ul class="jobs">{% for repair in repairs %}<li class="job">
+        <div class="job__what"><h3 class="job__who">{{ repair.name }}, {{ repair.quantity }}</h3><p class="small">{{ repair.reason or "No reason given." }} Since {{ repair.opened_at|short_date }}.</p></div>
+        <form class="job__tools" action="/desk/repairs/{{ repair.id }}/finish" method="post" data-work>{{ secure(form_token()) }}<button class="button" type="submit">Finish repair<span class="visually-hidden"> of {{ repair.name }}</span></button><p class="field__error" data-work-error hidden></p></form></li>{% endfor %}</ul></section>
+    {% endif %}</div>
+  </div>
+</div>
+{% endblock %}

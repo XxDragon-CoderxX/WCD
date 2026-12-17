@@ -1,47 +1,43 @@
-{% from "partials/macros.html" import secure, saturday, switch %}
+{% from "partials/macros.html" import secure, saturday %}
 {% set weekend = saturday(today) %}
-{% macro tab(name, href, text, count=none, short=none) %}
-<li class="dock__item"><a class="dock__link" href="{{ href }}" data-tab="{{ name }}"{% if short %} aria-label="{{ text }}"{% endif %}{% if (name == "home" and request.path == "/") or request.path.startswith("/" + name) or (name == "board" and request.path.startswith("/items/")) %} aria-current="page"{% endif %}>
-  <span class="dock__pill" aria-hidden="true"></span>{% if short %}<span class="dock__full">{{ text }}</span><span class="dock__short">{{ short }}</span>{% else %}<span>{{ text }}</span>{% endif %}{% if count is not none %} <span data-tray-slot>{% with tray = {"count": count} %}{% include "partials/tray_bar.html" %}{% endwith %}</span>{% endif %}</a></li>
+{% set is_borrower = user and user.role == "borrower" %}
+{% macro tab(name, href, text, short, places, count=none) %}
+<li class="dock__item"><a class="dock__link" href="{{ href }}" data-tab="{{ name }}"{% if short != text %} aria-label="{{ text }}"{% endif %}{% if request.path.split("/")[1] in places %} aria-current="page"{% endif %}>
+  <span class="dock__pill" aria-hidden="true"></span>{% if short != text %}<span class="dock__full">{{ text }}</span><span class="dock__short">{{ short }}</span>{% else %}<span>{{ text }}{% if text == "Dash" %}<span class="dock__rest">board</span>{% endif %}</span>{% endif %}{% if count is not none %} <span data-tray-slot>{% with tray = {"count": count} %}{% include "partials/tray_bar.html" %}{% endwith %}</span>{% endif %}</a></li>
 {% endmacro %}
 <header>
-  <a class="wordmark" href="/">
+  <a class="wordmark" href="/{{ "dashboard" if user }}">
     <svg class="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="/static/art/mark.svg#mark"></use></svg>
     Pegwell
   </a>
   <nav class="dock glass" aria-label="Main">
     <ul class="dock__list">
-      {{ tab("home", "/", "Home") }}
-      {{ tab("board", "/board?day=" + weekend, "The board") }}
-      {{ tab("plan", "/plan?kind=meal&amp;from=" + weekend + "&amp;to=" + weekend + "&amp;people=120&amp;place=outdoors&amp;food=yes", "Plan an event", short="Plan") }}
-      {{ tab("tray", "/tray", "Tray", (session.get("tray") or {}).get("lines", {})|length) }}
-      <li class="dock__item">
+      {% if user %}{{ tab("home", "/dashboard", "Dash", "Dash", ["dashboard", "loans", "desk"]) }}{% else %}{{ tab("home", "/", "Home", "Home", [""]) }}{% endif %}
+      {{ tab("board", "/board?day=" + weekend, "The board", "Board", ["board", "items"]) }}
+      {{ tab("plan", "/plan?kind=meal&amp;from=" + weekend + "&amp;to=" + weekend + "&amp;people=120&amp;place=outdoors&amp;food=yes", "Plan an event", "Plan", ["plan"]) }}
+      {% if is_borrower %}{{ tab("tray", "/tray", "Tray", "Tray", ["tray"], (session.get("tray") or {}).get("lines", {})|length) }}{% endif %}
+      <li class="dock__item dock__item--round">
+        <button class="dock__link dock__round" type="submit" form="display-form" name="turn" value="dark" aria-label="Dark mode" aria-pressed="{{ "true" if display.dark else "false" }}" data-dark>
+          <svg class="dock__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"></path></svg></button>
+      </li>
+      {% if not user %}{{ tab("sign-in", "/sign-in", "Sign in", "Sign in", ["sign-in", "signup"]) }}
+      {% else %}
+      <li class="dock__item dock__item--round">
         <details class="drop" data-drop>
-          <summary class="dock__link">Menu{% if notices %} <span class="dock__count dock__count--note">{{ notices|length }}<span class="visually-hidden"> new {{ "notice" if notices|length == 1 else "notices" }}</span></span>{% endif %}<span class="drop__arrow" aria-hidden="true"></span></summary>
+          <summary class="dock__link dock__round" ><span class="dock__initials" aria-hidden="true">{{ initials }}</span><span class="visually-hidden">Account, {{ user.name }}{% if notices %}, {{ notices|length|plural("new message") }}{% endif %}</span>{% if notices %}<span class="dock__dot" aria-hidden="true"></span>{% endif %}</summary>
           <div class="drop__panel">
-            {% if user %}<p class="drop__who">{{ user.name }}<br>{{ user.organization }}</p>{% endif %}
+            <p class="drop__who">{{ user.name }}<br><span class="small">{% if user.role == "steward" %}Steward, {{ user.organization }}{% elif user.membership == "member" %}Borrower, {{ user.organization }}{% else %}Borrower, not confirmed for {{ user.organization }}{% endif %}</span></p>
             <ul class="drop__links">
-              {% if not user %}<li><a class="drop__link" href="/sign-in">Sign in</a></li>
-              {% else %}
-              {% if user.role == "steward" %}<li><a class="drop__link" href="/desk">Desk</a></li>{% else %}<li><a class="drop__link" href="/loans">My loans</a></li>{% endif %}
+              {% if user.role == "steward" %}
+              {% for page in ("Items", "Import", "Labels", "Insights", "People") %}<li><a class="drop__link" href="/desk/{{ page|lower }}">{{ page }}</a></li>{% endfor %}
+              {% else %}<li><a class="drop__link" href="/loans">My loans</a></li>{% endif %}
               <li><a class="drop__link" href="/account">Change password</a></li>
-              {% endif %}
             </ul>
-            {% if user %}<form action="/sign-out" method="post">{{ secure(form_token()) }}<button class="button" type="submit">Sign out</button></form>{% endif %}
-            <form class="drop__form" action="/display" method="post" autocomplete="off" data-display>
-              {{ secure(form_token()) }}
-              <input type="hidden" name="next" value="{{ here if request.method == 'GET' else '/' }}">
-              <fieldset class="choices">
-                <legend class="choices__legend">Display</legend>
-                {{ switch("dark", "Dark mode", display.dark, "1", "") }}
-                {{ switch("large", "Larger text", display.large, "1", "") }}
-                {{ switch("still", "Less motion", display.still, "1", "") }}
-              </fieldset>
-              <noscript><button class="button" type="submit">Save display</button></noscript>
-            </form>
+            <form action="/sign-out" method="post">{{ secure(form_token()) }}<button class="button button--wide" type="submit">Sign out</button></form>
           </div>
         </details>
       </li>
+      {% endif %}
     </ul>
   </nav>
 </header>

@@ -16,19 +16,19 @@ from ..core.search import matches, substitutes
 from ..core.stock import load_stock
 from ..core.words import date_range, join_words, long_date, plural
 from ..security import access, safe_next
-from .common import (announce_change, chosen_dates, chosen_day, current_user, empty_tray, get_conn,
-                     get_tray, read_date, read_number, save_tray, tray_summary, wants_json)
+from .common import (announce_loan, chosen_dates, chosen_day, current_user, empty_tray, get_conn,
+                     get_tray, read_date, read_number, save_tray, sees_names, tray_summary, wants_json)
 
 bp = Blueprint("board", __name__)
 STRIP_DAYS = 60
 
 
-def board_view(conn: sqlite3.Connection, items: list[sqlite3.Row]) -> dict:
-    """Pegs and ruler for the chosen day. The home page and the board both use it."""
-    today, day = clock.today(), chosen_day()
+def board_view(conn: sqlite3.Connection, items: list[sqlite3.Row], otherwise: date | None = None) -> dict:
+    """Pegs and ruler for the chosen day, or `otherwise` when none is chosen. Two pages use it."""
+    today, day = clock.today(), chosen_day(otherwise)
     days = ruler_days(today)
     index = days.index(day)
-    data = board_data(conn, today, show_names=current_user() is not None,
+    data = board_data(conn, today, show_names=sees_names(),
                       only={i["id"] for i in items})
     pegs = [{"item": item, "now": data[item["id"]][index]} for item in items]
     return {"pegs": pegs, "day": day, "days": days, "day_index": index,
@@ -120,7 +120,7 @@ def item(slug: str):
 
 def why_not_free(stock, pickup: date, back: date, today: date) -> str:
     """Say exactly what is using the missing units."""
-    show_names = current_user() is not None
+    show_names = sees_names()
     reasons = [f"{stock.in_repair} in repair"] if stock.in_repair else []
     for b in stock.bookings:
         is_late = b.is_out and b.back < today
@@ -142,14 +142,14 @@ def panel(slug: str):
     item, today = get_item(slug), clock.today()
     stock = load_stock(get_conn())[item["id"]]
     pickup, back = item_dates()
-    peg = day_state(item["name"], stock, chosen_day(), today, current_user() is not None)
+    peg = day_state(item["name"], stock, chosen_day(), today, sees_names())
     return render_template("partials/panel.html", item=item, peg=peg, pickup=pickup, back=back,
                            free=free_units(stock, pickup, back, today),
                            in_tray=get_tray()["lines"].get(item["id"], 0))
 
 
 @bp.post("/tray/add")
-@access("public")
+@access("borrower")
 def tray_add():
     item = db.row(get_conn(), "item_by_id", id=read_number(request.form.get("item")))
     if item is None or not item["active"]:
@@ -178,7 +178,7 @@ def tray_add():
 
 
 @bp.get("/tray")
-@access("public")
+@access("borrower")
 def tray():
     return _tray_page()
 
@@ -202,7 +202,7 @@ def _tray_page(error: str = "") -> str:
 
 
 @bp.post("/tray/update")
-@access("public")
+@access("borrower")
 def tray_update():
     """Change dates or quantities, or remove a line."""
     tray = get_tray()
@@ -233,7 +233,7 @@ def tray_reserve():
         return _tray_page(str(problem))
     except Problem as problem:
         return _tray_page(str(problem))
-    announce_change(reservations.items_in(get_conn(), request_id))
+    announce_loan(request_id)
     empty_tray()
     flash(f"{plural(len(tray['lines']), 'item')} reserved. The steward will confirm before "
           f"{long_date(tray['from'])}.", "done")

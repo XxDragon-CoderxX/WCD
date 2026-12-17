@@ -14,25 +14,41 @@ SHORTEST_PASSWORD = 10
 DECOY_HASH = generate_password_hash("not a real password")
 
 
+class EmailTaken(Problem):
+    """Kept apart, because the sign-up page must not say that an email already has an account."""
+
+
 def add_account(conn: sqlite3.Connection, name: str, email: str, organization: str, role: str,
-                password: str) -> int:
-    name, email, organization = name.strip(), email.strip(), organization.strip()
+                password: str, must_be_confirmed: bool = False) -> int:
+    """Create an account. With `must_be_confirmed`, joining a group that exists needs a steward's yes."""
+    name, email, organization = clean(name), email.strip(), clean(organization)
     if not name or not organization:
         raise Problem("Enter the person's name and their organization.")
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    if not looks_like_email(email):
         raise Problem("Enter an email address like name@example.org.")
     if role not in ("borrower", "steward"):
         raise Problem("Choose borrower or steward.")
     check_new_password(password)
+    # Hashing takes the longest, so it comes first: a taken email then answers no faster than a new one.
+    password_hash = generate_password_hash(password)
     with db.write(conn):
         if db.row(conn, "user_by_email", email=email):
-            raise Problem("There is already an account with that email address.")
+            raise EmailTaken("There is already an account with that email address.")
         found = db.row(conn, "organization_by_name", name=organization)
         organization_id = found["id"] if found else db.run(
             conn, "add_organization", name=organization, is_demo=0).lastrowid
-        return db.run(conn, "add_user", name=name, email=email, role=role, membership="member",
-                      password_hash=generate_password_hash(password),
-                      organization_id=organization_id).lastrowid
+        return db.run(conn, "add_user", name=name, email=email, role=role, password_hash=password_hash,
+                      organization_id=organization_id,
+                      membership="asked" if found and must_be_confirmed else "member").lastrowid
+
+
+def clean(text: str) -> str:
+    """One line with single spaces, so "Riverside  Choir" cannot pass for a second group."""
+    return " ".join(text.split())[:80]
+
+
+def looks_like_email(email: str) -> bool:
+    return bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)) and len(email) <= 200
 
 
 def check_new_password(password: str) -> None:

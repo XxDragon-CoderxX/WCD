@@ -86,9 +86,35 @@ export function growBars(bars) {
   bars.forEach((bar, n) => play(bar, [{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 480, delay: 120 + n * 22, easing: SPRING }));
 }
 
+// A line chart draws itself from left to right.
+export function drawLine(line) {
+  play(line, [{ clipPath: "inset(-4px 100% -4px 0)" }, { clipPath: "inset(-4px 0 -4px 0)" }], { duration: 900 });
+}
+
+// Part of a ring fills from nothing.
+export function drawArc(arc, delay) {
+  const [length] = arc.getAttribute("stroke-dasharray").split(" ");
+  play(arc, [{ strokeDasharray: "0 100" }, { strokeDasharray: `${length} 100` }], { duration: 520, delay, easing: GLIDE });
+}
+
+export function fillUp(bar) {
+  play(bar, [{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 600, delay: 160, easing: GLIDE });
+}
+
+// A finished row slides away, then the space it took closes up.
+export function rowLeaves(row) {
+  row.inert = true;
+  const height = `${row.offsetHeight}px`;
+  return play(row, [
+    { transform: "none", opacity: 1, height },
+    { transform: "translateX(70px)", opacity: 0, height, offset: 0.55 },
+    { transform: "translateX(70px)", opacity: 0, height: "0px", paddingBlock: "0px" },
+  ], { duration: 440, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+}
+
 // Count a number up or down to its new value.
 const counting = new WeakMap();
-export function countTo(element, value) {
+export function countTo(element, value, duration = 380) {
   const from = Number(element.textContent) || 0;
   window.cancelAnimationFrame(counting.get(element));
   if (motionIsOff() || from === value) {
@@ -97,7 +123,7 @@ export function countTo(element, value) {
   }
   const started = performance.now();
   function step(now) {
-    const share = Math.min(1, Math.max(0, now - started) / 380);
+    const share = Math.min(1, Math.max(0, now - started) / duration);
     element.textContent = Math.round(from + (value - from) * (1 - (1 - share) ** 3));
     if (share < 1) counting.set(element, window.requestAnimationFrame(step));
   }

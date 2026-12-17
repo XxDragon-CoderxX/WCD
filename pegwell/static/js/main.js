@@ -1,4 +1,4 @@
-// Loaded on every page: the dock menu, display switches, steppers, double-tap protection, messages and the light on the glass.
+// Loaded on every page: the dock menu, display switches, steppers, double-tap protection, passwords, messages and the light on the glass.
 
 import { announce } from "./announce.js";
 import { setUpDisplay } from "./display.js";
@@ -29,7 +29,7 @@ export function setUpSteppers(root = document) {
       button.hidden = false;
       button.addEventListener("click", () => {
         const next = Number(input.value || 0) + Number(button.dataset.step);
-        const lowest = Math.max(1, Number(input.min));
+        const lowest = Math.max(1, Number(input.min), Math.abs(Number(button.dataset.step)) > 1 ? 10 : 1);
         input.value = Math.min(Math.max(next, lowest), Number(input.max));
         input.dispatchEvent(new Event("input", { bubbles: true }));
         announce(input.value);
@@ -63,6 +63,28 @@ function setUpOnce() {
 function showCurrentTab() {
   const link = document.querySelector(".sub-menu__link[aria-current]");
   if (link) link.closest(".sub-menu").scrollLeft = link.offsetLeft - 60;
+}
+
+// Show or hide what was typed in a password box.
+function setUpPasswords() {
+  for (const button of document.querySelectorAll("[data-show-password]")) {
+    const input = button.parentElement.querySelector("input");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const isShown = input.type === "password";
+      input.type = isShown ? "text" : "password";
+      button.setAttribute("aria-pressed", isShown);
+    });
+  }
+}
+
+// The new group's name is only needed when no group is picked from the list.
+function setUpGroups() {
+  const form = document.querySelector("[data-sign-up]");
+  if (!form) return;
+  const show = () => { form.querySelector("[data-new-group]").hidden = form.elements.group.value !== ""; };
+  form.elements.group.addEventListener("change", show);
+  show();
 }
 
 export function setUpPrint(root = document) {
@@ -101,6 +123,8 @@ setUpMenus();
 showCurrentTab();
 setUpSteppers();
 setUpOnce();
+setUpPasswords();
+setUpGroups();
 setUpPrint();
 setUpLight();
 setUpDisplay();

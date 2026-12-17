@@ -52,15 +52,17 @@
         </ul>
         {% endif %}
       </div>
-      <form action="/waitlist" method="post">
+      {% if not user or user.role == "borrower" %}<form action="/waitlist" method="post">
         {{ secure(form_token()) }}
         <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}"><input type="hidden" name="quantity" value="1">
         {% if user %}<button class="button button--main button--wide" type="submit">Join the waitlist</button>{% else %}<p><a class="link" href="/sign-in?next={{ here|urlencode }}">Sign in</a> to join the waitlist.</p>{% endif %}
-      </form>
+      </form>{% endif %}
       {% endif %}
     </div>
   </div>
 </div>
+
+{% if not user %}{% with art_name = item.art, what = "this item" %}{% include "partials/gate.html" %}{% endwith %}{% endif %}
 
 <div class="section">
   <div class="pane glass">
@@ -106,7 +108,7 @@
           <div class="table-wrap" tabindex="0" role="region" aria-label="Table of loans">
           <table class="table">
             <thead><tr><th scope="col">Dates</th><th scope="col">Borrowed by</th><th scope="col">How many</th></tr></thead>
-            <tbody>{% for loan in loans %}<tr><td>{{ loan.pickup_date|date_range(loan.return_date) }}</td><td>{{ loan.who if user else "A local group" }}</td><td>{{ loan.quantity }}</td></tr>{% endfor %}</tbody>
+            <tbody>{% for loan in loans %}<tr><td>{{ loan.pickup_date|date_range(loan.return_date) }}</td><td>{{ loan.who if sees_names else "A local group" }}</td><td>{{ loan.quantity }}</td></tr>{% endfor %}</tbody>
           </table>
           </div>
           {% else %}<p>No loans yet. Yours could be the first.</p>{% endif %}

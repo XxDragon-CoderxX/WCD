@@ -2,7 +2,7 @@
 
 const CHECK_MS = 5000;
 
-export function listen(onChange) {
+export function listen(onChange, address = "/events") {
   const status = document.querySelector("[data-live-status]");
   let version = 0;
   let timer = null;
@@ -39,7 +39,7 @@ export function listen(onChange) {
   }
 
   function open() {
-    source = new EventSource("/events");
+    source = new EventSource(address);
     source.addEventListener("hello", (event) => {
       stopChecking();
       showStatus(false);

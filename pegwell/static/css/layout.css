@@ -19,6 +19,7 @@
   .scene--tray { --a-x: 60%; --a-y: 100%; --b-x: 10%; --b-y: 30%; --b-core: var(--light-green); }
   .scene--desk { --a-x: 96%; --a-y: 96%; --a-core: var(--light-coral); --a-edge: var(--light-plum); --b-x: 6%; --b-y: 88%; }
   .scene__art { position: absolute; max-width: none; --item-a: var(--painted); --item-b: var(--painted); --item-c: var(--painted); --item-d: var(--painted); --item-e: var(--painted); --item-s: var(--painted); }
+  .scene--landing > .scene__art { display: none; }
   .scene__art--right { width: 54vh; height: 54vh; right: -6vh; top: 8vh; transform: rotate(9deg); }
   .scene__art--left { width: 46vh; height: 46vh; left: -9vh; bottom: -6vh; transform: rotate(-12deg); }
 
@@ -48,7 +49,7 @@
   .wordmark { position: absolute; z-index: 10; top: 1.625rem; left: max(var(--gutter), (100% - var(--page)) / 2); display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--text); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; text-decoration: none; }
   .wordmark__mark { width: 2rem; height: 2rem; }
 
-  /* The dock: one floating bar with the three main places and a menu */
+  /* The dock: one floating bar with the main places, dark mode and the account */
   .dock { position: fixed; z-index: 20; left: 50%; top: 1.125rem; transform: translateX(-50%); background: var(--glass-deep); border-radius: var(--round-full); }
   .dock__list { display: flex; align-items: center; gap: 0.25rem; padding: 0.375rem; }
   .dock__link { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.875rem; padding: 0.25rem 1.25rem; border: 0; border-radius: var(--round-full); color: var(--text); font-weight: 600; line-height: 1.15; text-decoration: none; white-space: nowrap; list-style: none; }
@@ -59,11 +60,17 @@
   .dock__count { min-width: 1.625rem; height: 1.625rem; padding-inline: 0.4375rem; border-radius: var(--round-full); background: var(--yellow); color: var(--ink); font-size: var(--size-small); font-weight: 700; line-height: 1.625rem; text-align: center; font-variant-numeric: tabular-nums; }
 
   .dock__short { display: none; }
+  .dock__round { width: 2.875rem; padding: 0; background: none; font: inherit; color: var(--text); cursor: pointer; }
+  .dock__icon { width: 1.5rem; height: 1.5rem; transition: transform 500ms var(--spring); }
+  .dock__round[aria-pressed="true"] > .dock__icon { transform: rotate(180deg); }
+  .dock__initials { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: var(--size-small); font-weight: 750; }
+  .dock__dot { position: absolute; top: 0.125rem; right: 0.125rem; width: 0.875rem; height: 0.875rem; border: 2px solid var(--night); border-radius: 50%; background: var(--yellow); }
 
   .footer { margin-top: 2rem; background: var(--glass-deep); }
   .footer__inner { max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding: 1rem var(--gutter); display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; align-items: center; justify-content: space-between; }
   .footer__links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .footer__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); text-underline-offset: 0.25em; }
+  .footer__display { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .footer__note { font-size: var(--size-small); }
 
   .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -81,7 +88,7 @@
   /* On tablets the dock moves right, clear of the name. */
   @media (min-width: 48em) and (max-width: 63.99em) {
     .dock { left: auto; right: var(--gutter); transform: none; }
-    .dock__link { padding-inline: 0.875rem; }
+    .dock__link:not(.dock__round) { padding-inline: 0.875rem; }
   }
 
   /* On phones the dock sits along the bottom, under the thumb. */
@@ -92,10 +99,14 @@
     .dock { top: auto; bottom: 0.875rem; width: calc(100% - 1.5rem); border-radius: var(--round-pane); }
     .dock__list { gap: 0; justify-content: space-between; }
     .dock__item { flex: 1 1 auto; }
-    .dock__link { gap: 0.375rem; padding-inline: 0.5rem; font-size: var(--size-small); white-space: normal; text-align: center; border-radius: 22px; }
+    .dock__item--round { flex: none; }
+    .dock__round { width: 2.75rem; }
+    .dock__link:not(.dock__round) { padding-inline: 0.5rem; }
+    .dock__link { gap: 0.375rem; font-size: var(--size-small); white-space: normal; text-align: center; border-radius: 22px; }
     .dock__full { display: none; }
+    /* "Dash" on screen, and still "Dashboard" to a screen reader. */
+    .dock__rest { font-size: 0; }
     .dock__short { display: inline; }
-    .dock__count--note { position: absolute; top: -0.75rem; right: -0.25rem; min-width: 1.375rem; height: 1.375rem; line-height: 1.375rem; }
     .footer { padding-bottom: 6rem; }
     .pane { padding: 1.125rem 1rem; }
     .pane--text { padding: 1.375rem 1.125rem; }

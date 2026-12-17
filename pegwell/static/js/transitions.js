@@ -1,9 +1,9 @@
 // Page changes. A plain script in the head, because `pagereveal` fires before the first paint.
 // The browser does the moving (see css/transitions.css). This file answers three questions:
-// which way to move, which item or card travels, and where the dock's highlight came from.
+// which way to move, which item travels, and where the dock's highlight came from.
 
 (() => {
-  const ORDER = ["", "board", "items", "plan", "tray", "sign-in", "loans", "desk", "account"];
+  const ORDER = ["", "dashboard", "board", "items", "plan", "tray", "sign-in", "signup", "loans", "desk", "account"];
   const SPRING = "cubic-bezier(0.3, 1.5, 0.5, 1)";
   const root = document.documentElement;
 
@@ -35,12 +35,7 @@
   function travellingItem(here, there) {
     if (itemIn(here)) return document.querySelector("[data-hero]");
     const slug = itemIn(there);
-    return slug && document.querySelector(`.peg__link[data-slug="${slug}"] .peg__spot`);
-  }
-
-  function travellingCard() {
-    const id = window.sessionStorage.getItem("moving-card");
-    return id && document.getElementById(id);
+    return slug && document.querySelector(`.peg__link[data-slug="${slug}"] .peg__spot, .again__link[data-slug="${slug}"] .again__art`);
   }
 
   // A quick second press cancels the movement. That is fine, so the browser need not report it.
@@ -93,13 +88,10 @@
       return;
     }
     nameForNow(travellingItem(window.location.href, activation.entry.url), "hero", viewTransition.finished);
-    nameForNow(travellingCard(), "card", viewTransition.finished);
   });
 
   window.addEventListener("pagereveal", ({ viewTransition }) => {
     springDock();
-    const card = travellingCard();
-    window.sessionStorage.removeItem("moving-card");
     if (!viewTransition) return;
     letItStop(viewTransition);
     if (isStill()) {
@@ -111,6 +103,5 @@
     if (!activation?.from?.url) return;
     root.style.setProperty("--direction", directionOf(activation));
     nameForNow(travellingItem(window.location.href, activation.from.url), "hero", viewTransition.finished);
-    nameForNow(card, "card", viewTransition.finished);
   });
 })();

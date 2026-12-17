@@ -12,7 +12,7 @@
       <p class="works__mla">{{ work.mla }} <a class="link link--long" href="{{ work.url }}">{{ work.url|replace("https://", "") }}</a></p>
       <ul class="plain-list">
         {% for claim in work.claims %}
-        <li id="{{ claim.row.slug }}">{{ claim.row.claim }} ({{ claim.row.locator }}) Used on {% for path, name in claim.pages %}<a class="link" href="{{ path }}">{{ name }}</a>{{ " and " if not loop.last }}{% endfor %}.</li>
+        <li id="{{ claim.row.slug }}">{{ claim.row.claim }} ({{ claim.row.locator }}) Used on {% for path, name in claim.pages %}{% if user and path == "/" %}{{ name }}{% else %}<a class="link" href="{{ path }}">{{ name }}</a>{% endif %}{{ " and " if not loop.last }}{% endfor %}.</li>
         {% endfor %}
       </ul>
     </li>

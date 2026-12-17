@@ -166,10 +166,10 @@ def people():
 @bp.post("/desk/people")
 @access("steward")
 def people_send():
-    fields = ("name", "email", "organization", "role", "password")
+    fields = ("name", "email", "organization", "password")
     values = {key: request.form.get(key, "") for key in fields}
     try:
-        accounts.add_account(get_conn(), **values)
+        accounts.add_account(get_conn(), **values, role="borrower")
     except Problem as problem:
         return render_template("pages/people.html", people=db.rows(get_conn(), "all_users"),
                                values=values, error=str(problem))

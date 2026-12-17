@@ -1,3 +1,4 @@
+{% from "partials/macros.html" import secure, switch %}
 <footer class="footer">
   <div class="footer__inner">
     <ul class="footer__links">
@@ -6,6 +7,13 @@
       <li><a class="footer__link" href="/accessibility">Accessibility</a></li>
       <li><a class="footer__link" href="/credits">Credits</a></li>
     </ul>
+    {# The dark mode button in the dock belongs to this form too. #}
+    <form class="footer__display" id="display-form" action="/display" method="post" autocomplete="off" aria-label="Display" data-display>
+      {{ secure(form_token()) }}<input type="hidden" name="next" value="{{ here if request.method == 'GET' else '/' }}">
+      {{ switch("large", "Larger text", display.large, "1", "") }}
+      {{ switch("still", "Less motion", display.still, "1", "") }}
+      <noscript><button class="button" type="submit">Save display</button></noscript>
+    </form>
     {% if is_demo %}<p class="footer__note">Demo data. The organizations shown are invented.</p>{% endif %}
   </div>
 </footer>

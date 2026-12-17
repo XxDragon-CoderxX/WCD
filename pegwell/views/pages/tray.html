@@ -47,7 +47,7 @@
       <h2 class="group-title" id="finish-title">Send it to the steward</h2>
       {% if not can_reserve %}
       <p>You can reserve once every item is free on your dates.</p>
-      {% elif user %}
+      {% else %}
       <form class="form" action="/tray/reserve" method="post" data-once>
         {{ secure(form_token(), form_key()) }}
         <div class="field"><label class="field__label" for="purpose">What is it for?</label>
@@ -55,9 +55,6 @@
           <input class="input" id="purpose" name="purpose" maxlength="200" aria-describedby="purpose-hint"></div>
         <button class="button button--main button--wide" type="submit">Reserve {{ lines|length|plural("item") }}</button>
       </form>
-      {% else %}
-      <p>Your tray is kept while you sign in.</p>
-      <a class="button button--main button--wide" href="/sign-in?next=/tray">Sign in to reserve {{ lines|length|plural("item") }}</a>
       {% endif %}
     </section>
   </div>

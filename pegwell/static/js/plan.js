@@ -3,6 +3,7 @@
 
 import { announce } from "./announce.js";
 import { Dial } from "./dial.js";
+import { askToSignIn } from "./gate.js";
 import { makeAsker } from "./fresh.js";
 import { setUpPrint } from "./main.js";
 import { countTo, flyToTray, glideFrom, motionIsOff, slideIn, slideOut } from "./motion.js";
@@ -41,7 +42,7 @@ function showAnswer(page, url) {
 
 function changeList(now, next) {
   for (const part of ["[data-pull-hidden]", "[data-pull-lead]", "[data-pull-button]"]) {
-    now.querySelector(part).replaceChildren(...next.querySelector(part).childNodes);
+    now.querySelector(part)?.replaceChildren(...next.querySelector(part).childNodes);
   }
   const list = now.querySelector("[data-lines]");
   const rows = new Map([...list.querySelectorAll("[data-line]")].map((row) => [row.dataset.line, row]));
@@ -95,6 +96,12 @@ function sayList() {
 // Every chosen item flies to the tray, the button confirms, then the form is sent.
 pull.addEventListener("submit", async (event) => {
   const list = event.target;
+  if (list.getAttribute("action") === "/want") {
+    event.preventDefault();
+    const problem = await askToSignIn(list);
+    if (problem) announce(problem, { visible: true });
+    return;
+  }
   if (motionIsOff() || list.dataset.sent) return;
   event.preventDefault();
   const count = chosenInputs().length;

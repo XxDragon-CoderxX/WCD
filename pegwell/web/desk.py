@@ -1,48 +1,46 @@
-"""The steward's desk: decide requests, hand items out, check them in, undo."""
+"""The steward's work list: decide requests, hand items out, check them in, undo.
+
+Every action answers twice over: with JSON for js/dashboard.js, or by going back to the dashboard
+for a plain form.
+"""
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, redirect, request, session, url_for
 
 from .. import db
-from ..core import clock, ledger, reservations
-from ..core.errors import AlreadyDone, Problem
+from ..core import clock, decisions, ledger, reservations
 from ..core.decisions import UNDO_SECONDS
+from ..core.errors import AlreadyDone, Problem
 from ..core.ledger import CheckIn
 from ..core.words import as_date, plural
 from ..security import access
-from .common import announce_change, current_user, get_conn, read_number
+from .common import announce_change, announce_loan, current_user, get_conn, read_number, wants_json
 
 bp = Blueprint("desk", __name__)
 
 
-@bp.get("/desk")
-@access("steward")
-def desk():
-    return render_template("pages/desk.html", **desk_view())
-
-
-def desk_view() -> dict:
-    """Everything on the desk, with late returns first."""
+def work_list() -> dict:
+    """Everything a steward has to do, with late returns first."""
     conn, today = get_conn(), clock.today()
 
     def with_lines(rows):
-        return [{"request": r, "lines": reservations.get_lines(conn, r["id"]),
+        return [{"request": r, "lines": reservations.get_lines(conn, r["id"]), "rank": None,
                  "days_late": max(0, (today - as_date(r["return_date"])).days)} for r in rows]
 
     waiting = with_lines(db.rows(conn, "requests_by_status", status="waiting"))
     approved = with_lines(db.rows(conn, "requests_by_status", status="approved"))
     out = with_lines(db.rows(conn, "requests_by_status", status="out"))
     out.sort(key=lambda loan: loan["request"]["return_date"])
+    mark_rivals(waiting, reservations.competing_requests(conn, today))
+    joining = db.rows(conn, "people_asking_to_join")
     today_text = today.isoformat()
-    rivals = reservations.competing_requests(conn, today)
-    in_a_contest = {r["id"] for group in rivals for r in group}
     return {
-        "contests": [[loan for loan in waiting if loan["request"]["id"] in {r["id"] for r in group}]
-                     for group in rivals],
-        "waiting": [loan for loan in waiting if loan["request"]["id"] not in in_a_contest],
-        "waiting_count": len(waiting),
+        "waiting": waiting,
+        "joining": joining,
+        "waiting_count": len(waiting) + len(joining),
         "going_out": [loan for loan in approved if loan["request"]["pickup_date"] <= today_text
                       and loan["request"]["return_date"] >= today_text],
         "coming_back": [loan for loan in out if loan["request"]["return_date"] <= today_text],
@@ -53,8 +51,17 @@ def desk_view() -> dict:
     }
 
 
+def mark_rivals(waiting: list[dict], contests: list[list]) -> None:
+    """Requests that cannot all be approved say who asked first."""
+    for contest in contests:
+        for rank, rival in enumerate(contest):
+            for loan in waiting:
+                if loan["request"]["id"] == rival["id"]:
+                    loan["rank"] = rank
+
+
 def recent_undo() -> dict | None:
-    """The last hand-out or check-in, while it can still be undone."""
+    """The last action, while it can still be undone."""
     saved = session.get("undo")
     if not saved:
         return None
@@ -65,40 +72,52 @@ def recent_undo() -> dict | None:
     return {**saved, "seconds": UNDO_SECONDS - int(age.total_seconds())}
 
 
-def _change(request_id: int, action) -> bool:
-    """Run one change and tell everyone, or explain what went wrong."""
+def reply(message: str = "", batch: str = "", error: str = ""):
+    """Answer the script with JSON, or a plain form with the dashboard."""
+    if batch:
+        session["undo"] = {"batch": batch, "at": clock.now().isoformat(), "message": message}
+    if wants_json():
+        return {"error": error, "message": message, "batch": batch}
+    if error:
+        flash(error, "problem")
+    elif message and not batch:
+        flash(message, "done")
+    return redirect(url_for("dashboard.home"))
+
+
+def change_loan(request_id: int, action: Callable[[], tuple[str, str]]):
+    """Run one change to a loan, tell every open page, and offer Undo."""
     try:
-        action()
+        message, batch = action()
     except AlreadyDone:
-        return False
+        return reply()
     except Problem as problem:
-        flash(str(problem), "problem")
-        return False
-    announce_change(reservations.items_in(get_conn(), request_id))
-    return True
+        return reply(error=str(problem))
+    announce_loan(request_id)
+    return reply(message, batch)
 
 
-def _remember_undo(batch: str, message: str) -> None:
-    session["undo"] = {"batch": batch, "at": clock.now().isoformat(), "message": message}
+def who_asked(request_id: int) -> str:
+    return reservations.get_request(get_conn(), request_id)["who"]
 
 
 @bp.post("/desk/requests/<int:request_id>/approve")
 @access("steward")
 def approve(request_id: int):
-    if _change(request_id, lambda: reservations.approve(
-            get_conn(), request_id, current_user()["id"], clock.today())):
-        flash("Request approved.", "done")
-    return redirect(url_for("desk.desk"))
+    def action():
+        batch = reservations.approve(get_conn(), request_id, current_user()["id"], clock.today())
+        return f"{who_asked(request_id)} approved.", batch
+    return change_loan(request_id, action)
 
 
 @bp.post("/desk/requests/<int:request_id>/decline")
 @access("steward")
 def decline(request_id: int):
-    if _change(request_id, lambda: reservations.decline(
-            get_conn(), request_id, current_user()["id"], request.form.get("reason", ""),
-            clock.today())):
-        flash("Request declined. The group was told why.", "done")
-    return redirect(url_for("desk.desk"))
+    def action():
+        batch = reservations.decline(get_conn(), request_id, current_user()["id"],
+                                     request.form.get("reason", ""), clock.today())
+        return f"{who_asked(request_id)} declined. They were told why.", batch
+    return change_loan(request_id, action)
 
 
 @bp.post("/desk/requests/<int:request_id>/hand-out")
@@ -111,10 +130,8 @@ def hand_out(request_id: int):
     def action():
         batch = ledger.hand_out(get_conn(), request_id, quantities, current_user()["id"],
                                 request.form.get("form_key", ""))
-        count = plural(sum(1 for q in quantities.values() if q), "item")
-        _remember_undo(batch, f"{count} handed out.")
-    _change(request_id, action)
-    return redirect(url_for("desk.desk"))
+        return f"{plural(sum(1 for q in quantities.values() if q), 'item')} handed out.", batch
+    return change_loan(request_id, action)
 
 
 def read_check_in(item_id: int) -> CheckIn:
@@ -137,24 +154,51 @@ def check_in(request_id: int):
                                 request.form.get("form_key", ""))
         back = sum(r.quantity for r in returns.values())
         total = sum(line["still_out"] for line in lines)
-        _remember_undo(batch, f"{back} of {total} back on the board." if back < total
-                       else "Everything checked in.")
-    _change(request_id, action)
-    return redirect(url_for("desk.desk"))
+        return (f"{back} of {total} back on the board." if back < total else "Everything checked in."), batch
+    return change_loan(request_id, action)
+
+
+@bp.post("/desk/people/<int:person_id>/confirm")
+@access("steward")
+def confirm(person_id: int):
+    return answer_join(person_id, is_yes=True)
+
+
+@bp.post("/desk/people/<int:person_id>/refuse")
+@access("steward")
+def refuse(person_id: int):
+    return answer_join(person_id, is_yes=False)
+
+
+def answer_join(person_id: int, is_yes: bool):
+    """Someone typed an existing group's name when they signed up. Do they belong to it?"""
+    try:
+        batch = decisions.answer_join(get_conn(), person_id, is_yes, current_user()["id"])
+    except Problem as problem:
+        return reply(error=str(problem))
+    announce_change([], person_id)
+    person = db.row(get_conn(), "user_by_id", id=person_id)["name"]
+    return reply(f"{person} {'confirmed' if is_yes else 'declined'}.", batch)
 
 
 @bp.post("/desk/undo")
 @access("steward")
 def undo():
+    """Reverse the last action: a movement of items, or a decision."""
     session.pop("undo", None)
+    conn, batch, steward = get_conn(), request.form.get("batch", ""), current_user()["id"]
     try:
-        request_id = ledger.undo(get_conn(), request.form.get("batch", ""), current_user()["id"])
+        if db.rows(conn, "movements_in_batch", batch=batch):
+            announce_loan(ledger.undo(conn, batch, steward))
+        else:
+            old = decisions.undo(conn, batch, steward)
+            if old["request_id"]:
+                announce_loan(old["request_id"])
+            else:
+                announce_change([], old["user_id"])
     except Problem as problem:
-        flash(str(problem), "problem")
-    else:
-        announce_change(reservations.items_in(get_conn(), request_id))
-        flash("Undone. The loan is back as it was.", "done")
-    return redirect(url_for("desk.desk"))
+        return reply(error=str(problem))
+    return reply("Undone. It is back as it was.")
 
 
 @bp.post("/desk/repairs/<int:repair_id>/finish")
@@ -163,8 +207,6 @@ def finish_repair(repair_id: int):
     try:
         item_id = ledger.finish_repair(get_conn(), repair_id, clock.today())
     except Problem as problem:
-        flash(str(problem), "problem")
-    else:
-        announce_change([item_id])
-        flash("Repair finished. It is back on the board.", "done")
-    return redirect(url_for("desk.desk"))
+        return reply(error=str(problem))
+    announce_change([item_id])
+    return reply("Repair finished. It is back on the board.")

@@ -17,6 +17,7 @@ from waitress import serve
 
 import config
 from pegwell import create_app, db, seed
+from pegwell.core.errors import Problem
 from pegwell.web.accounts import add_account
 
 # Each open live-update stream holds one thread, and streams are capped at 10.
@@ -71,17 +72,23 @@ def print_welcome(args: argparse.Namespace) -> None:
     if args.host == "0.0.0.0":
         print(f"On a phone or tablet on this network: http://{network_address()}:{args.port}")
     if args.demo:
-        print(f"\nDemo accounts. The password for all of them is: {seed.DEMO_PASSWORD}")
-        for row in seed.read_csv("organizations.csv"):
-            print(f"  {row['email']:<26} {row['role']:<9} {row['name']}")
+        print(f"\nDemo accounts. The password for each one is: {seed.DEMO_PASSWORD}")
+        for row in seed.accounts_to_show():
+            print(f"  {row['email']:<26} {row['show']:<22} {row['name']}")
     print("\nPress Control and C to stop.", flush=True)
 
 
-def ask_for_steward() -> None:
-    conn = db.connect(config.database_path(demo=False))
-    add_account(conn, name=input("Name: "), email=input("Email: "),
-                organization=input("Organization: "), role="steward",
-                password=getpass.getpass("Password (10 characters or more): "))
+def ask_for_steward(demo: bool) -> None:
+    """The only way to make a steward. No page on the site can do it."""
+    conn = db.connect(config.database_path(demo))
+    try:
+        add_account(conn, name=input("Name: "), email=input("Email: "),
+                    organization=input("Organization: "), role="steward",
+                    password=getpass.getpass("Password (10 characters or more): "))
+    except Problem as problem:
+        raise SystemExit(f"Not added. {problem}") from None
+    finally:
+        conn.close()
     print("Steward added.")
 
 
@@ -90,7 +97,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     prepare_database(args.demo, args.reset)
     if args.add_steward:
-        ask_for_steward()
+        ask_for_steward(args.demo)
         return
     app = create_app(config.database_path(args.demo), config.secret_key(args.demo), dev=args.dev)
     print_welcome(args)

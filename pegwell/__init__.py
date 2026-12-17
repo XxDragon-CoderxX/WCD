@@ -8,7 +8,7 @@ from flask import Flask, render_template, request
 
 from . import db, live, security, seed
 from .core import words
-from .web import api, auth, board, desk, loans, pages, plan, shed
+from .web import api, auth, board, dashboard, desk, loans, pages, plan, shed, wanted
 from .web.common import close_connection, page_values
 
 log = logging.getLogger("pegwell")
@@ -35,11 +35,12 @@ def create_app(database: str | Path, secret_key: str, dev: bool = False) -> Flas
     app.jinja_env.trim_blocks = app.jinja_env.lstrip_blocks = True
     app.jinja_env.filters.update(
         long_date=words.long_date, short_date=words.short_date, date_range=words.date_range,
-        plural=words.plural, join_words=words.join_words)
+        plural=words.plural, join_words=words.join_words, list_items=words.list_items,
+        count_of=words.count_of)
     security.protect(app)
     app.context_processor(page_values)
     app.teardown_appcontext(close_connection)
-    for module in (pages, board, plan, loans, desk, shed, auth, api):
+    for module in (pages, board, plan, loans, dashboard, desk, shed, auth, wanted, api):
         app.register_blueprint(module.bp)
     if dev:
         app.register_blueprint(pages.dev)

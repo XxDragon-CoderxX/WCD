@@ -1,6 +1,8 @@
 """Turns dates and counts into the plain words used across the site."""
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from datetime import date
 
 
@@ -42,3 +44,21 @@ def join_words(words: list[str]) -> str:
     if len(words) < 2:
         return "".join(words)
     return f"{', '.join(words[:-1])} and {words[-1]}"
+
+
+def count_of(quantity: int, name: str) -> str:
+    """ "5 folding tables" from 5 and "Folding table". A size at the end, such as "10 by 10", is left off."""
+    name = re.sub(r"\s\d.*$", "", name)
+    # "PA speaker" keeps its capitals. Other names are ordinary words in the middle of a sentence.
+    name = name if name[:2].isupper() else name[:1].lower() + name[1:]
+    if quantity != 1 and not name.endswith("s"):
+        if re.search(r"[^aeiou]y$", name):
+            name = f"{name[:-1]}ies"
+        else:
+            name += "es" if re.search(r"(ch|sh|x)$", name) else "s"
+    return f"{quantity} {name}"
+
+
+def list_items(lines: Iterable, amount: str = "quantity") -> str:
+    """ "5 folding tables and 60 folding chairs". With amount="still_out", only what is not back yet."""
+    return join_words([count_of(line[amount], line["name"]) for line in lines if line[amount]])

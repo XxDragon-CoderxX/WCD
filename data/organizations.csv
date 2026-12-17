@@ -1,8 +1,10 @@
-name,person,email,role
-Pegwell Shed,Dana Whitlock,steward@pegwell.example,steward
-Riverside Choir,Marcus Bell,choir@pegwell.example,borrower
-Eastside Food Pantry,Lena Ortiz,pantry@pegwell.example,borrower
-Scout Troop 12,Priya Raman,scouts@pegwell.example,borrower
-Maple Street Garden,Tom Okafor,garden@pegwell.example,borrower
-Oak Hill Band Boosters,Grace Lindqvist,band@pegwell.example,borrower
-Northgate Reading Club,Samuel Ito,readers@pegwell.example,borrower
+name,person,email,role,joins,show
+Pegwell Shed,Dana Whitlock,steward@pegwell.example,steward,,"Steward"
+Riverside Choir,Marcus Bell,choir@pegwell.example,borrower,,"Borrower, has loans"
+Eastside Food Pantry,Lena Ortiz,pantry@pegwell.example,borrower,,
+Scout Troop 12,Priya Raman,scouts@pegwell.example,borrower,,
+Maple Street Garden,Tom Okafor,garden@pegwell.example,borrower,,
+Oak Hill Band Boosters,Grace Lindqvist,band@pegwell.example,borrower,,
+Northgate Reading Club,Samuel Ito,readers@pegwell.example,borrower,,
+Lakeside Tutoring,Amara Nwosu,new@pegwell.example,borrower,,"Borrower, brand new"
+Riverside Choir,Jordan Vale,jordan@pegwell.example,borrower,yes,

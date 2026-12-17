@@ -1,9 +1,12 @@
 {# How many to borrow, and the button. The item page includes this, and its script can ask for it alone. #}
 {% from "partials/macros.html" import stepper, secure %}
-<form class="pick__add" action="/tray/add" method="post" data-tray-add>
+{% if user and user.role == "steward" %}
+<p class="small">Borrowers reserve items. You can hand them out from <a class="link" href="/dashboard">your dashboard</a>.</p>
+{% else %}
+<form class="pick__add" action="{{ "/tray/add" if user else "/want" }}" method="post" {{ "data-tray-add" if user else "data-want" }}>
   {{ secure(form_token()) }}
   <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}">
-  <input type="hidden" name="next" value="/tray">
+  <input type="hidden" name="next" value="{{ "/tray" if user else "/items/%s?day=%s&from=%s&to=%s" % (item.slug, pickup, pickup, back) }}">
   {% if free %}
   {{ stepper("quantity", "quantity", in_tray or 1, free, "How many") }}
   {% set held = session.get("tray") or {} %}
@@ -12,8 +15,9 @@
   {% endif %}
   <p class="field__error" data-tray-error hidden></p>
   <button class="button button--main button--wide" type="submit" data-tray-button>{{ "Change tray" if in_tray else "Add to tray" }}</button>
-  <p class="pick__next" data-tray-next{{ " hidden" if not in_tray }}><a class="link" href="/tray">Go to your tray</a></p>
+  {% if user %}<p class="pick__next" data-tray-next{{ " hidden" if not in_tray }}><a class="link" href="/tray">Go to your tray</a></p>{% endif %}
   {% else %}
   <p>None are free {{ pickup|date_range(back) }}.</p>
   {% endif %}
 </form>
+{% endif %}

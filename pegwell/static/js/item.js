@@ -2,6 +2,7 @@
 // sends the item flying into the dock.
 
 import { announce } from "./announce.js";
+import { askToSignIn } from "./gate.js";
 import { makeAsker } from "./fresh.js";
 import { setUpSteppers } from "./main.js";
 import { bump, countTo, flyToTray, growBars } from "./motion.js";
@@ -64,6 +65,16 @@ part("pick").addEventListener("input", (event) => {
   if (!button?.classList.contains("button--done")) return;
   button.classList.remove("button--done");
   button.textContent = "Change tray";
+});
+
+// A visitor has no tray yet, so the same button opens the small window instead.
+part("pick").addEventListener("submit", async (event) => {
+  if (!event.target.matches("[data-want]")) return;
+  event.preventDefault();
+  const problem = event.target.querySelector("[data-tray-error]");
+  problem.textContent = await askToSignIn(event.target);
+  problem.hidden = !problem.textContent;
+  if (problem.textContent) announce(problem.textContent);
 });
 
 part("pick").addEventListener("submit", async (event) => {

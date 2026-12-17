@@ -1,0 +1,10 @@
+{# The small window a visitor gets after pressing Add to tray or Reserve. js/gate.js opens it. #}
+{% from "partials/macros.html" import art, secure %}
+<dialog class="gate" aria-labelledby="gate-title" aria-describedby="gate-text" data-gate>
+  <div class="gate__art">{{ art(art_name, "peg__outline") }}{{ art(art_name, "peg__item") }}</div>
+  <h2 class="gate__title" id="gate-title">Sign in to use your tray</h2>
+  <p id="gate-text">We will save {{ what }} and add it as soon as you are in.</p>
+  <a class="button button--main button--wide" href="/sign-in">Sign in</a>
+  <a class="button button--large button--wide" href="/signup">Create a borrower account</a>
+  <form action="/want/forget" method="post" data-gate-forget>{{ secure(form_token()) }}<button class="plain-button" type="submit">Keep looking</button></form>
+</dialog>

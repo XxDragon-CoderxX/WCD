@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import error_summary, field, password, secure %}
+{% block title %}Create a borrower account{% endblock %}
+{% block scene %}door{% endblock %}
+{% block main %}
+<div class="section section--top">
+  <div class="sheet glass pane-b">
+    <h1 class="title">Create a borrower account</h1>
+    {% if wanted %}{% include "partials/wanted.html" %}{% else %}<p class="sheet__lead">Free, for nonprofit groups that want to borrow.</p>{% endif %}
+    {{ error_summary(errors) }}
+    <form class="form" action="/signup" method="post" novalidate data-sign-up>
+      {{ secure(form_token()) }}<input type="hidden" name="next" value="{{ next }}">
+      {{ field("name", "Your name", values.name or "", error=errors.get("name"), required=true, autocomplete="name") }}
+      <div class="field"><label class="field__label" for="group">Your group</label>
+        <p class="field__hint" id="group-hint">If you pick a group that is already here, a steward confirms that you belong to it.</p>
+        {% if errors.group %}<p class="field__error" id="group-error">{{ errors.group }}</p>{% endif %}
+        <select class="input" id="group" name="group" aria-describedby="group-hint{{ " group-error" if errors.group }}"><option value="">Add a new group</option>
+          {% for g in groups %}<option{% if values.group == g.name %} selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></div>
+      <div data-new-group>{{ field("new_group", "New group's name", values.new_group or "", error=errors.get("new_group"), autocomplete="organization") }}</div>
+      {{ field("email", "Email", values.email or "", "email", errors.get("email"), required=true, autocomplete="username") }}
+      {{ password("Password", errors.get("password"), "Use 10 characters or more.", "new-password") }}
+      <button class="button button--main button--wide" type="submit">Create account</button>
+    </form>
+    <p>Already have one? <a class="link link--row" href="/sign-in{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+    <p class="small">Steward accounts are set up by your equipment library.</p>
+  </div>
+</div>
+{% endblock %}
