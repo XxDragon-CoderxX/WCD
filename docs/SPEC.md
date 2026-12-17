@@ -42,7 +42,15 @@ You are the lead engineer and designer on **Pegwell**, a shared equipment board 
 - **Partly out:** the item hangs normally with "7 of 12 free."
 - **Day ruler:** move it across 14 days and items leave and return as the bookings say they will.
 
-**People.** Visitor (sees the board without signing in, never sees borrower names; the tag says "Out, back Monday"). Borrower (plans, reserves, returns). Steward (approves, hands out, checks in, manages items).
+**People** (changed by `pegwell-home-dashboards-prompt.md`)
+
+| Person | `/` shows | First item in the dock | Rest of the dock |
+|---|---|---|---|
+| Visitor | Landing page | Home | The board, Plan an event, dark mode, Sign in |
+| Borrower | Goes to `/dashboard` | Dashboard | The board, Plan an event, Tray, dark mode, account |
+| Steward | Goes to `/dashboard` | Dashboard | The board, Plan an event, dark mode, account |
+
+A visitor sees the board without signing in and never sees who borrowed something; the tag says "Out, back Monday." A borrower plans, reserves and returns, and sees only their own group's loans. A steward approves, hands out, checks in and manages items, and has no tray. The word "Home" never shows while signed in. On phones the first label is "Dash," with "Dashboard" as its accessible name.
 
 ## 4. Design system
 
@@ -56,6 +64,8 @@ You are the lead engineer and designer on **Pegwell**, a shared equipment board 
 - **Glass pane:** `rgba(8,32,26,.50)`, `backdrop-filter: blur(26px) saturate(150%)`, 1 px white border at 20% with a brighter 42% top edge, 28 px corners, one deep soft shadow, and a faint light that follows the pointer.
 - **Solid white** is for the thing you have chosen or can grab: current tab, chosen day, dial knob, paper tags, form fields. **Yellow** `#FFC42E` with ink text is for the main action and for amounts. **Red** `#B3261E` with white text is for late tags. Shortages use `#FFB7A6` text.
 - Text on glass is white at full strength. Two or three panes per screen, never more than four blurred at once.
+
+**Dashboard panels.** The large panels are glass. Small panels use the solid version, `rgba(9,36,30,.80)` with no blur. One coral panel per dashboard runs `#B4432B` to `#8C2C57` with white text; in dark mode it is a black panel with a yellow border and a yellow number.
 
 All colors live in `static/css/tokens.css` and nowhere else. A test computes contrast for the token pairs, and a second test measures it from screenshots: hide the text, sample the pixels behind it, and require 4.5 to 1 on every page at phone and laptop size.
 
@@ -102,7 +112,9 @@ Sizes in rem so browser text settings work. Sentence case. Left-aligned except n
 | Add to tray | The item arcs into the dock's tray and the count bumps. The button becomes "3 added to tray" |
 | Reserve | Every planner item flies to the tray, then the button confirms |
 | My loans | A ring that empties as the return date gets closer, with the days left in the middle |
-| Desk | Approving or checking in slides the card to its next column. Late cards sit on top |
+| Work list | Approving or checking in slides the row away, counts and bars update, and Undo is offered for 10 seconds |
+| Dashboards | On arrival, once: numbers count up, the line draws, the ring fills, bars grow. Then everything stays still until touched |
+| Landing rings | Contour lines flow from one item to the next in 0.8 seconds and lean slightly with the pointer |
 | Live change | When another device changes something, that peg glows once and then moves |
 
 The dial is a `role="slider"` with `aria-valuetext` ("120 people"), plus minus and plus buttons beside it so nobody has to drag.
@@ -113,16 +125,17 @@ Animate only `transform` and `opacity`. With `prefers-reduced-motion: reduce`, o
 
 ## 5. Pages
 
-**Frame on every page:** skip link, the Pegwell name (a link home), main, footer. One floating glass **dock** replaces the header: The board, Plan an event, Tray with a live count, and a menu at its end with sign in or the account, My loans or Desk, and the display settings. Top center on laptop and tablet, bottom on phones. The footer holds How it works, Sources, Accessibility, Credits, and the line "Demo data. The organizations shown are invented." while demo data is loaded.
+**Frame on every page:** skip link, the Pegwell name (a link to the landing page or dashboard), main, footer. One floating glass **dock** replaces the header, with the places listed in section 3, a dark mode button and, when signed in, an account button that shows initials. It opens a menu with name, role, group, the steward's other pages, Change password and Sign out. Signing out clears the tray and returns to the landing page. Top center on laptop and tablet, bottom on phones. The footer holds How it works, Sources, Accessibility, Credits, the Larger text and Less motion switches, and the line "Demo data. The organizations shown are invented." while demo data is loaded.
 
-### 5.1 Home `/`
+### 5.1 Landing page `/` (signed out)
 
-1. An overview. Headline "Borrow it. Use it. Hang it back.", the lead "Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group." and the yellow button "See what is free." Below, one pane with four links, each with its state right now: The board, Plan an event, Your tray, and Sign in, My loans or Desk. Then the live board: day strip and 12 real pegs. The dock's first tab, Home, opens this page.
-2. "One canopy, one month." One pinned scene using `position: sticky` and scroll position only to choose a step. The same canopy goes to Riverside Choir, then Eastside Food Pantry, then Scout Troop 12, while a month calendar fills in. Ends: "Three groups. One canopy. Nobody bought a second." Phones and reduced motion get three still panels.
-3. "Sharing already works." Two or three figures from `data/sources.csv`, each with its source linked beside it.
-4. "How borrowing works." Pick your dates, reserve, pick up, hang it back. This is a true sequence, so number it.
-5. "Planning something?" The real head-count dial and an Outdoors switch. Answers in place, then "See the full list" opens the planner with those answers filled in.
-6. Closing line, button, footer.
+1. **First screen.** Left: a very large headline on three lines, "Borrow it. / Use it. / Hang it back." Then "Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group.", a round search bar ("What do you need?"), a yellow "Create a borrower account" button, an outlined "Sign in" button, and a link at the bottom, "See what is free on Saturday," that scrolls down. Right: the ring artwork. For the searched item, measure every point's distance to its drawing in `items.svg`, then draw a line at each even distance on a canvas. Typing changes the item, the rings flow across in 0.8 seconds, and the answer appears under the bar: "Canopy: 4 of 6 free on Saturday." The rings lean slightly with the pointer. Nothing moves by itself, and with less motion shapes change at once.
+2. The live board: day strip and 12 real pegs, opening on the next Saturday.
+3. "One canopy, one month." One pinned scene using `position: sticky` and scroll position only to choose a step. The same canopy goes to Riverside Choir, then Eastside Food Pantry, then Scout Troop 12, while a month calendar fills in. Ends: "Three groups. One canopy. Nobody bought a second." Phones and reduced motion get three still panels.
+4. "Sharing already works." Two or three figures from `data/sources.csv`, each with its source linked beside it.
+5. "How borrowing works." Pick your dates, reserve, pick up, hang it back. This is a true sequence, so number it.
+6. "Planning something?" The real head-count dial and an Outdoors switch. Answers in place, then "See the full list" opens the planner with those answers filled in.
+7. Closing line, button, footer.
 
 ### 5.2 The board `/board`
 
@@ -146,13 +159,49 @@ One screen, with everything updating as you touch it: kind of event, dates, the 
 
 Upcoming, out now, past. Calendar file download, "Ask for more time" (checked against later bookings), "Report a problem," cancel. Empty state: "Nothing borrowed yet. See what is free this weekend."
 
-### 5.6 Desk `/desk`
+### 5.6 Dashboards `/dashboard`
 
-Waiting for you, Going out today, Coming back today; late returns first. Three columns on a laptop, two on a tablet, tabs on a phone. Approve or decline with a reason. Competing requests shown side by side with who asked first. Check out and check in with partial quantities ("10 of 12 tables back"). Check-in asks "Good to lend again?" and "No" sends units to repair. Undo for 10 seconds, done by adding a reversing movement, never by deleting.
+`/desk` goes to `/dashboard`. Every number is computed from the database; a number that cannot be computed has no panel.
 
-### 5.7 Everything else
+**Greeting, on both.** "Good morning" (before noon), "Good afternoon" or "Good evening" (from 5 PM), by the visitor's own device time, then the group for a borrower or the first name for a steward. "Hello" without JavaScript. Under it, one sentence says what matters now: "3 requests are waiting for you, and 1 return is late."
 
-How it works; Sources (MLA style, each listing the pages that use it); Accessibility; Credits; Sign in; 403, 404 and 500 pages with an empty painted outline, a plain explanation and a way back. In Phase 7: item editing, labels, spreadsheet import, Insights.
+**Steward**
+
+| Panel | Shows | Where the numbers come from |
+|---|---|---|
+| Loans out today (coral) | Big count, a 14-day line with today marked, then groups, units and late | Active request lines |
+| Where everything is | Ring chart: all here, some out, all out, with counts beside it | Availability today |
+| Handed out, Checked in | "1 of 3" with a filling bar each | Today's pickups and returns |
+| Work list, the largest panel | Tabs with live counts: Waiting for you, Going out, Coming back. Late ones first with a red label. People asking to join a group appear under Waiting for you | Requests and movements |
+| Loans this week | Seven bars. Tap one to see that day's count and its pickups and returns | Bookings by day |
+
+Approve, Decline, Hand out and Check in work right in the list, with a message that offers Undo for 10 seconds. Undo adds a reversing row and never deletes. Decline asks for a short reason. Check in asks how many came back and "Good to lend again?", and "No" sends units to repair. Competing requests say who asked first. Loans due later, items in repair and overbooked days stay on this page.
+
+**Borrower**
+
+| Panel | Shows |
+|---|---|
+| Bring back next (coral) | A countdown ring, the day, the items, and "Ask for more time" |
+| What you have | Each item with days left and a small ring. Late items are red and come first. "See all loans" opens `/loans` |
+| Your next request | Four steps: Sent, Approved, Picked up, Hung back, with the current one marked. Moves live when the steward acts |
+| Next event | Minus and plus for the number of people, then "Plan for this many," which opens the planner already set |
+| Borrow again | Four items this group has borrowed before, with how many are free next Saturday |
+
+A new account gets "Your first loan" with three steps, and popular items in place of "Borrow again."
+
+**Layout.** Phone: one column, most urgent panel first. Tablet: two columns with no gaps.
+
+### 5.7 Signed out and adding to the tray
+
+"Add to tray" and the planner's reserve button stay visible. Pressing either while signed out opens a `<dialog>`: the item's drawing, "Sign in to use your tray," then Sign in, Create a borrower account, and Keep looking. The choice is kept in the session for 30 minutes. After signing in or signing up, stock is checked again, what is still free goes in the tray, and the person returns to the page they were on with "2 added to your tray," or a plain sentence saying what was no longer free. Keep looking and Escape forget it. Every tray and request route refuses visitors on the server. With JavaScript off, the same button goes to the sign-in page with the same message.
+
+### 5.8 Accounts `/signup`
+
+Borrowers only: name, group (pick one or add a new one), email, and a password of at least 10 characters with a show button. The server always sets the role to borrower and ignores any role sent. The page says "Steward accounts are set up by your equipment library." Stewards are created only with `python run.py --add-steward`. Someone who joins an existing group sees only their own requests, under their own name, until a steward confirms them in the work list: "Jordan wants to join Riverside Choir." Sign-ups are limited like sign-ins. A taken email is not confirmed on screen; the message is "Check your details or sign in."
+
+### 5.9 Everything else
+
+How it works; Sources (MLA style, each listing the pages that use it); Accessibility; Credits; Sign in; Create a borrower account; 403, 404 and 500 pages with an empty painted outline, a plain explanation and a way back. In Phase 7: item editing, labels, spreadsheet import, Insights.
 
 ### Words
 
@@ -182,7 +231,7 @@ docs/     SPEC.md  PROGRESS.md  DECISIONS.md  ARCHITECTURE.md  AI_USE.md  SOURCE
 
 ## 7. Database
 
-`organizations` (name, is_demo) · `users` (name, email unique, password_hash, role borrower or steward, organization) · `shelves` · `items` (slug unique, name, shelf, art symbol, quantity >= 0, cleaning_days, size, weight, carriers, fits_in_car, included, notes, active) · `requests` (user, purpose, pickup_date, return_date with check return >= pickup, status, created_at, decided_by, decline_reason) · `request_lines` (request, item, quantity > 0, unique together) · `movements` (item, request, kind, quantity, by_user, at, reverses; a trigger blocks update and delete) · `repairs` (item, quantity, reason, opened_at, closed_at) · `event_types` · `rules` · `sources` · `notices` · `turned_away` (item, dates, quantity short).
+`organizations` (name, is_demo) · `users` (name, email unique, password_hash, role borrower or steward, organization, membership of asked, member or refused) · `shelves` · `items` (slug unique, name, shelf, art symbol, quantity >= 0, cleaning_days, size, weight, carriers, fits_in_car, included, notes, active) · `requests` (user, purpose, pickup_date, return_date with check return >= pickup, status, created_at, decided_by, decline_reason) · `request_lines` (request, item, quantity > 0, unique together) · `movements` (item, request, kind, quantity, by_user, at, reverses; a trigger blocks update and delete) · `decisions` (request or person, kind, by_user, at, reason, reverses; the same trigger) · `repairs` (item, quantity, reason, opened_at, closed_at) · `event_types` · `rules` · `sources` · `notices` · `turned_away` (item, dates, quantity short).
 
 Stored request status is one of waiting, approved, out, returned, declined, cancelled. **Late is calculated, never stored.** Waiting, approved and out all hold stock.
 
@@ -230,15 +279,15 @@ Each rule row has: event type, item, formula, number, condition, reason, source 
 
 ### 8.4 Ledger, search, substitutes
 
-State comes from movements. Undo adds a reversing row. Search uses edit distance written by hand, allowing one mistake for words of 4 to 6 letters and two for longer. Substitutes rank by same shelf, then closest size, then most free.
+State comes from movements and decisions. Undo adds a reversing row. Search uses edit distance written by hand, allowing one mistake for words of 4 to 6 letters and two for longer. Substitutes rank by same shelf, then closest size, then most free.
 
 ## 9. Live updates
 
-`GET /events` is a Server-Sent Events stream. After a committed change, `live.py` broadcasts `{"items":[ids],"version":n}` to every open page, and the page fetches only those pegs. Send a comment line every 15 seconds. Drop closed connections. If a stream fails, check `/api/board/version` every 5 seconds and show a quiet "Reconnecting." Run on Waitress with one process and at least 16 threads, since each open stream holds one; cap streams at 10. Never include borrower names in broadcasts.
+`GET /events` is a Server-Sent Events stream. After a committed change, `live.py` broadcasts `{"items":[ids],"version":n}` to every open page, and the page fetches only those pegs. Send a comment line every 15 seconds. Drop closed connections. If a stream fails, check `/api/board/version` every 5 seconds and show a quiet "Reconnecting." Run on Waitress with one process and at least 16 threads, since each open stream holds one; cap streams at 10. Never include borrower names in broadcasts. Dashboards listen to `/events?about=loans`: a steward hears every loan change there, and a borrower hears only their own group's.
 
 ## 10. Security
 
-Werkzeug scrypt password hashes. Signed session cookies: HttpOnly, SameSite=Lax, Secure when served over HTTPS. New session at sign-in. Hand-written form token on every change request. Server-side role check on every route through one decorator, with a test that loops over every route. Parameterized SQL only. Five failed sign-ins for an email and address cause a one-minute wait. Sign-in errors never reveal whether an account exists. Headers: `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`. The secret key comes from the environment; demo mode creates one.
+Werkzeug scrypt password hashes. Signed session cookies: HttpOnly, SameSite=Lax, Secure when served over HTTPS. New session at sign-in. Hand-written form token on every change request. Server-side role check on every route through one decorator, with a test that loops over every route. Parameterized SQL only. Five failed sign-ins for an email and address cause a one-minute wait. Sign-in errors never reveal whether an account exists. After sign-in, people are only sent to pages on this site. Headers: `Content-Security-Policy: default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`. The secret key comes from the environment; demo mode creates one.
 
 ## 11. Accessibility
 
@@ -250,14 +299,16 @@ Werkzeug scrypt password hashes. Signed session cookies: HttpOnly, SameSite=Lax,
 - One polite live region. While the ruler moves, announce only after 400 ms of rest.
 - Form errors: summary at top that takes focus, linked to each field, plus text beside the field.
 - Dialogs use `<dialog>`, return focus, and close with Escape.
-- Display switches in the Menu: dark mode, larger text, less motion. Each works at once, with no Save button. Stored in a cookie so the server renders the next page without a flash. Without JavaScript a Save button appears.
+- Charts have text versions.
+- Display switches: dark mode in the dock, larger text and less motion in the footer. Each works at once, with no Save button. Stored in a cookie so the server renders the next page without a flash. Without JavaScript a Save button appears.
 - Core tasks work with JavaScript turned off, using normal forms and pages.
 
 ## 12. Demo data
 
-Dates are always relative to today, so the demo never goes stale. `python run.py --demo --reset` rebuilds it in under 3 seconds and prints the demo accounts and network address.
+Dates are always relative to today, so the demo never goes stale. `python run.py --demo --reset` rebuilds it in under 3 seconds and prints one steward and two borrower accounts (one with loans, one brand new) and the network address.
 
 - Six invented groups: Riverside Choir, Eastside Food Pantry, Scout Troop 12, Maple Street Garden, Oak Hill Band Boosters, Northgate Reading Club.
+- A brand new group, Lakeside Tutoring, with no loans, and Jordan, who is waiting to be confirmed as a member of Riverside Choir.
 - About 24 items, including: canopy 10 by 10 (6), canopy weight 40 lb (24), folding table (12), accessible table (4), folding chair (150), PA speaker (1), megaphone (1), projector (1), screen (1), drink cooler (3), clothing rack (5), hand truck (2), wagon (2), safety cones (24), first aid kit (2), cord reel (2), lantern (8), sign stand (6).
 - On today's board: most items in, three out, one late, one in repair, two requests waiting that compete for the same item, two pickups and two returns due.
 - Over the next 14 days the ruler must show visible change on most days.
