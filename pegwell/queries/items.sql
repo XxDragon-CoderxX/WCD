@@ -39,15 +39,14 @@ WHERE id = :id;
 
 -- name: open_bookings
 -- Everything that holds stock. A loan that is out holds only the units not yet back.
-SELECT l.item_id, r.id AS request_id, r.status, r.pickup_date, r.return_date, o.name AS who,
+SELECT l.item_id, r.id AS request_id, r.status, r.pickup_date, r.return_date, b.public_name AS who,
   CASE WHEN r.status = 'out' THEN COALESCE((
     SELECT SUM(CASE m.kind WHEN 'out' THEN m.quantity ELSE -m.quantity END)
     FROM movements m WHERE m.request_id = r.id AND m.item_id = l.item_id), 0)
   ELSE l.quantity END AS quantity
 FROM request_lines l
 JOIN requests r ON r.id = l.request_id
-JOIN users u ON u.id = r.user_id
-JOIN organizations o ON o.id = u.organization_id
+JOIN borrowers b ON b.id = r.user_id
 WHERE r.status IN ('waiting', 'approved', 'out')
 ORDER BY r.pickup_date, r.id;
 
@@ -70,11 +69,10 @@ UPDATE repairs SET closed_at = :at WHERE batch = :batch AND closed_at IS NULL;
 SELECT id, item_id, quantity, closed_at FROM repairs WHERE id = :id;
 
 -- name: last_loans
-SELECT r.id, r.pickup_date, r.return_date, r.status, l.quantity, o.name AS who
+SELECT r.id, r.pickup_date, r.return_date, r.status, l.quantity, b.public_name AS who
 FROM request_lines l
 JOIN requests r ON r.id = l.request_id
-JOIN users u ON u.id = r.user_id
-JOIN organizations o ON o.id = u.organization_id
+JOIN borrowers b ON b.id = r.user_id
 WHERE l.item_id = :item_id AND r.status IN ('out', 'returned')
 ORDER BY r.pickup_date DESC, r.id DESC LIMIT 5;
 

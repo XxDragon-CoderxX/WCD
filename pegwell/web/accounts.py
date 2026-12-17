@@ -30,7 +30,7 @@ def add_account(conn: sqlite3.Connection, name: str, email: str, organization: s
         found = db.row(conn, "organization_by_name", name=organization)
         organization_id = found["id"] if found else db.run(
             conn, "add_organization", name=organization, is_demo=0).lastrowid
-        return db.run(conn, "add_user", name=name, email=email, role=role,
+        return db.run(conn, "add_user", name=name, email=email, role=role, membership="member",
                       password_hash=generate_password_hash(password),
                       organization_id=organization_id).lastrowid
 

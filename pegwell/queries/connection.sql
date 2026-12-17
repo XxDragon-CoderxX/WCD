@@ -19,6 +19,9 @@ COMMIT;
 -- name: rollback
 ROLLBACK;
 
+-- name: has_membership
+SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'membership';
+
 -- name: get_meta
 SELECT value FROM meta WHERE key = :key;
 

@@ -8,17 +8,14 @@ from __future__ import annotations
 import sqlite3
 import uuid
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date
 
 from .. import db
-from .clock import now, stamp
+from .clock import stamp
+from .decisions import refuse_if_too_late
 from .errors import Problem
 from .notices import check_waitlist, tell, tell_stewards
-from .reservations import get_lines, get_request, use_form_key
-
-UNDO_SECONDS = 10
-# The button is on screen for 10 seconds. The server waits a little longer for a slow network.
-UNDO_GRACE_SECONDS = 5
+from .reservations import get_lines, get_request, may_use, use_form_key
 
 
 @dataclass(frozen=True)
@@ -87,9 +84,7 @@ def undo(conn: sqlite3.Connection, batch: str, by_user: int) -> int:
         movements = db.rows(conn, "movements_in_batch", batch=batch)
         if not movements or db.value(conn, "reversals_of_batch", batch=batch):
             raise Problem("There is nothing left to undo.")
-        age = now() - datetime.fromisoformat(movements[0]["at"])
-        if age > timedelta(seconds=UNDO_SECONDS + UNDO_GRACE_SECONDS):
-            raise Problem("The 10 seconds to undo have passed. Record the change by hand instead.")
+        refuse_if_too_late(movements[0]["at"])
         if db.value(conn, "later_movements", batch=batch):
             raise Problem("Something newer was recorded for this loan. Change that first.")
         new_batch = uuid.uuid4().hex
@@ -137,7 +132,7 @@ def report_problem(conn: sqlite3.Connection, request_id: int, user_id: int, text
         raise Problem("Say what is wrong so the steward can fix it.")
     with db.write(conn):
         request = get_request(conn, request_id)
-        if request["user_id"] != user_id:
+        if not may_use(conn, request, user_id):
             raise Problem("You can only report a problem with your own loan.")
         tell_stewards(conn, f"{request['who']} reported a problem: {text.strip()[:300]}")
         tell(conn, user_id, "Your problem report was sent to the steward.", "/loans")

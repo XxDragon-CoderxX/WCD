@@ -56,7 +56,7 @@ A visitor sees the board without signing in and never sees who borrowed somethin
 
 **Direction (changed December 16, 2026 by `pegwell-glass-redesign-prompt.md`):** a pegboard in lamp light, with glass panes floating in front of it. The visual target is `pegwell-glass-preview.html`.
 
-**Do not use:** bento card grids, purple, cream backgrounds, all-caps labels, small labels above headings, a single colored word in a headline, emoji, arrows tacked onto button text, sections that fade in on scroll, grey text on glass, or a pane inside a pane.
+**Do not use:** bento card grids (the dashboards are the one exception), purple, cream backgrounds, all-caps labels, small labels above headings, a single colored word in a headline, emoji, arrows tacked onto button text, sections that fade in on scroll, grey text on glass, or a pane inside a pane.
 
 ### The look
 

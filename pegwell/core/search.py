@@ -9,6 +9,16 @@ from datetime import date
 from .availability import Stock, free_units
 
 
+# What people call things, by drawing name, so a new item with the same drawing is found too.
+ALSO_CALLED = {
+    "canopy": "tent shade gazebo", "umbrella": "shade", "chair": "seat", "speaker": "sound music",
+    "megaphone": "bullhorn", "projector": "movie film", "screen": "movie film", "cord-reel": "extension",
+    "first-aid": "medical bandage", "lantern": "light lamp", "drink-cooler": "water", "ice-chest": "cooler",
+    "coffee-urn": "tea", "hand-truck": "dolly cart", "wagon": "cart", "clothing-rack": "clothes coats",
+    "storage-bin": "box tote",
+}
+
+
 def edit_distance(a: str, b: str) -> int:
     """The fewest single-letter changes that turn one word into the other.
 
@@ -47,8 +57,24 @@ def word_matches(typed: str, word: str) -> bool:
 
 def matches(query: str, item: sqlite3.Row | dict) -> bool:
     """Every word typed must match a word in the item's name, shelf or drawing name."""
-    known = words_in(f"{item['name']} {item['shelf']} {item['art']}")
+    known = words_in(f"{item['name']} {item['shelf']} {item['art']} "
+                     f"{ALSO_CALLED.get(item['art'], '')}")
     return all(any(word_matches(typed, word) for word in known) for typed in words_in(query))
+
+
+def best_match(query: str, items: Sequence[sqlite3.Row | dict]) -> sqlite3.Row | dict | None:
+    """The one item a short search most likely means. A word in the name beats a near miss."""
+    typed = words_in(query)
+    if len("".join(typed)) < 2:
+        return None
+
+    def rank(item) -> tuple[bool, bool]:
+        own = words_in(item["name"])
+        known = own + ALSO_CALLED.get(item["art"], "").split()
+        return (not all(any(word.startswith(t) for word in own) for t in typed),
+                not all(any(word.startswith(t) for word in known) for t in typed))
+    found = [item for item in items if matches(query, item)]
+    return min(found, key=rank, default=None)
 
 
 def substitutes(item: sqlite3.Row | dict, others: Sequence[sqlite3.Row | dict],

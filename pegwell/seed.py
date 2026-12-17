@@ -109,7 +109,7 @@ def add_demo(conn: sqlite3.Connection) -> None:
     for row in read_csv("organizations.csv"):
         organization = db.run(conn, "add_organization", name=row["name"], is_demo=1).lastrowid
         users[row["name"]] = db.run(conn, "add_user", name=row["person"], email=row["email"],
-                                    password_hash=password_hash, role=row["role"],
+                                    password_hash=password_hash, role=row["role"], membership="member",
                                     organization_id=organization).lastrowid
     steward = users["Pegwell Shed"]
     items = {item["slug"]: item["id"] for item in db.rows(conn, "all_items")}

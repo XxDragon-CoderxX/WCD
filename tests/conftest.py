@@ -47,7 +47,7 @@ def people(conn):
         for name, role in [("steward", "steward"), ("choir", "borrower"), ("scouts", "borrower")]:
             organization = db.run(conn, "add_organization", name=name, is_demo=0).lastrowid
             ids[name] = db.run(conn, "add_user", name=name, email=f"{name}@test.example",
-                               password_hash="x", role=role, organization_id=organization).lastrowid
+                               password_hash="x", role=role, membership="member", organization_id=organization).lastrowid
     return ids
 
 

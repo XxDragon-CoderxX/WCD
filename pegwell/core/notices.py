@@ -15,7 +15,7 @@ def tell(conn: sqlite3.Connection, user_id: int, text: str, link: str = "") -> N
     db.run(conn, "add_notice", user_id=user_id, text=text, link=link, at=stamp())
 
 
-def tell_stewards(conn: sqlite3.Connection, text: str, link: str = "/desk") -> None:
+def tell_stewards(conn: sqlite3.Connection, text: str, link: str = "/dashboard") -> None:
     for steward in db.rows(conn, "stewards"):
         tell(conn, steward["id"], text, link)
 

@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 SCHEMA_FILE = HERE / "schema.sql"
+UPGRADE_FILE = HERE / "upgrade.sql"
 BUSY_TIMEOUT_SECONDS = 15
 
 
@@ -45,6 +46,12 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 def create_tables(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
+
+
+def bring_up_to_date(conn: sqlite3.Connection) -> None:
+    """Add what newer versions of Pegwell need to a database made by an older one."""
+    if not value(conn, "has_membership"):
+        conn.executescript(UPGRADE_FILE.read_text(encoding="utf-8"))
 
 
 # The "/" lets a query have a value called "name" without clashing with this argument.

@@ -8,7 +8,8 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from .. import db
 from ..core import clock, ledger, reservations
 from ..core.errors import AlreadyDone, Problem
-from ..core.ledger import UNDO_SECONDS, CheckIn
+from ..core.decisions import UNDO_SECONDS
+from ..core.ledger import CheckIn
 from ..core.words import as_date, plural
 from ..security import access
 from .common import announce_change, current_user, get_conn, read_number

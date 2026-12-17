@@ -45,6 +45,9 @@ def prepare_database(demo: bool, reset: bool) -> None:
         for suffix in ("", "-wal", "-shm"):
             path.with_name(path.name + suffix).unlink(missing_ok=True)
     if path.exists():
+        conn = db.connect(path)
+        db.bring_up_to_date(conn)
+        conn.close()
         return
     started = time.perf_counter()
     conn = db.connect(path)

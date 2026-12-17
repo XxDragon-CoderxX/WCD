@@ -1,9 +1,11 @@
 import sqlite3
 
+from datetime import timedelta
+
 import pytest
 
 from pegwell import db
-from pegwell.core import clock, ledger, reservations
+from pegwell.core import clock, decisions, ledger, reservations
 from pegwell.core.availability import free_units
 from pegwell.core.errors import AlreadyDone, Problem
 from pegwell.core.ledger import CheckIn
@@ -59,8 +61,8 @@ def test_undo_of_a_pickup(conn, people, loan, today):
 def test_undo_runs_out(conn, people, loan, monkeypatch):
     request, table = loan
     batch = ledger.hand_out(conn, request, {table: 7}, people["steward"])
-    later = clock.now() + ledger.timedelta(seconds=30)
-    monkeypatch.setattr(ledger, "now", lambda: later)
+    later = clock.now() + timedelta(seconds=30)
+    monkeypatch.setattr(decisions, "now", lambda: later)
     with pytest.raises(Problem, match="10 seconds"):
         ledger.undo(conn, batch, people["steward"])
 

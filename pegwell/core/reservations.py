@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from .. import db
 from .availability import Stock, busiest_day, free_units, raw_free_units
 from .clock import stamp
+from .decisions import record
 from .errors import AlreadyDone, NotEnough, Problem, Shortage
 from .notices import check_waitlist, tell, tell_stewards
 from .stock import load_stock
@@ -108,8 +109,16 @@ def items_in(conn: sqlite3.Connection, request_id: int) -> list[int]:
     return [line["item_id"] for line in get_lines(conn, request_id)]
 
 
-def approve(conn: sqlite3.Connection, request_id: int, by_user: int, today: date) -> None:
-    """Say yes, if the units are still there once every approved loan is counted."""
+def may_use(conn: sqlite3.Connection, request: sqlite3.Row, user_id: int) -> bool:
+    """A loan belongs to the person who asked, and to confirmed members of the same group."""
+    return bool(db.value(conn, "may_use_request", user_id=user_id, owner_id=request["user_id"]))
+
+
+def approve(conn: sqlite3.Connection, request_id: int, by_user: int, today: date) -> str:
+    """Say yes, if the units are still there once every approved loan is counted.
+
+    Returns the batch code that Undo needs, and so does decline().
+    """
     with db.write(conn):
         request = get_request(conn, request_id)
         if request["status"] != "waiting":
@@ -127,10 +136,11 @@ def approve(conn: sqlite3.Connection, request_id: int, by_user: int, today: date
         tell(conn, request["user_id"],
              f"Your request for {date_range(pickup, back)} is approved. "
              f"Pick up on {long_date(pickup)}.", "/loans")
+        return record(conn, "approve", by_user, request_id=request_id)
 
 
 def decline(conn: sqlite3.Connection, request_id: int, by_user: int, reason: str,
-            today: date) -> None:
+            today: date) -> str:
     if not reason.strip():
         raise Problem("Give a short reason so the group knows what to do next.")
     with db.write(conn):
@@ -143,13 +153,14 @@ def decline(conn: sqlite3.Connection, request_id: int, by_user: int, reason: str
         tell(conn, request["user_id"],
              f"Your request for {dates} was declined: {reason.strip()[:300]}", "/loans")
         check_waitlist(conn, today)
+        return record(conn, "decline", by_user, request_id=request_id)
 
 
 def cancel(conn: sqlite3.Connection, request_id: int, user_id: int, today: date) -> None:
     """A borrower changes their mind before pickup."""
     with db.write(conn):
         request = get_request(conn, request_id)
-        if request["user_id"] != user_id:
+        if not may_use(conn, request, user_id):
             raise Problem("Only the group that made a reservation can cancel it.")
         if request["status"] not in ("waiting", "approved"):
             raise Problem(f"This loan is already {request['status']}, so it cannot be cancelled.")
@@ -165,7 +176,7 @@ def extend(conn: sqlite3.Connection, request_id: int, user_id: int, new_back: da
     with db.write(conn):
         request = get_request(conn, request_id)
         old_back = as_date(request["return_date"])
-        if request["user_id"] != user_id or request["status"] not in ("approved", "out"):
+        if not may_use(conn, request, user_id) or request["status"] not in ("approved", "out"):
             raise Problem("Only a loan that is approved or out can have more time.")
         if new_back <= old_back or new_back < today:
             raise Problem(f"Choose a date after {long_date(max(old_back, today - timedelta(days=1)))}.")
