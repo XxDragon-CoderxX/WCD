@@ -15,9 +15,9 @@
 
   ::view-transition { pointer-events: none; }
   ::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: var(--glide); }
-  ::view-transition-group(dock) { border-radius: 999px; z-index: 5; }
+  ::view-transition-group(dock) { border-radius: var(--round-full); z-index: 5; }
   ::view-transition-group(hero) { z-index: 4; }
-  ::view-transition-group(pane-a), ::view-transition-group(pane-b) { border-radius: 28px; overflow: clip; }
+  ::view-transition-group(pane-a), ::view-transition-group(pane-b) { border-radius: var(--round-pane); overflow: clip; }
 
   /* The dock shows the new page at once, so its white highlight can spring across. */
   ::view-transition-old(dock), ::view-transition-old(wordmark) { display: none; }

@@ -150,3 +150,13 @@ def test_nothing_points_at_another_site():
         assert "http" not in file.read_text(), file
     for file in VIEWS:
         assert "http" not in file.read_text().replace('"https://", ""', ""), file
+
+
+def test_corners_come_from_tokens():
+    """Cards have one corner size, and nothing inside a card is rounder than the card."""
+    for file in CSS:
+        assert not re.search(r"border-radius: [\d.]+(px|rem)", file.read_text()), file
+    text = (CODE / "static/css/tokens.css").read_text()
+    size = {name: int(value) for name, value in re.findall(r"--round-([\w-]+): (\d+)px", text)}
+    assert size["pane"] == 14 and size["control"] == 10
+    assert size["tag"] <= size["inner"] <= size["control"] <= size["pane"]

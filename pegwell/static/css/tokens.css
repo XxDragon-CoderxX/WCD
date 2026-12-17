@@ -99,9 +99,13 @@
     --measure: 66ch;
     --dock-space: 6.5rem;
 
-    --round-pane: 28px;
-    --round-control: 20px;
+    /* Corners. Nothing inside a pane is rounder than the pane. The dock floats outside them all. */
+    --round-pane: 14px;
+    --round-control: 10px;
+    --round-inner: 6px;
     --round-full: 999px;
+    --round-dock: 28px;
+    --round-dock-tab: 22px;
     --round-tag: 5px;
 
     --spring: cubic-bezier(0.3, 1.5, 0.5, 1);

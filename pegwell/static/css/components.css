@@ -37,7 +37,7 @@
   .field__label { font-weight: 650; }
   .field__hint { font-size: var(--size-small); }
   .field__error { color: var(--alert); font-weight: 700; }
-  .input { width: 100%; min-width: 0; height: 2.875rem; padding: 0.5rem 0.875rem; background: var(--surface); color: var(--surface-text); border: 1px solid var(--line); border-radius: 14px; }
+  .input { width: 100%; min-width: 0; height: 2.875rem; padding: 0.5rem 0.875rem; background: var(--surface); color: var(--surface-text); border: 1px solid var(--line); border-radius: var(--round-control); }
   .input--count { width: 5.5rem; font-variant-numeric: tabular-nums; }
   .input--wrong { border: 3px solid var(--red); }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.875rem; }
@@ -49,10 +49,10 @@
   .check__box { width: 1.375rem; height: 1.375rem; flex: none; margin: 0; accent-color: var(--yellow); }
 
   /* Minus, a number, plus */
-  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem; border-radius: 22px; background: var(--chip); }
-  .stepper__button { flex: none; display: grid; place-items: center; width: 3.125rem; height: 3.125rem; padding: 0; background: var(--paper); color: var(--ink); border: 0; border-radius: 16px; font-size: 1.625rem; font-weight: 700; line-height: 1; transition: transform 160ms var(--glide); }
+  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem; border-radius: var(--round-control); background: var(--chip); }
+  .stepper__button { flex: none; display: grid; place-items: center; width: 3.125rem; height: 3.125rem; padding: 0; background: var(--paper); color: var(--ink); border: 0; border-radius: var(--round-inner); font-size: 1.625rem; font-weight: 700; line-height: 1; transition: transform 160ms var(--glide); }
   .stepper__button:active { transform: scale(0.9); }
-  .stepper__number { width: 6rem; height: 3.125rem; background: transparent; color: var(--text); border: 1px solid var(--glass-shine); border-radius: 16px; font-size: 1.625rem; font-weight: 700; text-align: center; appearance: textfield; font-variant-numeric: tabular-nums; }
+  .stepper__number { width: 6rem; height: 3.125rem; background: transparent; color: var(--text); border: 1px solid var(--glass-shine); border-radius: var(--round-inner); font-size: 1.625rem; font-weight: 700; text-align: center; appearance: textfield; font-variant-numeric: tabular-nums; }
   .stepper__number::-webkit-inner-spin-button { appearance: none; }
 
   .plain-button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; border: 0; background: none; color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
@@ -60,7 +60,7 @@
   /* The Show button sits inside the password box */
   .secret { position: relative; display: grid; }
   .secret > .input { padding-right: 5rem; }
-  .secret__button { position: absolute; right: 0.375rem; top: 50%; transform: translateY(-50%); min-height: 2.5rem; padding: 0 0.875rem; border: 0; border-radius: 12px; background: none; color: var(--surface-text); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+  .secret__button { position: absolute; right: 0.375rem; top: 50%; transform: translateY(-50%); min-height: 2.5rem; padding: 0 0.875rem; border: 0; border-radius: var(--round-control); background: none; color: var(--surface-text); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
   .secret__button[aria-pressed="true"] { background: var(--surface-hover); }
 
   /* The small window for visitors: sign in to use your tray */
@@ -103,7 +103,7 @@
   .drop__panel { position: absolute; right: 0; top: calc(100% + 0.875rem); width: min(19rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 8rem); overflow: auto; padding: 1.25rem; display: grid; gap: 1rem; background: var(--night); border: 1px solid var(--glass-shine); border-radius: var(--round-pane); box-shadow: var(--glass-shadow); }
   .drop__who { font-weight: 700; line-height: 1.35; }
   .drop__links { display: grid; }
-  .drop__link { display: flex; align-items: center; min-height: 2.75rem; margin-inline: -0.75rem; padding-inline: 0.75rem; color: var(--text); font-weight: 650; text-decoration: none; border-radius: 14px; }
+  .drop__link { display: flex; align-items: center; min-height: 2.75rem; margin-inline: -0.75rem; padding-inline: 0.75rem; color: var(--text); font-weight: 650; text-decoration: none; border-radius: var(--round-control); }
   .drop__link:hover { background: var(--chip); }
 
   /* Item drawings. One drawing, two states: these classes only change the colors. */
@@ -135,26 +135,26 @@
 
   /* The day strip. A real slider lies on top of the day names. Its handle is clear, so
      the white day shows through, and the handle draws the focus ring. */
-  .ruler { display: flex; align-items: center; gap: 0.25rem; margin-bottom: var(--gap); padding: 0.5rem; border-radius: 24px; }
-  .ruler__step { flex: none; display: grid; place-items: center; width: 2.75rem; height: 3.875rem; padding: 0; background: none; color: var(--text); border: 0; border-radius: 17px; }
+  .ruler { display: flex; align-items: center; gap: 0.25rem; margin-bottom: var(--gap); padding: 0.5rem; border-radius: var(--round-pane); }
+  .ruler__step { flex: none; display: grid; place-items: center; width: 2.75rem; height: 3.875rem; padding: 0; background: none; color: var(--text); border: 0; border-radius: var(--round-control); }
   .ruler__step:hover { background: var(--chip); }
   .ruler__step::before { content: ""; width: 0.625rem; height: 0.625rem; border: solid currentColor; border-width: 0 3px 3px 0; transform: translateX(2px) rotate(135deg); }
   .ruler__step--next::before { transform: translateX(-2px) rotate(-45deg); }
   .ruler__step[aria-disabled="true"]::before { opacity: 0.35; }
-  .ruler__scroll { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; border-radius: 17px; }
+  .ruler__scroll { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; border-radius: var(--round-control); }
   .ruler__track { position: relative; height: 3.875rem; }
   .ruler__range { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; appearance: none; background: transparent; cursor: pointer; touch-action: pan-x; }
   .ruler__range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
   .ruler__range::-moz-range-track { height: 100%; background: transparent; }
-  .ruler__range::-webkit-slider-thumb { appearance: none; width: calc(100% / 14); height: 100%; background: transparent; border: 0; border-radius: 17px; }
-  .ruler__range::-moz-range-thumb { width: calc(100% / 14); height: 100%; background: transparent; border: 0; border-radius: 17px; }
+  .ruler__range::-webkit-slider-thumb { appearance: none; width: calc(100% / 14); height: 100%; background: transparent; border: 0; border-radius: var(--round-control); }
+  .ruler__range::-moz-range-thumb { width: calc(100% / 14); height: 100%; background: transparent; border: 0; border-radius: var(--round-control); }
   .ruler__range:focus-visible { outline: none; box-shadow: none; }
   .ruler__range:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ink); outline-offset: -7px; }
   .ruler__range:focus-visible::-moz-range-thumb { outline: 3px solid var(--ink); outline-offset: -7px; }
   .ruler__days { display: grid; grid-template-columns: repeat(14, 1fr); height: 100%; pointer-events: none; font-variant-numeric: tabular-nums; }
   .ruler__cell { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; line-height: 1.2; scroll-snap-align: center; }
   .ruler__cell--chosen { color: var(--ink); }
-  .ruler__pill { position: absolute; inset: 0; z-index: -1; background: var(--paper); border-radius: 17px; }
+  .ruler__pill { position: absolute; inset: 0; z-index: -1; background: var(--paper); border-radius: var(--round-control); }
   .ruler__weekday { font-size: var(--size-small); }
   .ruler__number { font-size: 1.25rem; font-weight: 700; }
 

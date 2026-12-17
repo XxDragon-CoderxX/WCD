@@ -96,13 +96,13 @@
     :root { --gutter: 0.875rem; --dock-space: 4.5rem; }
     :root:has(.dock) { scroll-padding-block: 1rem 6.5rem; }
     .wordmark { top: 0.75rem; }
-    .dock { top: auto; bottom: 0.875rem; width: calc(100% - 1.5rem); border-radius: var(--round-pane); }
+    .dock { top: auto; bottom: 0.875rem; width: calc(100% - 1.5rem); border-radius: var(--round-dock); }
     .dock__list { gap: 0; justify-content: space-between; }
     .dock__item { flex: 1 1 auto; }
     .dock__item--round { flex: none; }
     .dock__round { width: 2.75rem; }
     .dock__link:not(.dock__round) { padding-inline: 0.5rem; }
-    .dock__link { gap: 0.375rem; font-size: var(--size-small); white-space: normal; text-align: center; border-radius: 22px; }
+    .dock__link { gap: 0.375rem; font-size: var(--size-small); white-space: normal; text-align: center; border-radius: var(--round-dock-tab); }
     .dock__full { display: none; }
     /* "Dash" on screen, and still "Dashboard" to a screen reader. */
     .dock__rest { font-size: 0; }
@@ -117,7 +117,7 @@
     :root { --dock-space: 1rem; }
     :root:has(.dock) { scroll-padding-block: 0; }
     .wordmark { position: static; margin: 0.5rem var(--gutter); }
-    .dock { position: relative; inset: auto; transform: none; width: auto; max-width: max-content; margin: 0 var(--gutter); border-radius: var(--round-pane); }
+    .dock { position: relative; inset: auto; transform: none; width: auto; max-width: max-content; margin: 0 var(--gutter); border-radius: var(--round-dock); }
     .dock__list { flex-wrap: wrap; justify-content: flex-start; }
     .footer { padding-bottom: 0; }
   }
