@@ -1,8 +1,6 @@
-// Runs the board on the home page and on /board: ruler, pegs, search, panel and live updates.
+// Runs the board on the home page and on /board: day strip, pegs, search and live updates.
 
 import { listen } from "./live.js";
-import { animateToTray } from "./motion.js";
-import { Panel } from "./panel.js";
 import { Pegs } from "./pegs.js";
 import { Ruler } from "./ruler.js";
 
@@ -11,7 +9,6 @@ const SEARCH_WAIT_MS = 200;
 const pegs = new Pegs(document);
 const filters = document.querySelector("[data-filters]");
 const ruler = new Ruler(document.querySelector("[data-ruler]"), onDay);
-const panel = new Panel(document.querySelector("[data-panel]"), { onAdded });
 let board = null;
 
 // ---------- The board's data ----------
@@ -39,11 +36,7 @@ function onDay(index) {
   showDay(index);
   const { date, name } = board.days[index];
   setAddress({ day: date, offset: null });
-  for (const link of document.querySelectorAll("[data-slug][href]")) {
-    const url = new URL(link.href);
-    url.searchParams.set("day", date);
-    link.href = url.pathname + url.search;
-  }
+  updateLinks(date);
   const field = document.querySelector("[data-day-field]");
   if (field) field.value = date;
   const caption = document.querySelector("[data-table-day]");
@@ -56,7 +49,7 @@ async function onLiveChange(items) {
   const fresh = await loadBoard(items).catch(() => null);
   if (!fresh || !board) return;
   board = { ...board, version: fresh.version, pegs: { ...board.pegs, ...fresh.pegs } };
-  showDay(ruler.index, { leave: 320, back: 380, glow: true });
+  showDay(ruler.index, { glow: true });
   if (filters) search();
 }
 
@@ -69,35 +62,6 @@ function setAddress(changes) {
     else url.searchParams.delete(name);
   }
   window.history.replaceState(null, "", url);
-}
-
-// ---------- The panel and the tray ----------
-
-document.addEventListener("click", (event) => {
-  const link = event.target.closest("[data-slug][href]");
-  const wantsNewTab = event.metaKey || event.ctrlKey || event.shiftKey;
-  if (!link || wantsNewTab) return;
-  event.preventDefault();
-  panel.open(link.dataset.slug, new URL(link.href).searchParams);
-});
-
-function onAdded(slug, trayHtml, form) {
-  const slot = document.querySelector("[data-tray-slot]");
-  const item = document.querySelector(`.peg__link[data-slug="${slug}"] .peg__item`);
-  if (!slot) {
-    window.location.assign("/tray");
-    return;
-  }
-  slot.innerHTML = trayHtml;
-  if (item?.getClientRects().length) animateToTray(item, slot);
-  setDates(form.get("from"), form.get("to"));
-}
-
-// Everything in the tray shares one pair of dates, so the whole page follows them.
-function setDates(from, to) {
-  filters.elements.from.value = from;
-  filters.elements.to.value = to;
-  search();
 }
 
 // ---------- Search and filters ----------
@@ -113,7 +77,7 @@ async function search() {
     to: elements.to.value, free: elements.free.checked ? "1" : "",
   };
   setAddress(values);
-  updateLinks(values);
+  updateLinks(board?.days[ruler.index].date ?? elements.day.value);
   const number = ++searchNumber;
   const query = new URLSearchParams({ ...values, day: elements.day.value });
   const response = await fetch(`/api/search?${query}`).catch(() => null);
@@ -138,15 +102,13 @@ function showFound({ items, message }, query) {
   showView(currentView(), items.length > 0);
 }
 
-// Keep each peg's own address, and the Board and List links, in step with the filters.
-function updateLinks({ from, to }) {
+// Keep each peg's address in step. Typed dates count while the day on the strip is inside them.
+function updateLinks(day) {
+  const from = filters?.elements.from.value;
+  const to = filters?.elements.to.value || from;
+  const dates = from && from <= day && day <= to ? { from, to } : { from: day, to: day };
   for (const link of document.querySelectorAll("[data-slug][href]")) {
-    const url = new URL(link.href);
-    for (const [name, value] of [["from", from], ["to", to || from]]) {
-      if (value) url.searchParams.set(name, value);
-      else url.searchParams.delete(name);
-    }
-    link.href = url.pathname + url.search;
+    link.href = `/items/${link.dataset.slug}?${new URLSearchParams({ day, ...dates })}`;
   }
 }
 
@@ -166,8 +128,22 @@ function showView(view, hasItems = true) {
   }
 }
 
+// On a phone only the search box shows until Filters is pressed. CSS ignores this on wide screens.
+function setUpFiltersButton() {
+  const button = filters.querySelector("[data-filters-toggle]");
+  const isInUse = ["shelf", "from"].some((name) => filters.elements[name].value) || filters.elements.free.checked;
+  const setOpen = (isOpen) => {
+    filters.classList.toggle("filters--closed", !isOpen);
+    button.setAttribute("aria-expanded", isOpen);
+  };
+  button.hidden = false;
+  setOpen(isInUse);
+  button.addEventListener("click", () => setOpen(filters.classList.contains("filters--closed")));
+}
+
 function setUpBoardPage() {
   filters.querySelector("[data-filter-button]").hidden = true;
+  setUpFiltersButton();
   filters.addEventListener("submit", (event) => { event.preventDefault(); search(); });
   filters.addEventListener("input", () => {
     window.clearTimeout(searchTimer);

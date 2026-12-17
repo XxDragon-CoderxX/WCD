@@ -1,68 +1,115 @@
-/* The frame around every page: header, menu, main, footer and the shared column. */
+/* The frame around every page: the scene, glass panes, the dock, main and footer. */
 @layer layout {
   .page { min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
-  /* The board keeps its ruler fixed at the bottom, so leave room under the last row. */
-  .page--docked { padding-bottom: 11rem; }
-  :root:has(.page--docked) { scroll-padding-block: 6rem 12rem; }
-  .main { flex: 1; width: 100%; }
+  .main { flex: 1; width: 100%; padding-top: var(--dock-space); }
+  :root:has(.dock) { scroll-padding-top: var(--dock-space); }
+
+  /* The scene: a pegboard in lamp light. The glass floats in front of it. */
+  .scene {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(62vw 64vh at var(--a-x, 88%) var(--a-y, 92%), var(--a-core, var(--light-amber)), var(--a-edge, var(--light-rust)) 38%, transparent 72%),
+      radial-gradient(46vw 52vh at var(--b-x, 4%) var(--b-y, 80%), var(--b-core, var(--light-teal)), transparent 70%),
+      radial-gradient(50vw 50vh at 74% 6%, var(--light-green), transparent 70%),
+      linear-gradient(160deg, var(--scene-top), var(--scene-end));
+  }
+  .scene::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, var(--hole) 3px, transparent 3.6px) 0 0 / 34px 34px; }
+  .scene--plan { --a-x: 8%; --a-y: 88%; --a-core: var(--light-coral); --a-edge: var(--light-plum); --b-x: 96%; --b-y: 70%; --b-core: var(--light-gold); }
+  .scene--item { --a-x: 28%; --a-y: 96%; --a-core: var(--light-blue); --a-edge: var(--light-navy); --b-x: 92%; --b-y: 20%; --b-core: var(--light-green); }
+  .scene--tray { --a-x: 60%; --a-y: 100%; --b-x: 10%; --b-y: 30%; --b-core: var(--light-green); }
+  .scene--desk { --a-x: 96%; --a-y: 96%; --a-core: var(--light-coral); --a-edge: var(--light-plum); --b-x: 6%; --b-y: 88%; }
+  .scene__art { position: absolute; max-width: none; --item-a: var(--painted); --item-b: var(--painted); --item-c: var(--painted); --item-d: var(--painted); --item-e: var(--painted); --item-s: var(--painted); }
+  .scene__art--right { width: 54vh; height: 54vh; right: -6vh; top: 8vh; transform: rotate(9deg); }
+  .scene__art--left { width: 46vh; height: 46vh; left: -9vh; bottom: -6vh; transform: rotate(-12deg); }
+
+  /* Glass: blur, tint, one bright edge, and a soft light that follows the pointer.
+     Never put opacity, filter or a view-transition-name on a parent of a pane: the blur turns off. */
+  .glass {
+    --light-x: 50%; --light-y: 0%;
+    position: relative;
+    background: radial-gradient(420px circle at var(--light-x) var(--light-y), var(--glass-light), transparent 70%), var(--glass);
+    border: 1px solid var(--glass-line); border-top-color: var(--glass-shine); border-radius: var(--round-pane);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
 
   .section { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding: 4rem var(--gutter) 0; }
-  .section:last-child { padding-bottom: 5rem; }
-  .section--top { padding-top: 2.5rem; }
-  .section--top > section { margin-top: 2.5rem; }
-  .section--top > p { margin-bottom: 1rem; }
-  .section--narrow, .section--text { max-width: calc(48rem + 2 * var(--gutter)); margin-inline: max(0px, (100% - var(--page) - 2 * var(--gutter)) / 2); }
+  .section--top { padding-top: 0; }
+  .section:last-child { padding-bottom: 4rem; }
+  .pane { padding: 1.5rem; }
+  .pane--text { max-width: 50rem; padding: 2rem; }
+  .pane--form { max-width: 36rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: start; }
 
-  .skip-link { position: absolute; left: 1rem; top: -6rem; z-index: 20; padding: 0.75rem 1rem; background: var(--yellow); color: var(--ink); border-radius: var(--round-press); }
-  .skip-link:focus { top: 0.75rem; position: absolute; }
+  .skip-link { position: absolute; left: 1rem; top: -6rem; z-index: 40; padding: 0.75rem 1.25rem; background: var(--yellow); color: var(--ink); border-radius: var(--round-control); }
+  .skip-link:focus { top: 0.75rem; }
 
-  .header { background: var(--floor); }
-  .header__inner { max-width: calc(var(--page) + 2 * var(--gutter)); min-height: 4.5rem; margin-inline: auto; padding: 0.5rem var(--gutter); display: flex; align-items: center; gap: 0.5rem 2rem; flex-wrap: wrap; }
-  .header__tools { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
-  .header__sign-in { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; color: var(--ink); font-weight: 700; }
-  .wordmark { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--ink); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; text-decoration: none; }
+  /* The name, at the top of every page */
+  .wordmark { position: absolute; z-index: 10; top: 1.625rem; left: max(var(--gutter), (100% - var(--page)) / 2); display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; color: var(--text); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; text-decoration: none; }
   .wordmark__mark { width: 2rem; height: 2rem; }
 
-  .menu__list { display: flex; gap: 0.25rem; }
-  .menu__link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.25rem 0.75rem; color: var(--ink); text-decoration: none; border-radius: var(--round-press); }
-  .menu__link:hover { text-decoration: underline; }
-  .menu__link[aria-current] { font-weight: 700; background: var(--mist); }
+  /* The dock: one floating bar with the three main places and a menu */
+  .dock { position: fixed; z-index: 20; left: 50%; top: 1.125rem; transform: translateX(-50%); background: var(--glass-deep); border-radius: var(--round-full); }
+  .dock__list { display: flex; align-items: center; gap: 0.25rem; padding: 0.375rem; }
+  .dock__link { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.875rem; padding: 0.25rem 1.25rem; border: 0; border-radius: var(--round-full); color: var(--text); font-weight: 600; line-height: 1.15; text-decoration: none; white-space: nowrap; list-style: none; }
+  .dock__link:hover { background: var(--chip); }
+  .dock__link[aria-current] { color: var(--ink); }
+  .dock__pill { position: absolute; inset: 0; z-index: -1; background: var(--paper); border-radius: inherit; }
+  .dock__link:not([aria-current]) > .dock__pill { display: none; }
+  .dock__count { min-width: 1.625rem; height: 1.625rem; padding-inline: 0.4375rem; border-radius: var(--round-full); background: var(--yellow); color: var(--ink); font-size: var(--size-small); font-weight: 700; line-height: 1.625rem; text-align: center; font-variant-numeric: tabular-nums; }
 
-  .footer { margin-top: auto; border-top: 1px solid var(--line); }
-  .footer__inner { max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding: 1.5rem var(--gutter); display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: center; justify-content: space-between; }
+  .footer { margin-top: 2rem; background: var(--glass-deep); }
+  .footer__inner { max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding: 1rem var(--gutter); display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; align-items: center; justify-content: space-between; }
   .footer__links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-  .footer__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); }
-  .footer__note { color: var(--slate); font-size: var(--size-small); }
+  .footer__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); text-underline-offset: 0.25em; }
+  .footer__note { font-size: var(--size-small); }
 
   .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  @media (max-width: 63.99em) { .header__inner { column-gap: 0.75rem; } .menu__link { padding-inline: 0.5rem; } }
+  @media (min-width: 64em) {
+    .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .split--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
-  /* On phones the main menu becomes a bar along the bottom. */
+  @media (max-width: 63.99em) {
+    .wordmark { font-size: 1.25rem; gap: 0.5rem; }
+    .wordmark__mark { width: 1.75rem; height: 1.75rem; }
+  }
+
+  /* On phones the dock sits along the bottom, under the thumb. */
   @media (max-width: 47.99em) {
-    :root { --gutter: 1rem; }
-    .page { padding-bottom: 4rem; }
-    .page--docked { padding-bottom: 15rem; }
-    .menu { position: fixed; inset: auto 0 0; z-index: 10; background: var(--paper); border-top: 1px solid var(--line); }
-    .menu__list { gap: 0; }
-    .menu__item { flex: 1; }
-    .menu__link { width: 100%; min-height: 4rem; padding: 0.25rem; justify-content: center; text-align: center; font-size: var(--size-small); line-height: 1.2; border-radius: 0; }
-    .header__inner { min-height: 4rem; gap: 0.25rem; }
-    .header__tools { gap: 0; }
-    .wordmark { font-size: 1.375rem; gap: 0.5rem; }
-    :root:has(.menu) { scroll-padding-bottom: 5rem; }
-    :root:has(.page--docked) { scroll-padding-bottom: 16rem; }
+    :root { --gutter: 0.875rem; --dock-space: 4.5rem; }
+    :root:has(.dock) { scroll-padding-block: 1rem 6.5rem; }
+    .wordmark { top: 0.75rem; }
+    .dock { top: auto; bottom: 0.875rem; width: calc(100% - 1.5rem); border-radius: var(--round-pane); }
+    .dock__list { gap: 0; justify-content: space-between; }
+    .dock__item { flex: 1 1 auto; }
+    .dock__link { gap: 0.375rem; padding-inline: 0.5rem; font-size: var(--size-small); white-space: normal; text-align: center; border-radius: 22px; }
+    .dock__count--note { position: absolute; top: -0.75rem; right: -0.25rem; min-width: 1.375rem; height: 1.375rem; line-height: 1.375rem; }
+    .footer { padding-bottom: 6rem; }
+    .pane { padding: 1.125rem 1rem; }
+    .pane--text { padding: 1.375rem 1.125rem; }
   }
 
   /* Very short screens, such as a laptop zoomed to 400%: nothing stays stuck on top of the page. */
   @media (max-height: 32em) {
-    .menu { position: static; order: 3; width: 100%; border: 0; background: none; }
-    .menu__list { flex-wrap: wrap; }
-    .page, .page--docked { padding-bottom: 0; }
-    :root:has(.menu), :root:has(.page--docked) { scroll-padding-block: 0; }
+    :root { --dock-space: 1rem; }
+    :root:has(.dock) { scroll-padding-block: 0; }
+    .wordmark { position: static; margin: 0.5rem var(--gutter); }
+    .dock { position: relative; inset: auto; transform: none; width: auto; max-width: max-content; margin: 0 var(--gutter); border-radius: var(--round-pane); }
+    .dock__list { flex-wrap: wrap; justify-content: flex-start; }
+    .footer { padding-bottom: 0; }
+  }
+
+  @media (forced-colors: active) {
+    .dock__link[aria-current] { text-decoration: underline; color: CanvasText; }
+    .dock__pill { border: 2px solid Highlight; }
   }
 
   @media print {
-    .header, .footer, .no-print, .skip-link { display: none; }
+    .scene, .dock, .wordmark, .footer, .no-print, .skip-link { display: none; }
+    .main { padding-top: 0; }
+    .section, .pane { padding: 0; }
+    .split { display: block; }
   }
 }

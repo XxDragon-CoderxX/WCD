@@ -21,52 +21,118 @@
 
 @layer tokens {
   :root {
-    --floor: #EDF1EF;
-    --paper: #FFFFFF;
+    /* Solid colors */
     --ink: #14231D;
-    --slate: #4A5B54;
-    --board: #1F5C4D;
-    --board-deep: #174539;
-    --outline: #8CC3AF;
-    --steel: #D5E0DB;
+    --paper: #FFFFFF;
     --yellow: #FFC42E;
     --red: #B3261E;
+    --alert: #FFB7A6;
     --blue: #1C4E9C;
     --line: #7C8D86;
     --mist: #D9E3DF;
+    --board: #1F5C4D;
+    --scene-top: #17493D;
+    --scene-end: #0E2D26;
+    --night: #0B2A23;
+    --outline: #6F9C8B;
+    --steel: #D5E0DB;
     --coral: #F26A4B;
     --sky: #6FB1E8;
 
+    /* Glass */
+    --text: var(--paper);
+    --glass: rgb(8 32 26 / 0.5);
+    --glass-deep: rgb(6 24 20 / 0.66);
+    --glass-line: rgb(255 255 255 / 0.2);
+    --glass-shine: rgb(255 255 255 / 0.42);
+    --glass-light: rgb(255 255 255 / 0.09);
+    --glass-blur: blur(26px) saturate(150%);
+    --glass-shadow: 0 24px 60px -24px rgb(2 14 11 / 0.6);
+    --chip: rgb(255 255 255 / 0.12);
+    --rule: rgb(255 255 255 / 0.16);
+    --track: rgb(255 255 255 / 0.26);
+
+    /* The scene: peg holes, painted outlines and pools of light. Pages move the light. */
+    --hole: rgb(4 18 14 / 0.5);
+    --painted: rgb(191 227 211 / 0.12);
+    --light-green: rgb(42 122 97 / 0.7);
+    --light-amber: #B87322;
+    --light-rust: rgb(158 74 48 / 0.72);
+    --light-teal: rgb(32 112 128 / 0.75);
+    --light-coral: #C9603F;
+    --light-plum: rgb(140 58 70 / 0.72);
+    --light-gold: rgb(196 138 40 / 0.62);
+    --light-blue: #2F7CC0;
+    --light-navy: rgb(38 84 128 / 0.72);
+
     --font: "Atkinson Hyperlegible Next", "Pegwell Fallback", system-ui, sans-serif;
-    --size-hero: clamp(3.125rem, 1.9rem + 3.2vw, 4.75rem);
-    --size-title: clamp(2.25rem, 1.75rem + 2.2vw, 3.5rem);
-    --size-heading: clamp(1.75rem, 1.5rem + 1.1vw, 2.5rem);
+    --size-hero: clamp(3rem, 1.9rem + 2.6vw, 4.25rem);
+    --size-title: clamp(2.375rem, 1.6rem + 2.8vw, 4rem);
+    --size-heading: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+    --size-amount: 2rem;
     --size-name: 1.3125rem;
     --size-name-small: 1.0625rem;
-    --size-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+    --size-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
     --size-body: 1.0625rem;
     --size-small: 0.9375rem;
 
-    --step: 0.5rem;
-    --gutter: 1.5rem;
-    --page: 75rem;
-    --measure: 70ch;
+    --gutter: 1.75rem;
+    --gap: 1.125rem;
+    --page: 74rem;
+    --measure: 66ch;
+    --dock-space: 6.5rem;
 
-    --round-board: 14px;
-    --round-press: 6px;
-    --round-tag: 4px;
+    --round-pane: 28px;
+    --round-control: 20px;
+    --round-full: 999px;
+    --round-tag: 5px;
+
+    --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --glide: cubic-bezier(0.22, 0.8, 0.2, 1);
   }
 
   /* Display menu: larger text. Every size is in rem, so the root size moves them all. */
   :root[data-text="large"] { font-size: 120%; }
 
-  /* Display menu: higher contrast. Swaps tokens only; no new colors. */
+  /* Display menu: higher contrast. Panes turn solid with a white border. */
   :root[data-contrast="high"] {
-    --floor: #FFFFFF;
-    --slate: #14231D;
-    --line: #14231D;
-    --board: #174539;
+    --glass: var(--night);
+    --glass-deep: var(--night);
+    --glass-line: var(--paper);
+    --glass-shine: var(--paper);
+    --glass-light: transparent;
+    --glass-blur: none;
+    --rule: var(--paper);
+    --line: var(--ink);
     --outline: #D5E0DB;
-    --mist: #D5E0DB;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root {
+      --glass: var(--night);
+      --glass-deep: var(--night);
+      --glass-line: var(--paper);
+      --glass-shine: var(--paper);
+      --glass-light: transparent;
+      --glass-blur: none;
+      --rule: var(--paper);
+    }
+  }
+
+  /* On paper there is no scene and no glass: ink on white. */
+  @media print {
+    :root, :root[data-contrast="high"] {
+      --text: var(--ink);
+      --alert: var(--red);
+      --glass: transparent;
+      --glass-line: transparent;
+      --glass-shine: transparent;
+      --glass-light: transparent;
+      --glass-blur: none;
+      --glass-shadow: none;
+      --chip: transparent;
+      --rule: var(--line);
+      --track: var(--mist);
+    }
   }
 }

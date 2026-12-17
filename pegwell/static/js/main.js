@@ -1,6 +1,7 @@
-// Loaded on every page: menus, steppers, double-tap protection and messages.
+// Loaded on every page: the dock menu, steppers, double-tap protection, messages and the light on the glass.
 
 import { announce } from "./announce.js";
+import { motionIsOff } from "./motion.js";
 
 // A drop-down menu closes with Escape or a press outside it.
 function setUpMenus() {
@@ -63,11 +64,30 @@ function showCurrentTab() {
   if (link) link.closest(".sub-menu").scrollLeft = link.offsetLeft - 60;
 }
 
-function setUpPrint() {
-  for (const button of document.querySelectorAll("[data-print]")) {
+export function setUpPrint(root = document) {
+  for (const button of root.querySelectorAll("[data-print]")) {
     button.hidden = false;
     button.addEventListener("click", () => window.print());
   }
+}
+
+// A faint light on the glass follows the pointer. It is only a change of position, never a loop.
+function setUpLight() {
+  if (motionIsOff()) return;
+  let waiting = false;
+  document.addEventListener("pointermove", (event) => {
+    if (waiting || event.pointerType === "touch") return;
+    waiting = true;
+    window.requestAnimationFrame(() => {
+      waiting = false;
+      for (const pane of document.querySelectorAll(".glass")) {
+        const box = pane.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > window.innerHeight) continue;
+        pane.style.setProperty("--light-x", `${event.clientX - box.left}px`);
+        pane.style.setProperty("--light-y", `${event.clientY - box.top}px`);
+      }
+    });
+  });
 }
 
 // Read out the message shown at the top of the page, and move to an error summary.
@@ -82,4 +102,5 @@ showCurrentTab();
 setUpSteppers();
 setUpOnce();
 setUpPrint();
+setUpLight();
 greet();

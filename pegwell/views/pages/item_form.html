@@ -1,10 +1,12 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import field, error_summary, secure, tile %}
+{% from "partials/macros.html" import art, field, error_summary, secure %}
 {% block title %}{{ "Edit " + item.name if item else "Add an item" }}{% endblock %}
+{% block scene %}desk{% endblock %}
 {% block main %}
-<div class="section section--top section--narrow">
+<div class="section section--top">
   <p class="back"><a class="link" href="/desk/items">Back to items</a></p>
   <h1 class="title">{{ "Edit " + item.name|lower if item else "Add an item" }}</h1>
+  <div class="pane glass pane-a pane--text">
   {{ error_summary(errors) }}
   <form class="form" method="post" action="{{ '/desk/items/' + item.slug if item else '/desk/items/new' }}" novalidate data-once>{{ secure(form_token()) }}
     {{ field("name", "Name", values.name, error=errors.get("name"), required=true) }}
@@ -23,7 +25,8 @@
       <label class="check"><input class="check__box" type="radio" name="active" value="yes"{% if values.active != "no" %} checked{% endif %}> Yes</label>
       <label class="check"><input class="check__box" type="radio" name="active" value="no"{% if values.active == "no" %} checked{% endif %}> No</label></fieldset>
     <fieldset class="choices"><legend class="choices__legend">Drawing</legend>
-      <div class="drawings">{% for art_name in arts %}<label class="drawings__choice"><input class="check__box" type="radio" name="art" value="{{ art_name }}"{% if art_name == values.art %} checked{% endif %}>{{ tile(art_name, "small") }}<span>{{ art_name|replace("-", " ")|capitalize }}</span></label>{% endfor %}</div></fieldset>
+      <div class="drawings">{% for art_name in arts %}<label class="drawings__choice"><input class="check__box" type="radio" name="art" value="{{ art_name }}"{% if art_name == values.art %} checked{% endif %}>{{ art(art_name) }}<span>{{ art_name|replace("-", " ")|capitalize }}</span></label>{% endfor %}</div></fieldset>
     <button class="button button--main" type="submit">Save item</button></form>
+</div>
 </div>
 {% endblock %}

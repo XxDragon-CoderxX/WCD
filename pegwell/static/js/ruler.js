@@ -1,7 +1,7 @@
-// The day ruler: a native slider with two buttons. It reports the chosen day by number.
+// The day strip: a native slider with two buttons. It reports the chosen day by number.
 
 import { announce } from "./announce.js";
-import { motionIsOff } from "./motion.js";
+import { motionIsOff, springFrom } from "./motion.js";
 
 const REST_MS = 400;
 const WEEK = 7;
@@ -10,9 +10,11 @@ export class Ruler {
   constructor(form, onChange) {
     this.form = form;
     this.range = form.querySelector("input[type=range]");
-    this.day = form.querySelector("[data-ruler-day]");
-    this.summary = form.querySelector("[data-ruler-summary]");
+    this.day = document.querySelector("[data-ruler-day]");
+    this.summary = document.querySelector("[data-ruler-summary]");
+    this.title = document.querySelector("[data-day-title]");
     this.scroller = form.querySelector("[data-ruler-scroll]");
+    this.pill = form.querySelector("[data-ruler-pill]");
     this.cells = [...form.querySelectorAll(".ruler__cell")];
     this.buttons = [...form.querySelectorAll("[data-ruler-step]")];
     this.onChange = onChange;
@@ -43,7 +45,7 @@ export class Ruler {
   move(index) {
     const next = Math.min(Math.max(index, 0), this.last);
     this.range.value = next;
-    this.cells.forEach((cell, n) => cell.classList.toggle("ruler__cell--chosen", n === next));
+    this.movePill(next);
     for (const button of this.buttons) {
       const atEnd = next === (button.dataset.rulerStep === "1" ? this.last : 0);
       button.toggleAttribute("aria-disabled", atEnd);
@@ -53,7 +55,17 @@ export class Ruler {
     this.onChange(next);
   }
 
+  // The white highlight springs from the old day to the new one.
+  movePill(next) {
+    const before = this.pill.getBoundingClientRect();
+    this.cells.forEach((cell, n) => cell.classList.toggle("ruler__cell--chosen", n === next));
+    if (this.pill.parentElement === this.cells[next]) return;
+    this.cells[next].prepend(this.pill);
+    springFrom(this.pill, before);
+  }
+
   describe(dayName, summary) {
+    if (this.title) this.title.textContent = `Free ${this.index === 0 ? "today" : `on ${dayName.split(",")[0]}`}`;
     this.day.textContent = dayName;
     this.summary.textContent = summary;
     this.range.setAttribute("aria-valuetext", `${dayName}. ${summary}`);
@@ -62,7 +74,7 @@ export class Ruler {
     this.restTimer = window.setTimeout(() => announce(`${dayName}. ${summary}`), REST_MS);
   }
 
-  // On a phone the ruler is wider than the screen, so bring the chosen day into view.
+  // On a phone the strip is wider than the screen, so bring the chosen day into view.
   keepInView(smooth) {
     const cell = this.cells[this.index];
     const left = cell.offsetLeft - (this.scroller.clientWidth - cell.offsetWidth) / 2;

@@ -1,4 +1,8 @@
-// The home page: the "One canopy, one month" scene and the small planner.
+// The home page: the "One canopy, one month" scene and the dial.
+
+import { Dial } from "./dial.js";
+import { makeAsker } from "./fresh.js";
+import { countTo, slideIn } from "./motion.js";
 
 // The scene is pinned by CSS. Scroll position only chooses which of three steps to show.
 function setUpMonth() {
@@ -33,21 +37,34 @@ function setUpMonth() {
   onScroll();
 }
 
+// The same dial as the planner. Every turn asks for the short list for that many people.
 function setUpQuickPlan() {
   const form = document.querySelector("[data-quick]");
   const answer = document.querySelector("[data-quick-answer]");
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const query = new URLSearchParams(new FormData(form));
-    const response = await fetch(`/api/quick-plan?${query}`).catch(() => null);
-    if (!response?.ok) {
-      form.submit();
-      return;
-    }
-    answer.innerHTML = await response.text();
-    answer.tabIndex = -1;
-    answer.focus();
-  });
+  const ask = makeAsker((page) => showList(answer, page.body), () => {});
+  const update = () => {
+    const values = new FormData(form);
+    ask(`/api/quick-plan?${new URLSearchParams({ people: values.get("people"), place: values.get("place") })}`);
+  };
+  form.querySelector("[data-quick-button]").hidden = true;
+  form.addEventListener("submit", (event) => { event.preventDefault(); update(); });
+  form.addEventListener("change", (event) => { if (event.target.name === "place") update(); });
+  new Dial(form.querySelector("[data-dial]"), update);
+  update();
+}
+
+// Replace the list, then let each number count from its old value and new rows slide in.
+function showList(answer, fresh) {
+  const before = new Map([...answer.querySelectorAll("[data-line]")].map((row) => [row.dataset.line, row.querySelector("[data-amount]").textContent]));
+  answer.replaceChildren(...fresh.childNodes);
+  for (const row of answer.querySelectorAll("[data-line]")) {
+    const number = row.querySelector("[data-amount]");
+    const value = Number(number.textContent);
+    if (before.has(row.dataset.line)) {
+      number.textContent = before.get(row.dataset.line);
+      countTo(number, value);
+    } else if (before.size) slideIn(row);
+  }
 }
 
 setUpMonth();

@@ -1,19 +1,22 @@
 {% extends "layout.html" %}
 {% block title %}Insights{% endblock %}
+{% block scene %}desk{% endblock %}
 {% block main %}
 <div class="section section--top">
   <h1 class="title">Insights</h1>{% include "partials/desk_nav.html" %}
+  <div class="pane glass pane-a">
   <p class="lead">What the shed's own records say about the last {{ days }} days.</p>
-  <section aria-labelledby="busy-title"><h2 class="heading" id="busy-title">Busiest</h2>
+  <section class="about__list" aria-labelledby="busy-title"><h2 class="heading" id="busy-title">Busiest</h2>
     {% if busiest %}<div class="table-wrap" tabindex="0" role="region" aria-label="Table: busiest"><table class="table"><thead><tr><th scope="col">Item</th><th scope="col">Loans</th><th scope="col">Units lent</th></tr></thead>
       <tbody>{% for i in busiest %}<tr><th scope="row"><a class="link" href="/items/{{ i.slug }}">{{ i.name }}</a></th><td><span class="bar"><svg class="bar__track" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar__fill" width="{{ 100 * i.loans // busiest[0].loans }}" height="10"></rect></svg>{{ i.loans }}</span></td><td>{{ i.units }}</td></tr>{% endfor %}</tbody></table></div>
     {% else %}<p>No loans yet. This fills in as items go out.</p>{% endif %}</section>
-  <section aria-labelledby="idle-title"><h2 class="heading" id="idle-title">Idle</h2>
+  <section class="about__list" aria-labelledby="idle-title"><h2 class="heading" id="idle-title">Idle</h2>
     {% if idle %}<p>Not borrowed once in {{ days }} days. Tell groups about these, or pass them on.</p>
-    <ul class="bullets">{% for i in idle %}<li><a class="link" href="/items/{{ i.slug }}">{{ i.name }}</a>, {{ "last out " + i.last_loan|short_date if i.last_loan else "never borrowed" }}</li>{% endfor %}</ul>{% else %}<p>Everything has been borrowed at least once.</p>{% endif %}</section>
-  <section aria-labelledby="away-title"><h2 class="heading" id="away-title">Turned away</h2>
+    <ul class="bullets bullets--after">{% for i in idle %}<li><a class="link" href="/items/{{ i.slug }}">{{ i.name }}</a>, {{ "last out " + i.last_loan|short_date if i.last_loan else "never borrowed" }}</li>{% endfor %}</ul>{% else %}<p>Everything has been borrowed at least once.</p>{% endif %}</section>
+  <section class="about__list" aria-labelledby="away-title"><h2 class="heading" id="away-title">Turned away</h2>
     {% if turned_away %}<p>Requests that fell short. These are the items worth buying next.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Table: turned away"><table class="table"><thead><tr><th scope="col">Item</th><th scope="col">Times</th><th scope="col">Most we were short</th></tr></thead><tbody>{% for i in turned_away %}<tr><th scope="row">{{ i.name }}</th><td>{{ i.times }}</td><td>{{ i.most_short }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Nobody has been turned away.</p>{% endif %}</section>
-  <section aria-labelledby="wish-title"><h2 class="heading" id="wish-title">Asked for</h2>
+  <section class="about__list" aria-labelledby="wish-title"><h2 class="heading" id="wish-title">Asked for</h2>
     {% if wishes %}<ul class="bullets">{% for w in wishes %}<li>{{ w.text }}, asked {{ w.asked|plural("time") }}</li>{% endfor %}</ul>{% else %}<p>No one has asked for something we do not own.</p>{% endif %}</section>
+</div>
 </div>
 {% endblock %}

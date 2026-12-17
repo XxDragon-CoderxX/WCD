@@ -1,31 +1,18 @@
-{# What opens when a peg is pressed. Loaded into the dialog by board.js. #}
-{% from "partials/macros.html" import tile, stepper, secure %}
-<div class="panel__head">
-  {{ tile(item.art) }}
-  <div>
-    <h2 class="panel__title" id="panel-title">{{ item.name }}</h2>
-    <p class="panel__free">{{ free }} of {{ item.quantity }} free<br>{{ pickup|date_range(back) }}</p>
-  </div>
-</div>
-{% if peg.tag %}<p class="panel__note">{{ peg.tag|join(", ") }}.</p>{% endif %}
-<form class="panel__form" action="/tray/add" method="post" data-tray-add data-slug="{{ item.slug }}">
+{# How many to borrow, and the button. The item page includes this, and its script can ask for it alone. #}
+{% from "partials/macros.html" import stepper, secure %}
+<form class="pick__add" action="/tray/add" method="post" data-tray-add>
   {{ secure(form_token()) }}
-  <input type="hidden" name="item" value="{{ item.id }}">
-  <div class="pair">
-    <div class="field"><label class="field__label" for="panel-from">Pick up</label>
-      <input class="input" id="panel-from" type="date" name="from" value="{{ pickup }}" min="{{ today }}" required data-panel-date></div>
-    <div class="field"><label class="field__label" for="panel-to">Return</label>
-      <input class="input" id="panel-to" type="date" name="to" value="{{ back }}" min="{{ today }}" required data-panel-date></div>
-  </div>
+  <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}">
+  <input type="hidden" name="next" value="/tray">
   {% if free %}
-  {{ stepper("panel-quantity", "quantity", in_tray or 1, free, "How many") }}
-  {% else %}
-  <p class="panel__note">None are free for these dates. Try other dates, or see details for the nearest open days.</p>
+  {{ stepper("quantity", "quantity", in_tray or 1, free, "How many") }}
+  {% set held = session.get("tray") or {} %}
+  {% if held.get("lines") and (held["from"], held["to"]) != (pickup|string, back|string) %}
+  <p class="small" data-tray-dates>Everything in the tray shares one pair of dates. Adding this changes them to {{ pickup|date_range(back) }}.</p>
   {% endif %}
-  <p class="field__error" data-panel-error hidden></p>
-  <div class="actions">
-    {% if free %}<button class="button button--main" type="submit">{{ "Change tray" if in_tray else "Add to tray" }}</button>{% endif %}
-    <a class="button" href="/items/{{ item.slug }}?from={{ pickup }}&amp;to={{ back }}">See details</a>
-    <button class="button" type="button" data-close>Close</button>
-  </div>
+  <p class="field__error" data-tray-error hidden></p>
+  <button class="button button--main button--wide" type="submit" data-tray-button>{{ "Change tray" if in_tray else "Add to tray" }}</button>
+  {% else %}
+  <p>None are free {{ pickup|date_range(back) }}.</p>
+  {% endif %}
 </form>

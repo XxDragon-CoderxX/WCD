@@ -1,9 +1,11 @@
 {% extends "layout.html" %}
 {% from "partials/macros.html" import secure %}
 {% block title %}Import items{% endblock %}
+{% block scene %}desk{% endblock %}
 {% block main %}
 <div class="section section--top">
   <h1 class="title">Import items</h1>{% include "partials/desk_nav.html" %}
+  <div class="pane glass pane-a">
   {% if error %}<div class="summary" tabindex="-1" autofocus data-summary><h2 class="summary__title">Nothing was imported</h2><p>{{ error }}</p></div>{% endif %}
   {% if rows is none %}
   <p class="lead">Add many items at once from a CSV spreadsheet. You will see a preview before anything is saved.</p>
@@ -21,5 +23,6 @@
   <form action="/desk/import" method="post" data-once>{{ secure(form_token()) }}<input type="hidden" name="text" value="{{ text }}"><input type="hidden" name="confirm" value="1">
     <div class="actions">{% if good %}<button class="button button--main" type="submit">Add {{ good|plural("item") }}</button>{% endif %}<a class="button" href="/desk/import">Choose another file</a></div></form>
   {% endif %}
+</div>
 </div>
 {% endblock %}

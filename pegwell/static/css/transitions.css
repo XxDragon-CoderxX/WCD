@@ -1,0 +1,42 @@
+/* Page changes. The dock stays still and the glass panes reshape into the next page's panes.
+   The panes carry the names themselves: a name on a parent of a pane would switch off its blur.
+   js/transitions.js sets the direction (--direction: 1 forward, -1 back) and names the tapped item. */
+@layer components {
+  .dock { view-transition-name: dock; }
+  .wordmark { view-transition-name: wordmark; }
+  h1.title { view-transition-name: title; width: fit-content; }
+  .pane-a { view-transition-name: pane-a; }
+  .pane-b { view-transition-name: pane-b; }
+
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: var(--glide); }
+  ::view-transition-group(dock) { border-radius: 999px; z-index: 5; }
+  ::view-transition-group(hero), ::view-transition-group(card) { z-index: 4; }
+  ::view-transition-group(pane-a), ::view-transition-group(pane-b) { border-radius: 28px; overflow: clip; }
+
+  /* The dock shows the new page at once, so its white highlight can spring across. */
+  ::view-transition-old(dock), ::view-transition-old(wordmark) { display: none; }
+  ::view-transition-new(dock), ::view-transition-new(wordmark) { animation: none; }
+
+  ::view-transition-old(pane-a), ::view-transition-new(pane-a),
+  ::view-transition-old(pane-b), ::view-transition-new(pane-b) { width: 100%; height: 100%; object-fit: none; object-position: 0 0; }
+  ::view-transition-old(title), ::view-transition-old(pane-a), ::view-transition-old(pane-b) { animation: page-out 180ms ease-in both; }
+  ::view-transition-new(title), ::view-transition-new(pane-a), ::view-transition-new(pane-b) { animation: page-in 420ms 120ms var(--glide) both; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }
+}
+
+@keyframes page-out { to { opacity: 0; transform: translateX(calc(var(--direction, 1) * -28px)); } }
+@keyframes page-in { from { opacity: 0; transform: translateX(calc(var(--direction, 1) * 36px)); } }
+
+/* Without scripts nothing can stop a movement early, so pages simply change. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @view-transition { navigation: auto; }
+}
+
+/* Less motion: every change on the page is instant. */
+@layer pages {
+  :root[data-motion="less"] *, :root[data-motion="less"] *::before, :root[data-motion="less"] *::after { transition: none; animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none; animation: none; }
+  }
+}

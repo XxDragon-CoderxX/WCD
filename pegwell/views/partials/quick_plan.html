@@ -1,14 +1,15 @@
+{% from "partials/macros.html" import art %}
 {% if quick and quick.error %}
 <p class="field__error">{{ quick.error }}</p>
 {% elif quick %}
-<h3 class="quick__title">For a seated meal for {{ quick.people }}, {{ quick.place }}</h3>
+<h3 class="group-title">For a seated meal for {{ quick.people }}, {{ quick.place }}</h3>
 <ul class="quick__list">
   {% for line in quick.lines %}
-  <li class="quick__line"><span class="quick__number">{{ line.needed }}</span> {{ line.name }}</li>
+  <li class="quick__line" data-line="{{ line.id }}">{{ art(line.art) }}<span>{{ line.name }}</span><span class="lines__amount" data-amount>{{ line.needed }}</span></li>
   {% endfor %}
 </ul>
 <p class="small">Counts for {{ quick.saturday|long_date }}. The full list shows what is free and why each number was chosen.</p>
-<p><a class="button button--main" href="/plan?people={{ quick.people }}&amp;place={{ quick.place }}">See the full list</a></p>
+<p><a class="button button--main" href="/plan?kind=meal&amp;from={{ quick.saturday }}&amp;to={{ quick.saturday }}&amp;people={{ quick.people }}&amp;place={{ quick.place }}&amp;food=yes">See the full list</a></p>
 {% else %}
-<p class="quick__empty">Your list appears here.</p>
+<p>Your list appears here.</p>
 {% endif %}

@@ -10,7 +10,7 @@
   {% if rank is not none %}<p class="ticket__rank">{{ "Asked first" if rank == 0 else "Asked later" }}, {{ r.created_at|short_date }}</p>{% endif %}
   {{ what(loan) }}
   <div class="ticket__tools">
-    <form action="/desk/requests/{{ r.id }}/approve" method="post" data-once>{{ secure(form_token()) }}<button class="button button--main" type="submit">Approve<span class="visually-hidden"> {{ r.who }}</span></button></form>
+    <form action="/desk/requests/{{ r.id }}/approve" method="post" data-once>{{ secure(form_token()) }}<button class="button button--solid" type="submit">Approve<span class="visually-hidden"> {{ r.who }}</span></button></form>
     <details class="more"><summary class="more__button">Decline<span class="visually-hidden"> {{ r.who }}</span></summary>
       <form class="more__form" action="/desk/requests/{{ r.id }}/decline" method="post" data-once>{{ secure(form_token()) }}
         <div class="field"><label class="field__label" for="reason-{{ r.id }}">Reason the group will see</label><input class="input" id="reason-{{ r.id }}" name="reason" required maxlength="300"></div>
@@ -43,7 +43,7 @@
       </div>
     </fieldset>
     {% endfor %}
-    <button class="button button--main" type="submit">Check in<span class="visually-hidden"> {{ r.who }}</span></button>
+    <button class="button button--solid" type="submit">Check in<span class="visually-hidden"> {{ r.who }}</span></button>
   </form>
 </li>
 {% endmacro %}
@@ -58,6 +58,7 @@
   <div class="notices"><h2 class="group-title">More promised than we have</h2>
     <ul class="plain-list">{% for c in conflicts %}<li>{{ c.name }}: {{ c.short }} short on {{ c.day|long_date }}. Decline a request, finish a repair, or call the group that has it.</li>{% endfor %}</ul></div>
   {% endif %}
+  <div class="pane glass pane-a">
   <nav class="desk__tabs" aria-label="Parts of the desk" data-desk-tabs>
     <a class="desk__tab" href="#waiting" aria-current="true">Waiting ({{ waiting_count }})</a>
     <a class="desk__tab" href="#going-out">Going out ({{ going_out|length }})</a>
@@ -84,7 +85,7 @@
             <div class="field field--row"><label class="field__label" for="out-{{ r.id }}-{{ line.item_id }}">{{ line.name }}, {{ line.quantity }} reserved</label>
               <input class="input input--count" id="out-{{ r.id }}-{{ line.item_id }}" name="quantity-{{ line.item_id }}" type="number" inputmode="numeric" min="0" max="{{ line.quantity }}" value="{{ line.quantity }}"></div>
             {% endfor %}
-            <button class="button button--main" type="submit">Hand out<span class="visually-hidden"> to {{ r.who }}</span></button></form></li>
+            <button class="button button--solid" type="submit">Hand out<span class="visually-hidden"> to {{ r.who }}</span></button></form></li>
         {% endfor %}
       </ul>
       {% if not going_out %}<p>No pickups left today.</p>{% endif %}
@@ -93,11 +94,12 @@
       <h2 class="desk__title" id="coming-title">Coming back today</h2>
       <ul class="tickets">{% for loan in coming_back %}{{ return_form(loan) }}{% endfor %}</ul>
       {% if not coming_back %}<p>Nothing is due back today.</p>{% endif %}
-      {% if due_later %}<details class="more more--block"><summary class="more__button">Out, due later ({{ due_later|length }})</summary><ul class="tickets">{% for loan in due_later %}{{ return_form(loan) }}{% endfor %}</ul></details>{% endif %}
+      {% if due_later %}<details class="more desk__later"><summary class="more__button">Out, due later ({{ due_later|length }})</summary><ul class="tickets">{% for loan in due_later %}{{ return_form(loan) }}{% endfor %}</ul></details>{% endif %}
     </section>
   </div>
+  </div>
   {% if repairs %}
-  <section class="desk__repairs" aria-labelledby="repair-title"><h2 class="desk__title" id="repair-title">In repair</h2>
+  <section class="desk__repairs pane glass pane-b" aria-labelledby="repair-title"><h2 class="desk__title" id="repair-title">In repair</h2>
     <ul class="tickets tickets--row">{% for repair in repairs %}<li class="ticket"><h3 class="ticket__who">{{ repair.name }}, {{ repair.quantity }}</h3><p>{{ repair.reason or "No reason given." }} Since {{ repair.opened_at|short_date }}.</p>
       <form action="/desk/repairs/{{ repair.id }}/finish" method="post" data-once>{{ secure(form_token()) }}<button class="button" type="submit">Finish repair<span class="visually-hidden"> of {{ repair.name }}</span></button></form></li>{% endfor %}</ul></section>
   {% endif %}

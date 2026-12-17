@@ -4,8 +4,46 @@
 <svg class="{{ class }}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="/static/art/items.svg#{{ symbol }}"></use></svg>
 {%- endmacro %}
 
-{% macro tile(symbol, size="") -%}
-<span class="tile{{ ' tile--' + size if size }}">{{ art(symbol) }}</span>
+{# The next Saturday: most borrowing is for a weekend, so the board opens there. #}
+{% macro saturday(today) -%}
+{{ today.fromordinal(today.toordinal() + ((5 - today.weekday()) % 7 or 7)) }}
+{%- endmacro %}
+
+{# A ring that shows how much of something is left. #}
+{% macro ring(part, whole, class="", short=false) -%}
+{% set share = [[(100 * part / whole)|round|int, 0]|max, 100]|min if whole else 0 %}
+<svg class="ring{{ ' ' + class if class }}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="ring__track" cx="24" cy="24" r="20"></circle><circle class="ring__value{{ ' ring__value--short' if short }}" cx="24" cy="24" r="20" pathLength="100" stroke-dasharray="{{ share }} 100" data-ring></circle></svg>
+{%- endmacro %}
+
+{# An on and off switch. The hidden field answers for it when it is off. #}
+{% macro switch(name, label, on, yes, no) -%}
+<div><label class="switch"><span>{{ label }}</span><input class="switch__box" type="checkbox" role="switch" id="{{ name }}" name="{{ name }}" value="{{ yes }}"{% if on %} checked{% endif %}></label><input type="hidden" name="{{ name }}" value="{{ no }}"></div>
+{%- endmacro %}
+
+{# The head-count dial. The number in the middle is a real field, so it works without JavaScript.
+   js/dial.js makes the ring around it turn. #}
+{% macro dial(people, most=2000) -%}
+{% set share = [[(people|int - 10) / 190, 0]|max, 1]|min %}
+<div class="dial" data-dial>
+  <div class="dial__ring" data-dial-ring>
+    <svg class="dial__art" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      {% for n in range(41) %}<path class="dial__tick{{ ' dial__tick--lit' if n / 40 <= share + 0.001 }}" d="M150 4V{{ 11 if n % 5 else 16 }}" transform="rotate({{ -135 + n * 6.75 }} 150 150)"></path>{% endfor %}
+
+      <path class="dial__track" d="M67.98 232.02A116 116 0 1 1 232.02 232.02"></path>
+      <path class="dial__fill" d="M67.98 232.02A116 116 0 1 1 232.02 232.02" pathLength="100" stroke-dasharray="{{ (100 * share)|round(2) }} 200" data-dial-fill></path>
+      <circle class="dial__grip" cx="150" cy="34" r="14" transform="rotate({{ (-135 + 270 * share)|round(2) }} 150 150)" data-dial-grip></circle>
+    </svg>
+  </div>
+  <div class="dial__knob">
+    <label class="visually-hidden" for="people">How many people?</label>
+    <input class="dial__number{{ ' dial__number--long' if people|int > 999 }}" id="people" name="people" type="number" inputmode="numeric" min="1" max="{{ most }}" value="{{ people }}" required autocomplete="off">
+    <span aria-hidden="true">people</span>
+  </div>
+  <div class="dial__steps">
+    <button class="stepper__button" type="button" data-dial-step="-5" aria-label="5 fewer people" hidden>−</button>
+    <button class="stepper__button" type="button" data-dial-step="5" aria-label="5 more people" hidden>+</button>
+  </div>
+</div>
 {%- endmacro %}
 
 {% macro secure(token, key=none) -%}
@@ -48,16 +86,17 @@
   <label class="field__label" for="{{ id }}">{{ label }}</label>
   <div class="stepper" data-stepper>
     <button class="stepper__button" type="button" data-step="-1" aria-label="One fewer" hidden>−</button>
-    <input class="input input--count" id="{{ id }}" name="{{ name }}" type="number" inputmode="numeric" min="0" max="{{ max }}" value="{{ value }}">
+    <input class="stepper__number" id="{{ id }}" name="{{ name }}" type="number" inputmode="numeric" min="0" max="{{ max }}" value="{{ value }}">
     <button class="stepper__button" type="button" data-step="1" aria-label="One more" hidden>+</button>
   </div>
 </div>
 {%- endmacro %}
 
+{# When the day on the strip is outside the typed dates, the day wins. #}
 {% macro peg(entry, day, dates=none, hidden=false) -%}
 {% set item, now = entry.item, entry.now %}
 <li class="peg" data-item="{{ item.id }}"{% if hidden %} hidden{% endif %}>
-  <a class="peg__link" href="/items/{{ item.slug }}?day={{ day }}{% if dates %}&amp;from={{ dates[0] }}&amp;to={{ dates[1] }}{% endif %}" aria-label="{{ now.label }}" data-slug="{{ item.slug }}">
+  <a class="peg__link" href="{{ item_link(item.slug, day, dates) }}" aria-label="{{ now.label }}" data-slug="{{ item.slug }}">
     <span class="peg__spot">
       {{ art(item.art, "peg__outline") }}
       {{ art(item.art, "peg__item" + ("" if now.hanging else " peg__item--away")) }}
@@ -69,6 +108,11 @@
     {%- for line in now.tag %}<span class="peg__line">{{ line }}</span>{% endfor -%}
   </span>
 </li>
+{%- endmacro %}
+
+{% macro item_link(slug, day, dates) -%}
+{% set pickup, back = dates if dates and dates[0] <= day <= dates[1] else (day, day) -%}
+/items/{{ slug }}?day={{ day }}&amp;from={{ pickup }}&amp;to={{ back }}
 {%- endmacro %}
 
 {% macro source_note(url, name, locator="") -%}

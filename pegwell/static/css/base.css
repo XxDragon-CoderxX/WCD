@@ -4,8 +4,8 @@
 
   html {
     font-family: var(--font);
-    color: var(--ink);
-    background: var(--floor);
+    color: var(--text);
+    background: var(--scene-end);
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -20,17 +20,17 @@
   p { max-width: var(--measure); text-wrap: pretty; }
   img, svg { display: block; max-width: 100%; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
-  button, summary { cursor: pointer; }
+  button, summary { cursor: pointer; touch-action: manipulation; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
   [hidden] { display: none !important; }
 
-  /* An ink line with a white ring outside it, so focus shows on the board and on paper. */
+  /* A white line with an ink ring inside it, so focus shows on glass and on white. */
   :focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: 0;
-    box-shadow: 0 0 0 6px var(--paper);
-    position: relative;
-    z-index: 2;
+    outline: 3px solid var(--paper);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--ink);
   }
   main:focus { outline: none; box-shadow: none; }
+
+  @media print { html { background: none; } }
 }

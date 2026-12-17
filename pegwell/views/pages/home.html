@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import peg, art, source_note %}
+{% from "partials/macros.html" import peg, art, dial, saturday, source_note, switch %}
 {% block title %}Shared equipment for local nonprofits{% endblock %}
 {% block scripts %}<script type="module" src="/static/js/board.js"></script>
   <script type="module" src="/static/js/home.js"></script>{% endblock %}
@@ -15,22 +15,36 @@
 {% endmacro %}
 
 {% block main %}
-<section class="hero" aria-labelledby="hero-title" data-board>
-  <div class="hero__words">
+<div class="section section--top hero" data-board>
+  <section class="hero__words" aria-labelledby="hero-title">
     <h1 class="hero__title" id="hero-title"><span class="hero__line">Borrow it.</span> <span class="hero__line">Use it.</span> <span class="hero__line">Hang it back.</span></h1>
-    <p class="hero__lead">Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group.</p>
-    <p class="hero__actions"><a class="button button--main" href="/board">See what is free</a> <a class="hero__link" href="/plan">Plan an event</a></p>
+    <p class="lead">Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group.</p>
+    <p class="hero__actions"><a class="button button--main" href="/board?day={{ saturday(today) }}">See what is free</a> <a class="hero__link" href="/plan">Plan an event</a></p>
+    <p class="hero__day">{% include "partials/day_line.html" %}</p>
+  </section>
+  <section class="hero__board" aria-label="Twelve items from the board">
+    {% include "partials/ruler.html" %}
+    <ul class="pegs pegs--home glass pane-b" data-pegs>
+      {% for entry in pegs %}{{ peg(entry, day) }}{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="section" aria-labelledby="quick-title" id="planning">
+  <div class="pane glass quick">
+    <form class="quick__form" action="/#planning" method="get" data-quick>
+      <h2 class="heading" id="quick-title">How big is your event?</h2>
+      {{ dial(quick.people if quick and quick.people else 60) }}
+      {{ switch("place", "Outdoors", not quick or quick.place == "outdoors", "outdoors", "indoors") }}
+      <button class="button" type="submit" data-quick-button>See what you need</button>
+    </form>
+    <div class="quick__answer" data-quick-answer>{% include "partials/quick_plan.html" %}</div>
   </div>
-  <ul class="pegs pegs--home" aria-label="Twelve items from the board" data-pegs>
-    {% for entry in pegs %}{{ peg(entry, day) }}{% endfor %}
-  </ul>
-  <div class="hero__ruler">{% include "partials/ruler.html" %}</div>
-  <dialog class="panel" data-panel aria-labelledby="panel-title"></dialog>
 </section>
 
-<section class="month" aria-labelledby="month-title" data-month>
+<section class="section month" aria-labelledby="month-title" data-month>
   <div class="month__pinned" data-month-pinned>
-    <div class="month__stage">
+    <div class="month__stage glass">
       <div class="month__words">
         <h2 class="month__title" id="month-title">One canopy, one month</h2>
         <ol class="month__loans">
@@ -47,12 +61,12 @@
       </div>
     </div>
   </div>
-  <div class="month__still">
+  <div class="month__still pane glass">
     <h2 class="heading">One canopy, one month</h2>
     <ol class="month__panels">
       {% for loan in loans %}
       <li class="month__panel">
-        {{ art("canopy", "month__art") }}
+        {{ art("canopy") }}
         <p class="month__who">{{ loan.who }}</p>
         <p class="month__what">{{ loan.what }}, April {{ loan.first }} to {{ loan.last }}</p>
         {{ calendar(loans, loop.index) }}
@@ -64,6 +78,7 @@
 </section>
 
 <section class="section" aria-labelledby="proof-title">
+  <div class="pane glass">
   <h2 class="heading" id="proof-title">Sharing already works</h2>
   <div class="proof">
     {% for source in figures[:2] %}
@@ -80,42 +95,23 @@
     </div>
     {% endfor %}
   </div>
+  </div>
 </section>
 
 <section class="section" aria-labelledby="steps-title">
+  <div class="pane glass">
   <h2 class="heading" id="steps-title">How borrowing works</h2>
   <ol class="steps">
-    <li class="steps__item"><h3 class="steps__name">Pick your dates</h3><p>Move the ruler to see what is hanging on the board that day.</p></li>
+    <li class="steps__item"><h3 class="steps__name">Pick your dates</h3><p>Tap a day to see what is hanging on the board.</p></li>
     <li class="steps__item"><h3 class="steps__name">Reserve</h3><p>Put what you need in the tray and send one request.</p></li>
     <li class="steps__item"><h3 class="steps__name">Pick up</h3><p>A steward hands it out. The board shows who has it and when it is back.</p></li>
     <li class="steps__item"><h3 class="steps__name">Hang it back</h3><p>Return it, and it is free for the next group right away.</p></li>
   </ol>
-</section>
-
-<section class="section" aria-labelledby="quick-title" id="planning">
-  <div class="quick">
-    <div class="quick__ask">
-      <h2 class="heading" id="quick-title">Planning something?</h2>
-      <p class="lead">Tell us two things and see what a meal that size needs.</p>
-      <form class="quick__form" action="/#planning" method="get" data-quick>
-        <div class="field">
-          <label class="field__label" for="quick-people">How many people?</label>
-          <input class="input input--count" id="quick-people" name="people" type="number" inputmode="numeric" min="1" max="2000" required value="{{ quick.people if quick else 60 }}">
-        </div>
-        <fieldset class="choices">
-          <legend class="choices__legend">Where?</legend>
-          <label class="check"><input class="check__box" type="radio" name="place" value="outdoors"{% if not quick or quick.place == "outdoors" %} checked{% endif %}> Outdoors</label>
-          <label class="check"><input class="check__box" type="radio" name="place" value="indoors"{% if quick and quick.place == "indoors" %} checked{% endif %}> Indoors</label>
-        </fieldset>
-        <button class="button" type="submit">See what you need</button>
-      </form>
-    </div>
-    <div class="quick__answer" data-quick-answer>{% include "partials/quick_plan.html" %}</div>
   </div>
 </section>
 
-<section class="closing">
+<section class="section">
   <h2 class="closing__title">See what is hanging today.</h2>
-  <a class="button button--main" href="/board">See what is free</a>
+  <a class="button button--main" href="/board?day={{ today }}">See today's board</a>
 </section>
 {% endblock %}

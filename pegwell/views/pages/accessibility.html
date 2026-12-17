@@ -1,22 +1,25 @@
 {% extends "layout.html" %}
 {% block title %}Accessibility{% endblock %}
 {% block main %}
-<div class="section section--top section--text">
+<div class="section section--top">
   <h1 class="title">Accessibility</h1>
   <p class="lead">Pegwell is built for everyone who runs, joins or helps a local group. Our target is WCAG 2.2, level AA.</p>
+  <div class="pane pane--text glass pane-a">
   <h2 class="heading">What you can do</h2>
   <ul class="bullets">
-    <li>Use everything with a keyboard. On the day ruler, the arrow keys move one day, Page Up and Page Down move a week, and Home and End go to the ends.</li>
+    <li>Use everything with a keyboard. On the day strip, the arrow keys move one day, Page Up and Page Down move a week, and Home and End go to the ends.</li>
+    <li>Set the head count any way you like: turn the dial, use the arrow keys, press plus or minus, or type the number.</li>
     <li>Switch the board to a plain list. It has the same information and the same actions.</li>
-    <li>Open Display at the top of any page for larger text, higher contrast or less motion.</li>
+    <li>Open Menu in the bar on any page for larger text, higher contrast or less motion.</li>
     <li>Zoom to 400% without losing anything off the side.</li>
     <li>Turn JavaScript off. You can still look, reserve and return.</li>
   </ul>
   <h2 class="heading">How we check</h2>
-  <p>Every page is tested with the axe-core checker at phone, tablet and laptop sizes. Every pair of text and background colors is measured. The main tasks are also run using only the keyboard.</p>
+  <p>Every page is tested with the axe-core checker at phone, tablet and laptop sizes. Text contrast is measured from pictures of every page, because the glass lets color through. The main tasks are also run using only the keyboard.</p>
   <h2 class="heading">What has not been done</h2>
   <p>Automatic checks find only some problems. Pegwell has not yet been tested by people who use a screen reader every day.</p>
   <h2 class="heading">If something gets in your way</h2>
   <p>Tell the steward when you pick up or return, or use Report a problem in My loans.</p>
+</div>
 </div>
 {% endblock %}

@@ -2,22 +2,24 @@
 {% from "partials/macros.html" import field, error_summary, secure %}
 {% block title %}Sign in{% endblock %}
 {% block main %}
-<div class="section section--top section--narrow">
+<div class="section section--top">
   <h1 class="title">Sign in</h1>
+  <p class="lead">No account yet? Ask your steward to add your group. You can look at <a class="link" href="/board">the board</a> without one.</p>
   {{ error_summary(errors) }}
-  <form class="form" action="/sign-in" method="post" novalidate>
+  <div class="split">
+  <form class="pane glass pane-a form" action="/sign-in" method="post" novalidate>
     {{ secure(form_token()) }}<input type="hidden" name="next" value="{{ next }}">
     {{ field("email", "Email", email, "email", errors.get("email"), required=true, autocomplete="username") }}
     {{ field("password", "Password", "", "password", errors.get("password"), required=true, autocomplete="current-password") }}
-    <button class="button button--main" type="submit">Sign in</button>
+    <button class="button button--main button--wide" type="submit">Sign in</button>
   </form>
-  <p>No account yet? Ask your steward to add your group. You can look at <a class="link" href="/board">the board</a> without one.</p>
   {% if demo_accounts %}
-  <section aria-labelledby="demo-title"><h2 class="group-title" id="demo-title">Demo accounts</h2>
+  <section class="pane glass pane-b" aria-labelledby="demo-title"><h2 class="group-title" id="demo-title">Demo accounts</h2>
     <p>The password for each one is <strong>{{ demo_password }}</strong></p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Table of demo accounts">
     <table class="table"><thead><tr><th scope="col">Email</th><th scope="col">Group</th><th scope="col">Role</th></tr></thead>
       <tbody>{% for a in demo_accounts %}<tr><td>{{ a.email }}</td><td>{{ a.name }}</td><td>{{ a.role|capitalize }}</td></tr>{% endfor %}</tbody></table></div></section>
   {% endif %}
+  </div>
 </div>
 {% endblock %}

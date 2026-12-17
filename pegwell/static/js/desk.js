@@ -25,10 +25,16 @@ page.addEventListener("click", (event) => {
   setUpTabs(tab.hash);
 });
 
+// A link or a typed address such as /desk#coming-back, followed while the desk is already open.
+window.addEventListener("hashchange", () => setUpTabs());
+
 // After a button is pressed the page reloads, so remember which tab it was on.
 page.addEventListener("submit", (event) => {
   const part = event.target.closest("[data-desk-part]");
   if (part) window.sessionStorage.setItem("desk-tab", `#${part.id}`);
+  // The card travels to its next column while the page reloads. See transitions.js.
+  const card = event.target.closest(".ticket[id]");
+  if (card) window.sessionStorage.setItem("moving-card", card.id);
 });
 
 function setUpUndo() {

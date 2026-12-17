@@ -2,8 +2,9 @@
 
 import { animateGlow, animateLeaving, animateReturning, animateTag } from "./motion.js";
 
-const STAGGER_MS = 25;
-const LONGEST_WAVE_MS = 400;
+const STAGGER_MS = 35;
+const TAG_AFTER_MS = 160;  // the item leaves first, then its tag swings in
+const GLOW_FIRST_MS = 250; // a live change glows, then moves
 
 export class Pegs {
   constructor(root) {
@@ -32,16 +33,15 @@ export class Pegs {
   }
 
   // states: [[id, peg], ...] for one day. Only pegs that changed are touched.
-  show(states, { leave = 240, back = 240, glow = false } = {}) {
+  show(states, { glow = false } = {}) {
     const changed = states.filter(([id, state]) => this.pegs.has(id) && !isSame(this.shown.get(id), state));
-    const gap = Math.min(STAGGER_MS, (LONGEST_WAVE_MS - Math.max(leave, back)) / Math.max(1, changed.length - 1));
     changed.forEach(([id, state], order) => {
-      this.draw(id, state, { delay: Math.max(0, gap) * order, leave, back });
+      this.draw(id, state, STAGGER_MS * order + (glow ? GLOW_FIRST_MS : 0));
       if (glow) animateGlow(this.pegs.get(id).outline);
     });
   }
 
-  draw(id, state, { delay, leave, back }) {
+  draw(id, state, delay) {
     const before = this.shown.get(id);
     const { link, item, tag, count } = this.pegs.get(id);
     this.shown.set(id, state);
@@ -54,9 +54,9 @@ export class Pegs {
     tag.classList.toggle("peg__tag--low", state.hanging);
     this.drawRow(id, state);
 
-    if (before && before.hanging && !state.hanging) animateLeaving(item, delay, leave);
-    if (before && !before.hanging && state.hanging) animateReturning(item, delay, back);
-    if (state.tag.length && String(before?.tag) !== String(state.tag)) animateTag(tag, delay, leave);
+    if (before && before.hanging && !state.hanging) animateLeaving(item, delay);
+    if (before && !before.hanging && state.hanging) animateReturning(item, delay);
+    if (state.tag.length && String(before?.tag) !== String(state.tag)) animateTag(tag, delay + TAG_AFTER_MS);
   }
 
   drawRow(id, state) {

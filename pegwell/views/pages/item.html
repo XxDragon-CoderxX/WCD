@@ -1,103 +1,118 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import art, stepper, secure, source_note %}
+{% from "partials/macros.html" import art, ring, secure, source_note %}
 {% block title %}{{ item.name }}{% endblock %}
+{% block scene %}item{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/item.js"></script>{% endblock %}
 {% block main %}
 <div class="section section--top">
-  <p class="back"><a class="link" href="/board">Back to the board</a></p>
-  <div class="item">
-    <div class="item__picture">
-      {{ art(item.art, "peg__outline") }}
-      {{ art(item.art, "peg__item" + ("" if free else " peg__item--away")) }}
+  <p class="back"><a class="link" href="/board?day={{ pickup }}">Back to the board</a></p>
+  <div class="split split--even">
+    <div class="stage glass pane-a" data-swap="stage">
+      <div class="stage__item" data-hero>
+        {{ art(item.art, "peg__outline") }}
+        {{ art(item.art, "peg__item" + ("" if free else " peg__item--away")) }}
+        {% if not free %}<span class="peg__tag" aria-hidden="true"><span class="peg__line">None free</span><span class="peg__line">{{ pickup|date_range(back) }}</span></span>{% endif %}
+      </div>
     </div>
-    <div class="item__main">
+    <div class="pane glass pane-b pick" data-swap="pick">
       <h1 class="title">{{ item.name }}</h1>
-      <p class="item__free"><strong>{{ free }} of {{ item.quantity }} free</strong> {{ pickup|date_range(back) }}</p>
+      <div class="facts">{{ ring(free, item.quantity, "ring--large") }}
+        <p><strong class="facts__number" data-count>{{ free }}</strong><span data-free-text>of {{ item.quantity }} free {{ pickup|date_range(back) if pickup != back else "on " + pickup|long_date }}</span></p></div>
       {% if reason %}<p>{{ reason }}</p>{% endif %}
-      <form class="item__dates" action="/items/{{ item.slug }}" method="get">
+      <section aria-labelledby="bars-title">
+        <h2 class="group-title" id="bars-title">Next 14 days</h2>
+        <div class="bars" data-bars>
+          {% for cell in strip[:14] %}
+          {% set tall = (100 * cell.free / item.quantity) if item.quantity else 0 %}
+          <a class="bars__day" href="/items/{{ item.slug }}?day={{ cell.day }}&amp;from={{ cell.day }}&amp;to={{ cell.day }}" aria-label="{{ cell.day|long_date }}, {{ cell.free }} free"{% if pickup <= cell.day <= back %} aria-current="date"{% endif %}>
+            <svg class="bars__art" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bars__bar" width="10" y="{{ 100 - [tall, 4]|max }}" height="{{ [tall, 4]|max }}" rx="2.5" ry="5"></rect></svg>{{ cell.day.day }}</a>
+          {% endfor %}
+        </div>
+      </section>
+      <form class="pick__dates" action="/items/{{ item.slug }}" method="get" data-dates>
         <div class="field"><label class="field__label" for="from">Pick up</label>
           <input class="input" id="from" name="from" type="date" min="{{ today }}" value="{{ pickup }}" required></div>
         <div class="field"><label class="field__label" for="to">Return</label>
           <input class="input" id="to" name="to" type="date" min="{{ today }}" value="{{ back }}" required></div>
-        <button class="button" type="submit">Check dates</button>
+        <button class="button" type="submit" data-dates-button>Check dates</button>
       </form>
-      {% if free %}
-      <form action="/tray/add" method="post">
-        {{ secure(form_token()) }}
-        <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}">
-        <input type="hidden" name="next" value="/tray">
-        {{ stepper("quantity", "quantity", in_tray or 1, free, "How many") }}
-        <button class="button button--main" type="submit">{{ "Change tray" if in_tray else "Add to tray" }}</button>
-      </form>
-      {% else %}
-      <div class="nothing">
-        <h2 class="group-title">Nothing free on those dates</h2>
+      {% include "partials/panel.html" %}
+      {% if not free %}
+      <div>
         {% if windows %}
-        <p>The nearest open days:</p>
+        <h2 class="group-title">The nearest open days</h2>
         <ul class="plain-list">
-          {% for start, end in windows %}<li><a class="link" href="/items/{{ item.slug }}?from={{ start }}&amp;to={{ end }}">{{ start|date_range(end) }}</a></li>{% endfor %}
+          {% for start, end in windows %}<li><a class="link link--row" href="/items/{{ item.slug }}?from={{ start }}&amp;to={{ end }}">{{ start|date_range(end) }}</a></li>{% endfor %}
         </ul>
         {% else %}<p>Nothing opens up within 60 days of those dates.</p>{% endif %}
         {% if stand_ins %}
-        <p>Closest substitutes that are free:</p>
+        <h2 class="group-title">Closest substitutes that are free</h2>
         <ul class="plain-list">
-          {% for other in stand_ins %}<li><a class="link" href="/items/{{ other.slug }}?from={{ pickup }}&amp;to={{ back }}">{{ other.name }}</a>, {{ other.free }} free</li>{% endfor %}
+          {% for other in stand_ins %}<li><a class="link link--row" href="/items/{{ other.slug }}?from={{ pickup }}&amp;to={{ back }}">{{ other.name }}</a>, {{ other.free }} free</li>{% endfor %}
         </ul>
         {% endif %}
-        <form action="/waitlist" method="post">
-          {{ secure(form_token()) }}
-          <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}"><input type="hidden" name="quantity" value="1">
-          {% if user %}<button class="button" type="submit">Join the waitlist</button>{% else %}<p><a class="link" href="/sign-in?next={{ here|urlencode }}">Sign in</a> to join the waitlist.</p>{% endif %}
-        </form>
       </div>
+      <form action="/waitlist" method="post">
+        {{ secure(form_token()) }}
+        <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}"><input type="hidden" name="quantity" value="1">
+        {% if user %}<button class="button button--main button--wide" type="submit">Join the waitlist</button>{% else %}<p><a class="link" href="/sign-in?next={{ here|urlencode }}">Sign in</a> to join the waitlist.</p>{% endif %}
+      </form>
       {% endif %}
     </div>
   </div>
 </div>
 
-<section class="section" aria-labelledby="strip-title">
-  <h2 class="heading" id="strip-title">The next 60 days</h2>
-  <p>How many of {{ item.quantity }} are free each day.</p>
-  <ol class="strip">
-    {% for cell in strip %}
-    {% if loop.first or cell.day.day == 1 %}<li class="strip__month">{{ cell.day.strftime("%B") }}</li>{% endif %}
-    <li class="strip__day{{ ' strip__day--none' if not cell.free }}{{ ' strip__day--chosen' if pickup <= cell.day <= back }}">
-      <span class="visually-hidden">{{ cell.day|long_date }}: {{ cell.free }} free</span>
-      <span class="strip__date" aria-hidden="true">{{ cell.day.strftime("%a") }} {{ cell.day.day }}</span>
-      <span class="strip__free" aria-hidden="true">{{ cell.free or "none" }}</span>
-    </li>
-    {% endfor %}
-  </ol>
-</section>
-
-<div class="section item-facts">
-  <section aria-labelledby="facts-title">
-    <h2 class="heading" id="facts-title">Good to know</h2>
-    <dl class="facts">
-      <div class="facts__row"><dt class="facts__term">Size</dt><dd class="facts__value">{{ item.size or "Not measured yet" }}</dd></div>
-      <div class="facts__row"><dt class="facts__term">Weight</dt><dd class="facts__value">{{ item.weight or "Not weighed yet" }}</dd></div>
-      <div class="facts__row"><dt class="facts__term">To carry it</dt><dd class="facts__value">{{ item.carriers|plural("person", "people") }}</dd></div>
-      <div class="facts__row"><dt class="facts__term">Fits in a car</dt><dd class="facts__value">{{ "Yes" if item.fits_in_car else "No. Bring a van or truck." }}</dd></div>
-      <div class="facts__row"><dt class="facts__term">Comes with</dt><dd class="facts__value">{{ item.included or "Nothing extra" }}</dd></div>
-      <div class="facts__row"><dt class="facts__term">Between loans</dt><dd class="facts__value">{{ (item.cleaning_days|plural("cleaning day")) if item.cleaning_days else "Ready the next day" }}</dd></div>
-    </dl>
-    <h3 class="group-title">Condition</h3>
-    <p>{{ item.notes or "Nothing to report." }}{% if in_repair %} {{ in_repair }} in repair now.{% endif %}</p>
-    {% if safety %}
-    <h3 class="group-title">Safety and access</h3>
-    <p>{{ safety.claim }}</p>
-    <p class="small">{{ source_note(safety.url, safety.short_name, safety.locator) }}</p>
-    {% endif %}
-  </section>
-  <section aria-labelledby="loans-title">
-    <h2 class="heading" id="loans-title">Last five loans</h2>
-    {% if loans %}
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Table of loans">
-    <table class="table">
-      <thead><tr><th scope="col">Dates</th><th scope="col">Borrowed by</th><th scope="col">How many</th></tr></thead>
-      <tbody>{% for loan in loans %}<tr><td>{{ loan.pickup_date|date_range(loan.return_date) }}</td><td>{{ loan.who if user else "A local group" }}</td><td>{{ loan.quantity }}</td></tr>{% endfor %}</tbody>
-    </table>
+<div class="section">
+  <div class="pane glass">
+    <section aria-labelledby="strip-title" data-swap="strip">
+      <h2 class="heading" id="strip-title">The next 60 days</h2>
+      <p>How many of {{ item.quantity }} are free each day.</p>
+      <ol class="strip">
+        {% for cell in strip %}
+        {% if loop.first or cell.day.day == 1 %}<li class="strip__month">{{ cell.day.strftime("%B") }}</li>{% endif %}
+        <li class="strip__day{{ ' strip__day--none' if not cell.free }}{{ ' strip__day--chosen' if pickup <= cell.day <= back }}">
+          <span class="visually-hidden">{{ cell.day|long_date }}: {{ cell.free }} free</span>
+          <span aria-hidden="true">{{ cell.day.strftime("%a") }} {{ cell.day.day }}</span>
+          <span class="strip__free" aria-hidden="true">{{ cell.free or "none" }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    <div class="about">
+      <section aria-labelledby="facts-title">
+        <h2 class="heading" id="facts-title">Good to know</h2>
+        <dl class="about__list">
+          <div class="about__row"><dt class="about__term">Size</dt><dd class="about__value">{{ item.size or "Not measured yet" }}</dd></div>
+          <div class="about__row"><dt class="about__term">Weight</dt><dd class="about__value">{{ item.weight or "Not weighed yet" }}</dd></div>
+          <div class="about__row"><dt class="about__term">To carry it</dt><dd class="about__value">{{ item.carriers|plural("person", "people") }}</dd></div>
+          <div class="about__row"><dt class="about__term">Fits in a car</dt><dd class="about__value">{{ "Yes" if item.fits_in_car else "No. Bring a van or truck." }}</dd></div>
+          <div class="about__row"><dt class="about__term">Comes with</dt><dd class="about__value">{{ item.included or "Nothing extra" }}</dd></div>
+          <div class="about__row"><dt class="about__term">Between loans</dt><dd class="about__value">{{ (item.cleaning_days|plural("cleaning day")) if item.cleaning_days else "Ready the next day" }}</dd></div>
+        </dl>
+        <h3 class="group-title">Condition</h3>
+        <p>{{ item.notes or "Nothing to report." }}{% if in_repair %} {{ in_repair }} in repair now.{% endif %}</p>
+      </section>
+      <div>
+        {% if safety %}
+        <section class="about__list" aria-labelledby="safety-title">
+          <h2 class="heading" id="safety-title">Safety and access</h2>
+          <p>{{ safety.claim }}</p>
+          <p class="small">{{ source_note(safety.url, safety.short_name, safety.locator) }}</p>
+        </section>
+        {% endif %}
+        <section aria-labelledby="loans-title">
+          <h2 class="heading" id="loans-title">Last five loans</h2>
+          {% if loans %}
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Table of loans">
+          <table class="table">
+            <thead><tr><th scope="col">Dates</th><th scope="col">Borrowed by</th><th scope="col">How many</th></tr></thead>
+            <tbody>{% for loan in loans %}<tr><td>{{ loan.pickup_date|date_range(loan.return_date) }}</td><td>{{ loan.who if user else "A local group" }}</td><td>{{ loan.quantity }}</td></tr>{% endfor %}</tbody>
+          </table>
+          </div>
+          {% else %}<p>No loans yet. Yours could be the first.</p>{% endif %}
+        </section>
+      </div>
     </div>
-    {% else %}<p>No loans yet. Yours could be the first.</p>{% endif %}
-  </section>
+  </div>
 </div>
 {% endblock %}

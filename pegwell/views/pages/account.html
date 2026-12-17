@@ -2,13 +2,15 @@
 {% from "partials/macros.html" import field, error_summary, secure %}
 {% block title %}Change password{% endblock %}
 {% block main %}
-<div class="section section--top section--narrow">
+<div class="section section--top">
   <h1 class="title">Change password</h1>
+  <div class="pane pane--form glass pane-a">
   <p>{{ user.name }}, {{ user.organization }}, {{ user.email }}</p>
   {{ error_summary(errors) }}
   <form class="form" action="/account" method="post" novalidate>{{ secure(form_token()) }}
     {{ field("old", "Current password", "", "password", errors.get("old"), required=true, autocomplete="current-password") }}
     {{ field("new", "New password", "", "password", errors.get("new"), hint="Use 10 characters or more.", required=true, autocomplete="new-password") }}
     <button class="button button--main" type="submit">Change password</button></form>
+</div>
 </div>
 {% endblock %}

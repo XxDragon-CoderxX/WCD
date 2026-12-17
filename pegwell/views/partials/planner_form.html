@@ -1,0 +1,19 @@
+{# The event: kind, dates, head count and two switches. Both planner pages use it. #}
+{% from "partials/macros.html" import dial, field, saturday, switch %}
+{# The same kinds as data/event_types.csv. A test compares the two. #}
+{% set event_kinds = [("meal", "Seated meal"), ("concert", "Concert or show"), ("fair", "Fair or field day"), ("meeting", "Meeting or class"), ("drive", "Donation drive")] %}
+{% set weekend = saturday(today) %}
+<form class="pane glass pane-a event" action="/plan" method="get" aria-label="Your event" data-plan-form>
+  <div class="field"><label class="field__label" for="kind">Kind of event</label>
+    <select class="input" id="kind" name="kind">{% for slug, name in event_kinds %}<option value="{{ slug }}"{% if answers.kind == slug %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+  {{ dial(answers.people or 120, most_people|default(2000)) }}
+  <div class="switches">
+    {{ switch("place", "Outdoors", answers.place != "indoors", "outdoors", "indoors") }}
+    {{ switch("food", "Serving food", answers.food != "no", "yes", "no") }}
+  </div>
+  <div class="pair">
+    {{ field("from", "Pick up", answers.get("from", weekend), "date", (errors|default({})).get("from"), min=today, required=true) }}
+    {{ field("to", "Return", answers.get("to", weekend), "date", min=today, required=true) }}
+  </div>
+  <button class="button button--main" type="submit" data-plan-button>Show the list</button>
+</form>

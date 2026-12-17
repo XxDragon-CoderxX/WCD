@@ -1,79 +1,77 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import peg, secure %}
+{% from "partials/macros.html" import peg, secure, item_link %}
 {% block title %}The board{% endblock %}
-{% block page_class %}page--docked{% endblock %}
 {% block scripts %}<script type="module" src="/static/js/board.js"></script>{% endblock %}
 {% block main %}
 <div class="section section--top">
-  <h1 class="title">The board</h1>
-  <form class="filters" action="/board" method="get" role="search" aria-label="Find items" data-filters>
-    <input type="hidden" name="day" value="{{ day }}" data-day-field>
-    {% if as_list %}<input type="hidden" name="view" value="list">{% endif %}
-    <div class="field field--wide"><label class="field__label" for="q">Search</label>
-      <input class="input" id="q" name="q" type="search" value="{{ found.query }}" autocomplete="off"></div>
-    <div class="field"><label class="field__label" for="shelf">Shelf</label>
-      <select class="input" id="shelf" name="shelf">
-        <option value="">All shelves</option>
-        {% for shelf in shelves %}<option{% if found.shelf == shelf.name %} selected{% endif %}>{{ shelf.name }}</option>{% endfor %}
-      </select></div>
-    <div class="field"><label class="field__label" for="from">Pick up</label>
-      <input class="input" id="from" name="from" type="date" min="{{ today }}" value="{{ dates[0] if dates }}"></div>
-    <div class="field"><label class="field__label" for="to">Return</label>
-      <input class="input" id="to" name="to" type="date" min="{{ today }}" value="{{ dates[1] if dates }}"></div>
-    <label class="check check--field"><input class="check__box" type="checkbox" name="free" value="1"{% if found.only_free %} checked{% endif %}> Free on my dates</label>
-    <button class="button" type="submit" data-filter-button>Show items</button>
-  </form>
-  <div class="results">
-    <p class="results__count" data-result-count>{{ found.message }}</p>
-    <nav class="switch" aria-label="Show as" data-view-switch>
-      {% set query = request.args.to_dict() %}
-      <a class="switch__choice" href="{{ url_for('board.board', **dict(query, view='board')) }}" data-view="board"{% if not as_list %} aria-current="true"{% endif %}>Board</a>
-      <a class="switch__choice" href="{{ url_for('board.board', **dict(query, view='list')) }}" data-view="list"{% if as_list %} aria-current="true"{% endif %}>List</a>
-    </nav>
-  </div>
-
-  <div class="nothing" data-nothing{% if found["items"] %} hidden{% endif %}>
-    <p class="nothing__text" data-nothing-text>{% if found.query %}No items match “{{ found.query }}.” Ask the steward to add one, or try another word.{% else %}Nothing is free on those dates. Choose other dates or another shelf.{% endif %}</p>
-    <form action="/wishes" method="post" data-wish{% if not found.query %} hidden{% endif %}>
-      {{ secure(form_token()) }}
-      <input type="hidden" name="text" value="{{ found.query }}" data-wish-text>
-      <button class="button" type="submit">Ask the steward to add one</button>
-    </form>
-  </div>
-
-  <div class="shelves" data-board data-view-panel="board"{% if as_list or not found["items"] %} hidden{% endif %}>
-    {% for shelf in shelves %}
-    <section class="shelf" aria-labelledby="shelf-{{ loop.index }}" data-shelf{% if shelf.empty %} hidden{% endif %}>
-      <h2 class="shelf__name" id="shelf-{{ loop.index }}">{{ shelf.name }}</h2>
-      <ul class="pegs" data-pegs>
-        {% for entry in shelf.pegs %}{{ peg(entry, day, dates, entry.item.id not in shown) }}{% endfor %}
-      </ul>
-    </section>
-    {% endfor %}
-  </div>
-
-  <div class="table-wrap" data-view-panel="list" tabindex="0" role="region" aria-label="Items as a list"{% if not as_list or not found["items"] %} hidden{% endif %}>
-    <table class="table">
-      <caption class="table__caption" data-table-day>{{ day|long_date }}</caption>
-      <thead><tr><th scope="col">Item</th><th scope="col">Shelf</th><th scope="col">Free</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
-      <tbody>
-        {% for shelf in shelves %}{% for entry in shelf.pegs %}
-        <tr data-row="{{ entry.item.id }}"{% if entry.item.id not in shown %} hidden{% endif %}>
-          <th scope="row">{{ entry.item.name }}</th>
-          <td>{{ shelf.name }}</td>
-          <td data-row-free>{{ entry.now.free }} of {{ entry.now.total }} free</td>
-          <td data-row-status>{{ entry.now.tag|join(", ") or "On the board" }}</td>
-          <td><a class="link link--row" href="/items/{{ entry.item.slug }}?day={{ day }}{% if dates %}&amp;from={{ dates[0] }}&amp;to={{ dates[1] }}{% endif %}" data-slug="{{ entry.item.slug }}">Choose<span class="visually-hidden"> {{ entry.item.name }}</span></a></td>
-        </tr>
-        {% endfor %}{% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-<div class="dock">
-  <p class="dock__status" data-live-status hidden>Reconnecting.</p>
-  <div data-tray-slot>{% include "partials/tray_bar.html" %}</div>
+  <h1 class="title" data-day-title>Free {{ "today" if day == today else "on " + day.strftime("%A") }}</h1>
+  <p class="lead">{% include "partials/day_line.html" %}</p>
   {% include "partials/ruler.html" %}
+  <div class="pane glass pane-b">
+    <form class="filters" action="/board" method="get" role="search" aria-label="Find items" data-filters>
+      <input type="hidden" name="day" value="{{ day }}" data-day-field>
+      {% if as_list %}<input type="hidden" name="view" value="list">{% endif %}
+      <div class="field filters__search"><label class="field__label" for="q">Search</label>
+        <input class="input" id="q" name="q" type="search" value="{{ found.query }}" autocomplete="off"></div>
+      <button class="button filters__toggle" type="button" data-filters-toggle hidden>Filters</button>
+      <div class="field filters__more"><label class="field__label" for="shelf">Shelf</label>
+        <select class="input" id="shelf" name="shelf">
+          <option value="">All shelves</option>
+          {% for shelf in shelves %}<option{% if found.shelf == shelf.name %} selected{% endif %}>{{ shelf.name }}</option>{% endfor %}
+        </select></div>
+      <div class="field filters__more"><label class="field__label" for="from">Pick up</label>
+        <input class="input" id="from" name="from" type="date" min="{{ today }}" value="{{ dates[0] if dates }}"></div>
+      <div class="field filters__more"><label class="field__label" for="to">Return</label>
+        <input class="input" id="to" name="to" type="date" min="{{ today }}" value="{{ dates[1] if dates }}"></div>
+      <label class="check filters__more"><input class="check__box" type="checkbox" name="free" value="1"{% if found.only_free %} checked{% endif %}> Free on my dates</label>
+      <button class="button" type="submit" data-filter-button>Show items</button>
+    </form>
+    <div class="results">
+      <p class="results__count" data-result-count>{{ found.message }}</p>
+      <nav class="segments" aria-label="Show as" data-view-switch>
+        {% set query = request.args.to_dict() %}
+        <a class="segments__choice" href="{{ url_for('board.board', **dict(query, view='board')) }}" data-view="board"{% if not as_list %} aria-current="true"{% endif %}>Board</a>
+        <a class="segments__choice" href="{{ url_for('board.board', **dict(query, view='list')) }}" data-view="list"{% if as_list %} aria-current="true"{% endif %}>List</a>
+      </nav>
+    </div>
+
+    <div class="nothing" data-nothing{% if found["items"] %} hidden{% endif %}>
+      <p class="nothing__text" data-nothing-text>{% if found.query %}No items match “{{ found.query }}.” Ask the steward to add one, or try another word.{% else %}Nothing is free on those dates. Choose other dates or another shelf.{% endif %}</p>
+      <form action="/wishes" method="post" data-wish{% if not found.query %} hidden{% endif %}>
+        {{ secure(form_token()) }}
+        <input type="hidden" name="text" value="{{ found.query }}" data-wish-text>
+        <button class="button button--main" type="submit">Ask the steward to add one</button>
+      </form>
+    </div>
+
+    <div class="shelves" data-board data-view-panel="board"{% if as_list or not found["items"] %} hidden{% endif %}>
+      {% for shelf in shelves %}
+      <section class="shelf" aria-labelledby="shelf-{{ loop.index }}" data-shelf{% if shelf.empty %} hidden{% endif %}>
+        <h2 class="shelf__name" id="shelf-{{ loop.index }}">{{ shelf.name }}</h2>
+        <ul class="pegs" data-pegs>
+          {% for entry in shelf.pegs %}{{ peg(entry, day, dates, entry.item.id not in shown) }}{% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+    </div>
+
+    <div class="table-wrap" data-view-panel="list" tabindex="0" role="region" aria-label="Items as a list"{% if not as_list or not found["items"] %} hidden{% endif %}>
+      <table class="table">
+        <caption class="table__caption" data-table-day>{{ day|long_date }}</caption>
+        <thead><tr><th scope="col">Item</th><th scope="col">Shelf</th><th scope="col">Free</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          {% for shelf in shelves %}{% for entry in shelf.pegs %}
+          <tr data-row="{{ entry.item.id }}"{% if entry.item.id not in shown %} hidden{% endif %}>
+            <th scope="row">{{ entry.item.name }}</th>
+            <td>{{ shelf.name }}</td>
+            <td data-row-free>{{ entry.now.free }} of {{ entry.now.total }} free</td>
+            <td data-row-status>{{ entry.now.tag|join(", ") or "On the board" }}</td>
+            <td><a class="link link--row" href="{{ item_link(entry.item.slug, day, dates) }}" data-slug="{{ entry.item.slug }}">Choose<span class="visually-hidden"> {{ entry.item.name }}</span></a></td>
+          </tr>
+          {% endfor %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
-<dialog class="panel" data-panel aria-labelledby="panel-title"></dialog>
 {% endblock %}

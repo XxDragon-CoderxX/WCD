@@ -1,3 +1,4 @@
+{% from "partials/macros.html" import art %}
 <!doctype html>
 <html lang="en"
   {%- if display.large %} data-text="large"{% endif %}
@@ -8,19 +9,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | Pegwell</title>
   <meta name="description" content="Pegwell is the shared equipment board for local nonprofits.">
-  <meta name="theme-color" content="#1F5C4D">
+  <meta name="theme-color" content="#0E2D26">
   <link rel="icon" href="/static/art/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  {# Wait for the whole page before the first paint, so a page change has both sides to work with. #}
+  <link rel="expect" href="#live" blocking="render">
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/layout.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <link rel="stylesheet" href="/static/css/transitions.css">
+  <script src="/static/js/transitions.js"></script>
   <script type="module" src="/static/js/main.js"></script>
   {% block scripts %}{% endblock %}
 </head>
-<body class="page {% block page_class %}{% endblock %}">
+<body class="page">
   <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="scene scene--{% block scene %}board{% endblock %}" aria-hidden="true">
+    {{ art("canopy", "scene__art scene__art--right") }}
+    {{ art("megaphone", "scene__art scene__art--left") }}
+  </div>
   {% include "partials/header.html" %}
   <main class="main" id="main" tabindex="-1">
     {% include "partials/messages.html" %}

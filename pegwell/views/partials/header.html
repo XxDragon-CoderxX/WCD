@@ -1,50 +1,46 @@
-{% from "partials/macros.html" import secure %}
-{% macro menu_link(href, text) %}
-<li class="menu__item"><a class="menu__link" href="{{ href }}"{% if request.path == href or (href != '/' and request.path.startswith(href + '/')) %} aria-current="page"{% endif %}>{{ text }}</a></li>
+{% from "partials/macros.html" import secure, saturday %}
+{% set weekend = saturday(today) %}
+{% macro tab(name, href, text, count=none) %}
+<li class="dock__item"><a class="dock__link" href="{{ href }}" data-tab="{{ name }}"{% if request.path.startswith("/" + name) or (name == "board" and request.path.startswith("/items/")) %} aria-current="page"{% endif %}>
+  <span class="dock__pill" aria-hidden="true"></span><span>{{ text }}</span>{% if count is not none %} <span data-tray-slot>{% with tray = {"count": count} %}{% include "partials/tray_bar.html" %}{% endwith %}</span>{% endif %}</a></li>
 {% endmacro %}
-<header class="header">
-  <div class="header__inner">
-    <a class="wordmark" href="/">
-      <svg class="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="/static/art/mark.svg#mark"></use></svg>
-      Pegwell
-    </a>
-    <nav class="menu" aria-label="Main">
-      <ul class="menu__list">
-        {{ menu_link("/board", "The board") }}
-        {{ menu_link("/plan", "Plan an event") }}
-        {{ menu_link("/how-it-works", "How it works") }}
-        {% if user and user.role == "borrower" %}{{ menu_link("/loans", "My loans") }}{% endif %}
-        {% if user and user.role == "steward" %}{{ menu_link("/desk", "Desk") }}{% endif %}
-      </ul>
-    </nav>
-    <div class="header__tools">
-      <details class="drop" data-drop>
-        <summary class="drop__button">Display</summary>
-        <form class="drop__panel" action="/display" method="post">
-          {{ secure(form_token()) }}
-          <input type="hidden" name="next" value="{{ here if request.method == 'GET' else '/' }}">
-          <fieldset class="choices">
-            <legend class="choices__legend">Make this site easier to use</legend>
-            <label class="check"><input class="check__box" type="checkbox" name="large" value="1"{% if display.large %} checked{% endif %}> Larger text</label>
-            <label class="check"><input class="check__box" type="checkbox" name="contrast" value="1"{% if display.contrast %} checked{% endif %}> Higher contrast</label>
-            <label class="check"><input class="check__box" type="checkbox" name="still" value="1"{% if display.still %} checked{% endif %}> Less motion</label>
-          </fieldset>
-          <button class="button" type="submit">Save display</button>
-        </form>
-      </details>
-      {% if user %}
-      <details class="drop" data-drop>
-        <summary class="drop__button">Account{% if notices %}<span class="count-mark">{{ notices|length }}<span class="visually-hidden"> new {{ "notice" if notices|length == 1 else "notices" }}</span></span>{% endif %}</summary>
-        <div class="drop__panel">
-          <p class="drop__who">{{ user.name }}<br>{{ user.organization }}</p>
-          <p class="drop__line"><a class="link" href="{{ '/desk' if user.role == 'steward' else '/loans' }}">{{ "Desk" if user.role == "steward" else "My loans" }}</a></p>
-          <p class="drop__line"><a class="link" href="/account">Change password</a></p>
-          <form action="/sign-out" method="post">{{ secure(form_token()) }}<button class="button" type="submit">Sign out</button></form>
-        </div>
-      </details>
-      {% else %}
-      <a class="header__sign-in" href="/sign-in">Sign in</a>
-      {% endif %}
-    </div>
-  </div>
+<header>
+  <a class="wordmark" href="/">
+    <svg class="wordmark__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="/static/art/mark.svg#mark"></use></svg>
+    Pegwell
+  </a>
+  <nav class="dock glass" aria-label="Main">
+    <ul class="dock__list">
+      {{ tab("board", "/board?day=" + weekend, "The board") }}
+      {{ tab("plan", "/plan?kind=meal&amp;from=" + weekend + "&amp;to=" + weekend + "&amp;people=120&amp;place=outdoors&amp;food=yes", "Plan an event") }}
+      {{ tab("tray", "/tray", "Tray", (session.get("tray") or {}).get("lines", {})|length) }}
+      <li class="dock__item">
+        <details class="drop" data-drop>
+          <summary class="dock__link">Menu{% if notices %} <span class="dock__count dock__count--note">{{ notices|length }}<span class="visually-hidden"> new {{ "notice" if notices|length == 1 else "notices" }}</span></span>{% endif %}<span class="drop__arrow" aria-hidden="true"></span></summary>
+          <div class="drop__panel">
+            {% if user %}<p class="drop__who">{{ user.name }}<br>{{ user.organization }}</p>{% endif %}
+            <ul class="drop__links">
+              {% if not user %}<li><a class="drop__link" href="/sign-in">Sign in</a></li>
+              {% else %}
+              {% if user.role == "steward" %}<li><a class="drop__link" href="/desk">Desk</a></li>{% else %}<li><a class="drop__link" href="/loans">My loans</a></li>{% endif %}
+              <li><a class="drop__link" href="/account">Change password</a></li>
+              {% endif %}
+            </ul>
+            {% if user %}<form action="/sign-out" method="post">{{ secure(form_token()) }}<button class="button" type="submit">Sign out</button></form>{% endif %}
+            <form class="drop__form" action="/display" method="post">
+              {{ secure(form_token()) }}
+              <input type="hidden" name="next" value="{{ here if request.method == 'GET' else '/' }}">
+              <fieldset class="choices">
+                <legend class="choices__legend">Display</legend>
+                <label class="check"><input class="check__box" type="checkbox" name="large" value="1"{% if display.large %} checked{% endif %}> Larger text</label>
+                <label class="check"><input class="check__box" type="checkbox" name="contrast" value="1"{% if display.contrast %} checked{% endif %}> Higher contrast</label>
+                <label class="check"><input class="check__box" type="checkbox" name="still" value="1"{% if display.still %} checked{% endif %}> Less motion</label>
+              </fieldset>
+              <button class="button" type="submit">Save display</button>
+            </form>
+          </div>
+        </details>
+      </li>
+    </ul>
+  </nav>
 </header>
