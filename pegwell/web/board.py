@@ -119,6 +119,8 @@ def item(slug: str):
             "loans": db.rows(conn, "last_loans", item_id=item["id"]),
             "safety": db.row(conn, "rules_with_source_for_item", item_id=item["id"]),
             "in_tray": get_tray()["lines"].get(item["id"], 0),
+            # Days were chosen on the calendar, so the bar at the bottom shows.
+            "chosen": "chosen" in request.args, "dates_problem": dates_problem(pickup, back, today),
             # Set when someone scanned the label on the item. See scan.py.
             "scanned": short_code(item["id"]) if "scanned" in request.args else ""}
     if is_steward():
@@ -130,6 +132,14 @@ def item(slug: str):
         view["windows"] = nearest_windows(stock, pickup, back, 1, today)
         view["stand_ins"] = substitutes(item, db.rows(conn, "active_items"), stocks, pickup, back, today)
     return render_template("pages/item.html", **view)
+
+
+def dates_problem(pickup: date, back: date, today: date) -> str:
+    try:
+        reservations.check_dates(pickup, back, today)
+    except Problem as problem:
+        return str(problem)
+    return ""
 
 
 def why_not_free(stock, pickup: date, back: date, today: date) -> str:

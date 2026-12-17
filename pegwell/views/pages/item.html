@@ -70,15 +70,16 @@
   <div class="pane glass">
     <section aria-labelledby="strip-title" data-swap="strip">
       <h2 class="heading" id="strip-title">The next 60 days</h2>
-      <p>How many of {{ item.quantity }} are free each day.</p>
-      <ol class="strip">
+      <p>How many of {{ item.quantity }} are free each day. Tap the day you pick up, then the day you return.</p>
+      <ol class="strip" data-days>
         {% for cell in strip %}
         {% if loop.first or cell.day.day == 1 %}<li class="strip__month">{{ cell.day.strftime("%B") }}</li>{% endif %}
-        <li class="strip__day{{ ' strip__day--none' if not cell.free }}{{ ' strip__day--chosen' if pickup <= cell.day <= back }}">
-          <span class="visually-hidden">{{ cell.day|long_date }}: {{ cell.free }} free</span>
+        <li><a class="strip__day{{ ' strip__day--none' if not cell.free }}{{ ' strip__day--chosen' if pickup <= cell.day <= back }}{{ ' strip__day--from' if cell.day == pickup }}{{ ' strip__day--to' if cell.day == back }}"
+          href="/items/{{ item.slug }}?day={{ cell.day }}&amp;from={{ cell.day }}&amp;to={{ cell.day }}&amp;chosen=yes#strip-title" data-day="{{ cell.day }}"{% if pickup <= cell.day <= back %} aria-current="date"{% endif %}>
+          <span class="visually-hidden">{{ cell.day|long_date }}. {{ cell.free or "None" }} free.</span>
           <span aria-hidden="true"><span class="strip__date">{{ cell.day.strftime("%a") }}</span><span class="strip__date">{{ cell.day.day }}</span></span>
           <span class="strip__free" aria-hidden="true">{{ cell.free or "none" }}</span>
-        </li>
+        </a></li>
         {% endfor %}
       </ol>
     </section>
@@ -120,4 +121,5 @@
     </div>
   </div>
 </div>
+<div data-swap="bar">{% include "partials/reserve_bar.html" %}</div>
 {% endblock %}

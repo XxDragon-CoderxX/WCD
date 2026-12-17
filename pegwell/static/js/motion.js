@@ -69,6 +69,11 @@ export function slideIn(element) {
   play(element, [{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: GLIDE });
 }
 
+// The bar at the bottom of the screen comes up from below it.
+export function riseUp(element) {
+  play(element, [{ translate: "0 120%", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 420, easing: GLIDE });
+}
+
 // A copy of a row slides out while the rest of the list closes up behind it.
 export function slideOut(row) {
   if (motionIsOff()) {

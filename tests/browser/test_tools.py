@@ -205,3 +205,116 @@ def test_scan_check_in_and_undo(look_page, look):
     page.get_by_text("1 of 1 in the shed now.").wait_for()
     page.get_by_role("button", name="Undo").click()
     page.get_by_role("button", name="Check in for Scout Troop 12").wait_for()
+
+
+# ---------- Reserving from the calendar ----------
+
+def day(page, date):
+    return page.locator(f"[data-days] [data-day='{date}']")
+
+
+def band(page):
+    return page.evaluate("[...document.querySelectorAll('[data-days] [aria-current]')].map(d => d.dataset.day)")
+
+
+@pytest.mark.parametrize("look", LOOKS)
+@pytest.mark.parametrize("size", SIZES)
+def test_tap_a_day_then_a_later_day_and_reserve_exactly_those(look_page, size, look):
+    page = look_page(size, "choir", look)
+    page.goto("/items/lantern")
+    day(page, "2027-05-07").click()
+    page.locator(".reserve__dates", has_text="Friday, May 7").wait_for()
+    assert band(page) == ["2027-05-07"]
+    day(page, "2027-05-09").click()
+    page.locator(".reserve__dates", has_text="May 7 to 9").wait_for()
+    assert band(page) == ["2027-05-07", "2027-05-08", "2027-05-09"]
+    assert page.get_by_label("Pick up").input_value() == "2027-05-07" and page.get_by_label("Return", exact=True).input_value() == "2027-05-09"
+    bar = page.get_by_role("region", name="The days you chose")
+    bar.get_by_role("button", name="One more").click()
+    bar.get_by_role("button", name="Add to tray").click()
+    page.locator("[data-tray-count]", has_text="1").wait_for()
+    page.goto("/tray")
+    page.get_by_role("button", name="Reserve").click()
+    page.wait_for_url("**/loans")
+    row = page.locator(".loan", has_text="May 7 to 9")
+    assert "Lantern, 2" in row.inner_text()
+
+
+def test_tapping_again_starts_over_and_the_fields_agree(open_page):
+    page = open_page("laptop", "choir")
+    page.goto("/items/lantern")
+    for date, expected in (("2027-05-07", 1), ("2027-05-09", 3), ("2027-05-11", 1), ("2027-05-04", 1), ("2027-05-05", 2)):
+        day(page, date).click()
+        wait_until(page, f"document.querySelectorAll('[data-days] [aria-current]').length === {expected} && document.activeElement.dataset.day === '{date}'")
+    page.get_by_label("Pick up").fill("2027-05-03")
+    page.locator(".reserve__dates", has_text="May 3 to 5").wait_for()
+    page.get_by_role("link", name="Clear these days").click()
+    page.locator("[data-reserve]").wait_for(state="detached")
+
+
+def test_a_visitor_chooses_days_and_signs_in_halfway(open_page):
+    page = open_page("phone")
+    page.goto("/items/lantern")
+    day(page, "2027-05-07").click()
+    page.locator(".reserve__dates", has_text="Friday, May 7").wait_for()
+    day(page, "2027-05-08").click()
+    page.locator(".reserve__dates", has_text="May 7 to 8").wait_for()
+    page.locator("[data-reserve]").get_by_role("button", name="Add to tray").click()
+    page.get_by_role("dialog").get_by_role("link", name="Sign in").click()
+    page.get_by_label("Email").fill("garden@pegwell.example")
+    page.get_by_label("Password", exact=True).fill("hang-it-back")
+    page.locator("main form[action='/sign-in']").get_by_role("button", name="Sign in").click()
+    page.locator(".message", has_text="1 added to your tray.").wait_for()
+    page.goto("/tray")
+    assert (page.locator("[name=from]").first.input_value(), page.locator("[name=to]").first.input_value()) == ("2027-05-07", "2027-05-08")
+
+
+@pytest.mark.parametrize("size", ["phone", "laptop"])
+def test_the_calendar_by_keyboard_and_the_bar_stays_clear(open_page, size):
+    page = open_page(size, "choir")
+    page.goto("/items/lantern")
+    day(page, "2027-04-15").focus()
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.activeElement.innerText").startswith("Friday, April 16.")
+    page.keyboard.press("Enter")
+    page.locator("[data-reserve]").wait_for()
+    let_it_settle(page)
+    for key in ["ArrowDown"] * 8 + ["ArrowUp", "End", "ArrowLeft"]:
+        page.keyboard.press(key)
+        boxes = page.evaluate("""[document.activeElement, document.querySelector('[data-reserve]')].map(e => {
+            const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })""")
+        (left, top, right, bottom), (bar_left, bar_top, bar_right, _) = boxes
+        assert bottom <= bar_top and top >= 0, key
+    page.keyboard.press("Enter")
+    wait_until(page, "document.querySelector('.reserve__dates').textContent === 'April 16 to June 12'")
+    page.get_by_text("Loans can last up to 30 days").wait_for()
+
+
+def test_a_full_day_offers_other_days_and_the_waitlist(open_page):
+    page = open_page("tablet", "garden")
+    page.goto("/items/pa-speaker")
+    day(page, "2027-04-17").click()
+    bar = page.get_by_role("region", name="The days you chose")
+    bar.get_by_role("button", name="Join the waitlist").wait_for()
+    first = bar.locator("[data-open-days]").first
+    name = first.inner_text()
+    first.click()
+    page.locator(".reserve__dates", has_text=name).wait_for()
+    bar.get_by_role("button", name="Add to tray").wait_for()
+
+
+def test_a_steward_chooses_days_but_has_no_tray(open_page):
+    page = open_page("laptop", "steward")
+    page.goto("/items/lantern")
+    day(page, "2027-05-07").click()
+    bar = page.get_by_role("region", name="The days you chose")
+    assert "8 of 8 free" in bar.inner_text() and bar.get_by_role("button").count() == 0
+
+
+def test_the_calendar_without_javascript(open_page):
+    page = open_page("phone", "choir", java_script_enabled=False)
+    page.goto("/items/lantern")
+    day(page, "2027-05-07").click()
+    page.locator("[data-reserve]").get_by_role("button", name="Add to tray").click()
+    page.wait_for_url("**/tray")
+    assert page.locator("[name=from]").first.input_value() == "2027-05-07"

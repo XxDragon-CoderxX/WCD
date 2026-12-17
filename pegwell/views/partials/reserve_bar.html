@@ -1,0 +1,29 @@
+{# The bar that slides in once days are chosen on the calendar. It holds the same forms as the panel
+   at the top of the page. With scripts off, the server draws it when the address says chosen=yes. #}
+{% from "partials/macros.html" import secure, stepper %}
+{% if chosen %}
+{% set is_steward = user and user.role == "steward" %}
+<section class="reserve" aria-label="The days you chose" data-reserve>
+  <div class="reserve__what"><p class="reserve__dates">{{ pickup|date_range(back) }}</p>
+    <p class="small">{% if dates_problem %}{{ dates_problem }}{% elif free %}{{ free }} of {{ item.quantity }} free{{ " the whole time" if pickup != back }}{% else %}None free{{ " the whole time" if pickup != back }}. Try one of these:{% endif %}</p></div>
+  {% if is_steward or dates_problem %}
+  {% elif free %}
+  <form class="reserve__form" action="{{ "/tray/add" if user else "/want" }}" method="post" {{ "data-tray-add" if user else "data-want" }}>
+    {{ secure(form_token()) }}
+    <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}">
+    <input type="hidden" name="next" value="{{ "/tray" if user else "/items/%s?day=%s&from=%s&to=%s" % (item.slug, pickup, pickup, back) }}">
+    {{ stepper("bar-quantity", "quantity", in_tray or 1, free, "How many") }}
+    <button class="button button--main" type="submit" data-tray-button>{{ "Change tray" if in_tray else "Add to tray" }}</button>
+    <p class="field__error" data-tray-error hidden></p>
+  </form>
+  {% else %}
+  <div class="reserve__form">
+    {% for start, end in windows %}<a class="button" href="/items/{{ item.slug }}?from={{ start }}&amp;to={{ end }}&amp;chosen=yes" data-open-days>{{ start|date_range(end) }}</a>{% endfor %}
+    <form action="/waitlist" method="post">{{ secure(form_token()) }}
+      <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}"><input type="hidden" name="quantity" value="1">
+      {% if user %}<button class="button button--solid" type="submit">Join the waitlist</button>{% else %}<a class="button button--solid" href="/sign-in?next={{ here|urlencode }}">Sign in to join the waitlist</a>{% endif %}</form>
+  </div>
+  {% endif %}
+  <a class="reserve__close" href="/items/{{ item.slug }}" data-clear-days><span class="visually-hidden">Clear these days</span></a>
+</section>
+{% endif %}

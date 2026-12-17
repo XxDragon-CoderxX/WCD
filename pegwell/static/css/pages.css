@@ -102,11 +102,31 @@
   .pick__add { display: grid; gap: 0.75rem; }
   .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 4px; margin-top: 1rem; font-variant-numeric: tabular-nums; }
   .strip__month { grid-column: 1 / -1; padding-top: 0.75rem; font-weight: 700; }
-  .strip__day { display: grid; gap: 0.125rem; padding: 0.5rem; background: var(--chip); border: 2px solid transparent; border-radius: var(--round-control); font-size: var(--size-small); line-height: 1.2; }
+  .strip__day { position: relative; display: grid; gap: 0.125rem; height: 100%; padding: 0.5rem; background: var(--chip); color: var(--text); border: 2px solid transparent; text-decoration: none; border-radius: var(--round-control); font-size: var(--size-small); line-height: 1.2; }
   .strip__date { display: block; }
   .strip__free { font-weight: 700; font-size: var(--size-name-small); }
   .strip__day--none { background: transparent; border: 2px dashed var(--glass-shine); }
-  .strip__day--chosen { background: var(--paper); color: var(--ink); }
+  .strip__day:hover { border-color: var(--glass-shine); }
+  .strip__day:focus-visible { z-index: 1; }
+  .strip__day--chosen { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+  .strip__day--chosen:hover { border-color: var(--yellow); }
+  /* The chosen days join into one band: square inside, round at both ends, and no gap. */
+  .strip__day--chosen:not(.strip__day--from) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .strip__day--chosen:not(.strip__day--to) { border-top-right-radius: 0; border-bottom-right-radius: 0; box-shadow: 4px 0 0 var(--paper); }
+
+  /* The bar with the chosen days. It is solid, because the page scrolls under it. */
+  .reserve { position: fixed; z-index: 15; left: 50%; bottom: 1.25rem; transform: translateX(-50%); display: flex; align-items: center; gap: 0.75rem 1.5rem; width: min(var(--page), 100% - 2 * var(--gutter)); padding: 0.75rem 0.75rem 0.75rem 1.375rem; background: var(--night); border: 2px solid var(--yellow); border-radius: var(--round-pane); box-shadow: var(--glass-shadow); }
+  .reserve__what { flex: 1 1 12rem; }
+  .reserve__dates { font-size: var(--size-name); font-weight: 750; line-height: 1.25; }
+  .reserve__form { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 0.5rem 0.75rem; }
+  .reserve__form .field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .reserve__form .stepper { padding: 0.25rem; }
+  .reserve__close { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--round-control); color: var(--text); }
+  .reserve__close:hover { background: var(--chip); }
+  .reserve__close::before { content: ""; width: 1.125rem; height: 1.125rem; background: linear-gradient(45deg, transparent 44%, currentColor 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, currentColor 44% 56%, transparent 56%); }
+  /* Room at the end of the page, and for a day that has the focus, so the bar never covers either. */
+  :root:has(.reserve) { scroll-padding-bottom: 8rem; }
+  .page:has(.reserve) > .footer { padding-bottom: 7rem; }
   .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem 3rem; margin-top: 2.5rem; }
   .about__list { margin-bottom: 1.5rem; }
   .about__row { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-block: 0.5rem; border-bottom: 1px solid var(--rule); }
@@ -215,6 +235,17 @@
     .landing__rings { top: 22%; width: 124vw; transform: translate(34vw, -50%); opacity: 0.5; }
     .sheet { padding: 1.375rem 1.125rem; }
     .quick__answer { min-height: 0; }
+    .reserve { bottom: 5.5rem; flex-wrap: wrap; width: calc(100% - 1.5rem); padding: 0.625rem 0.625rem 0.625rem 1rem; }
+    .reserve__what { flex: 1 1 0; }
+    .reserve__form { order: 1; flex: 1 1 100%; justify-content: start; }
+    .reserve__form > .button--main { flex: 1; min-height: 3.25rem; padding-inline: 0.75rem; }
+    .reserve__form > .button:not(.button--main) { flex: 1 1 40%; padding-inline: 0.5rem; }
+    .reserve__form > form { flex: 1 1 100%; }
+    .reserve__form > form > .button { width: 100%; }
+    .reserve__form .stepper__button { width: 2.75rem; }
+    .reserve__form .stepper__number { width: 3.5rem; }
+    :root:has(.reserve) { scroll-padding-bottom: 15rem; }
+    .page:has(.reserve) > .footer { padding-bottom: 15rem; }
     .filters { display: grid; grid-template-columns: 1fr auto; }
     .filters__toggle:not([hidden]) { display: inline-flex; }
     .filters__toggle[hidden] { display: none; }
@@ -249,6 +280,7 @@
   }
 
   @media (max-width: 47.99em) { [data-text="large"] .bars { grid-template-columns: repeat(7, 1fr); } }
+  @media (max-height: 32em) { .reserve { position: static; flex-wrap: wrap; width: auto; margin: 1rem var(--gutter); transform: none; } }
   @media (max-width: 23em) { .bars { grid-template-columns: repeat(7, 1fr); } }
 
   @media print {
