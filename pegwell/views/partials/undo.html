@@ -1,0 +1,6 @@
+{# The message after each press, with 10 seconds to take it back. js/work.js fills it in. #}
+{% from "partials/macros.html" import secure %}
+<form class="undo" action="/desk/undo" method="post" data-undo="{{ undo.seconds if undo else 10 }}"{% if not undo %} hidden{% endif %}>
+  {{ secure(form_token()) }}<input type="hidden" name="batch" value="{{ undo.batch if undo }}"><input type="hidden" name="next" value="{{ back_to or here }}">
+  <p class="undo__text"{% if undo %} data-message{% endif %} data-undo-text>{{ undo.message if undo }}</p><button class="button" type="submit">Undo</button>
+</form>

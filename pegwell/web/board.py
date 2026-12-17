@@ -11,6 +11,7 @@ from ..core import clock, reservations
 from ..core.availability import free_units, nearest_windows
 from ..core.board import board_data, day_state, ruler_days, summary
 from ..core.clock import days_from
+from ..core.dashboard import where_is
 from ..core.errors import AlreadyDone, NotEnough, Problem
 from ..core.search import matches, substitutes
 from ..core.stock import load_stock
@@ -21,6 +22,8 @@ from .common import (announce_loan, chosen_dates, chosen_day, current_user, empt
 
 bp = Blueprint("board", __name__)
 STRIP_DAYS = 60
+# From the ring chart on the steward's dashboard. Always about today, whatever day the ruler shows.
+WHERE_NOW = {"here": "all here today", "some": "partly out today", "gone": "all out today"}
 
 
 def board_view(conn: sqlite3.Connection, items: list[sqlite3.Row], otherwise: date | None = None) -> dict:
@@ -47,11 +50,15 @@ def find_items(conn: sqlite3.Connection) -> dict:
     if only_free:
         stocks, today = load_stock(conn), clock.today()
         found = [i for i in found if free_units(stocks[i["id"]], pickup, back, today) > 0]
-    message = f"{plural(len(found), 'item')}."
+    now = request.args.get("now", "")
+    if now in WHERE_NOW:
+        stocks, today = load_stock(conn), clock.today()
+        found = [i for i in found if where_is(stocks[i["id"]], today) == now]
+    message = f"{plural(len(found), 'item')}{', ' + WHERE_NOW[now] if now in WHERE_NOW else ''}."
     if not found and query:
         message = f"No items match “{query}.”"
     return {"items": found, "message": message, "query": query, "shelf": shelf,
-            "only_free": only_free}
+            "only_free": only_free, "now": now if now in WHERE_NOW else ""}
 
 
 @bp.get("/board")

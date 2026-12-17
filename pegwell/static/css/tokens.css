@@ -1,6 +1,6 @@
 /* Design tokens: the only place in the site where colors, type sizes and
    spacing steps are defined. This file also fixes the order of the layers. */
-@layer tokens, base, layout, components, pages;
+@layer tokens, base, layout, components, pages, still;
 
 @font-face {
   font-family: "Atkinson Hyperlegible Next";
@@ -66,7 +66,9 @@
     --accent-from: #B4432B;
     --accent-to: #8C2C57;
     --accent-edge: 1px solid rgb(255 255 255 / 0.28);
+    --accent-width: 1px;
     --accent-number: var(--paper);
+    --glow: 0 0 0 1px rgb(255 196 46 / 0.2), 0 6px 34px -4px rgb(255 196 46 / 0.45);
     --bar: rgb(255 255 255 / 0.38);
 
     /* The scene: peg holes, painted outlines and pools of light. Pages move the light. */
@@ -139,6 +141,7 @@
     --accent-from: #0D0F0E;
     --accent-to: #0D0F0E;
     --accent-edge: 2px solid var(--yellow);
+    --accent-width: 2px;
     --accent-number: var(--yellow);
     --hole: rgb(255 255 255 / 0.06);
     --painted: rgb(191 227 211 / 0.05);

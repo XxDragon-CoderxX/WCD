@@ -1,6 +1,6 @@
 <nav class="sub-menu" aria-label="Steward pages">
   <ul class="sub-menu__list">
-    {% for href, text in (("/dashboard", "Dashboard"), ("/desk/items", "Items"), ("/desk/import", "Import"), ("/desk/labels", "Labels"), ("/desk/insights", "Insights"), ("/desk/people", "People")) %}
+    {% for href, text in (("/dashboard", "Dashboard"), ("/desk/loans", "Loans"), ("/desk/items", "Items"), ("/desk/import", "Import"), ("/desk/labels", "Labels"), ("/desk/insights", "Insights"), ("/desk/people", "People")) %}
     <li><a class="sub-menu__link" href="{{ href }}"{% if request.path == href %} aria-current="page"{% endif %}>{{ text }}</a></li>
     {% endfor %}
   </ul>

@@ -32,7 +32,7 @@ def steward_page() -> str:
     late = sum(1 for loan in work["coming_back"] if loan["days_late"])
     numbers = dashboard.steward_numbers(conn, today, len(work["going_out"]), len(work["coming_back"]), late)
     day = read_date(request.args.get("day"))
-    chosen = next((d for d in numbers["week"] if d["day"] == day), numbers["week"][0])
+    chosen = next((d for d in numbers["strip"] if d["day"] == day), numbers["strip"][0])
     return render_template("pages/dashboard_steward.html", **work, **numbers, chosen=chosen,
                            name=current_user()["name"].split()[0],
                            summary=dashboard.summary_for_steward(work["waiting_count"], late))

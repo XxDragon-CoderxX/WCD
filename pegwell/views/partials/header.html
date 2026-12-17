@@ -29,7 +29,7 @@
             <p class="drop__who">{{ user.name }}<br><span class="small">{% if user.role == "steward" %}Steward, {{ user.organization }}{% elif user.membership == "member" %}Borrower, {{ user.organization }}{% else %}Borrower, not confirmed for {{ user.organization }}{% endif %}</span></p>
             <ul class="drop__links">
               {% if user.role == "steward" %}
-              {% for page in ("Items", "Import", "Labels", "Insights", "People") %}<li><a class="drop__link" href="/desk/{{ page|lower }}">{{ page }}</a></li>{% endfor %}
+              {% for page in ("Loans", "Items", "Import", "Labels", "Insights", "People") %}<li><a class="drop__link" href="/desk/{{ page|lower }}">{{ page }}</a></li>{% endfor %}
               {% else %}<li><a class="drop__link" href="/loans">My loans</a></li>{% endif %}
               <li><a class="drop__link" href="/account">Change password</a></li>
             </ul>

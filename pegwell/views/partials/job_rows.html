@@ -1,0 +1,129 @@
+{# Rows of work and their buttons. The dashboard, the Loans page and the scan page all use these, so
+   the same loan always offers the same buttons. Import them "with context". Every button is a plain
+   form, and js/work.js sends the same form in place. #}
+{% from "partials/macros.html" import art, secure %}
+{# Which page to come back to when scripts are off. #}
+{% macro stay() %}<input type="hidden" name="next" value="{{ back_to or here }}">{% endmacro %}
+{% macro pictures(lines) %}<span class="job__art">{% for line in lines[:3] %}{{ art(line.art) }}{% endfor %}</span>{% endmacro %}
+{% macro late(loan) %}{% if loan.days_late %}<p class="job__late">{{ loan.days_late|plural("day") }} late</p>{% endif %}{% endmacro %}
+
+{% macro asking_tools(loan) %}
+{% set r = loan.request %}
+  <div class="job__tools">
+    <details class="job__more" data-keep="decline-{{ r.id }}"><summary class="plain-button">Decline<span class="visually-hidden"> {{ r.who }}</span></summary>
+      <form class="job__form" action="/desk/requests/{{ r.id }}/decline" method="post" data-work>{{ secure(form_token()) }}{{ stay() }}
+        <div class="field"><label class="field__label" for="reason-{{ r.id }}">Reason the group will see</label><input class="input" id="reason-{{ r.id }}" name="reason" required maxlength="300"></div>
+        <p class="field__error" data-work-error hidden></p>
+        <button class="button" type="submit">Decline with this reason</button></form></details>
+    <form action="/desk/requests/{{ r.id }}/approve" method="post" data-work>{{ secure(form_token()) }}{{ stay() }}<button class="button button--solid" type="submit" data-first>Approve<span class="visually-hidden"> {{ r.who }}</span></button><p class="field__error" data-work-error hidden></p></form>
+  </div>
+{% endmacro %}
+
+{% macro leaving_tools(loan) %}
+{% set r = loan.request %}
+  <form class="job__tools" action="/desk/requests/{{ r.id }}/hand-out" method="post" data-work>{{ secure(form_token(), form_key()) }}{{ stay() }}
+    <details class="job__more" data-keep="amounts-{{ r.id }}"><summary class="plain-button">Change amounts<span class="visually-hidden"> for {{ r.who }}</span></summary>
+      <div class="job__form">
+        {% for line in loan.lines %}
+        <div class="field field--row"><label class="field__label" for="out-{{ r.id }}-{{ line.item_id }}">{{ line.name }}, {{ line.quantity }} reserved</label>
+          <input class="input input--count" id="out-{{ r.id }}-{{ line.item_id }}" name="quantity-{{ line.item_id }}" type="number" inputmode="numeric" min="0" max="{{ line.quantity }}" value="{{ line.quantity }}"></div>
+        {% endfor %}
+      </div></details>
+    <button class="button button--solid" type="submit" data-first>Hand out<span class="visually-hidden"> to {{ r.who }}</span></button>
+    <p class="field__error" data-work-error hidden></p>
+  </form>
+{% endmacro %}
+
+{% macro returning_tools(loan) %}
+{% set r, key = loan.request, loan.key or loan.request.id %}
+  <div class="job__tools">
+    <details class="job__more" data-keep="back-{{ key }}"><summary class="button button--solid" data-first>Check in<span class="visually-hidden"> {{ r.who }}</span></summary>
+      <form class="job__form" action="/desk/requests/{{ r.id }}/check-in" method="post" data-work>{{ secure(form_token(), form_key()) }}{{ stay() }}
+        {% for line in loan.lines if line.still_out %}
+        <fieldset class="check-in">
+          <legend class="check-in__name">{{ line.name }}, {{ line.still_out }} out</legend>
+          <div class="field field--row"><label class="field__label" for="back-{{ key }}-{{ line.item_id }}">How many are back<span class="visually-hidden">: {{ line.name }}</span></label>
+            <input class="input input--count" id="back-{{ key }}-{{ line.item_id }}" name="quantity-{{ line.item_id }}" type="number" inputmode="numeric" min="0" max="{{ line.still_out }}" value="{{ line.still_out }}"></div>
+          <div class="check-in__good" role="radiogroup" aria-label="{{ line.name }}: good to lend again?">
+            <span class="field__label">Good to lend again?</span>
+            <label class="check"><input class="check__box" type="radio" name="good-{{ line.item_id }}" value="yes" checked> Yes</label>
+            <label class="check"><input class="check__box" type="radio" name="good-{{ line.item_id }}" value="no" data-no> No</label>
+          </div>
+          <div class="check-in__repair">
+            <div class="field"><label class="field__label" for="broken-{{ key }}-{{ line.item_id }}">How many need repair<span class="visually-hidden">: {{ line.name }}</span></label>
+              <input class="input input--count" id="broken-{{ key }}-{{ line.item_id }}" name="broken-{{ line.item_id }}" type="number" inputmode="numeric" min="0" max="{{ line.still_out }}" value="1"></div>
+            <div class="field"><label class="field__label" for="why-{{ key }}-{{ line.item_id }}">What is wrong<span class="visually-hidden"> with: {{ line.name }}</span></label>
+              <input class="input" id="why-{{ key }}-{{ line.item_id }}" name="reason-{{ line.item_id }}" maxlength="200"></div>
+          </div>
+        </fieldset>
+        {% endfor %}
+        <p class="field__error" data-work-error hidden></p>
+        <button class="button button--main" type="submit">Finish check in<span class="visually-hidden"> for {{ r.who }}</span></button>
+      </form></details>
+  </div>
+{% endmacro %}
+
+{% macro asking(loan) %}
+{% set r = loan.request %}
+<li class="job" id="request-{{ r.id }}" data-row>
+  {{ pictures(loan.lines) }}
+  <div class="job__what"><h3 class="job__who">{{ r.who }}</h3>
+    <p class="small">{{ loan.lines|list_items }}. {{ r.purpose or "Loan" }}, {{ r.pickup_date|date_range(r.return_date) }}</p>
+    {% if r.membership != "member" %}<p class="small">Not confirmed as a member of {{ r.organization }}.</p>{% endif %}
+    {% if loan.rank is not none %}<p class="small"><strong>{{ "Asked first" if loan.rank == 0 else "Asked later" }}.</strong> There is not enough for every group that wants these.</p>{% endif %}
+  </div>
+  {{ asking_tools(loan) }}
+</li>
+{% endmacro %}
+
+{% macro joining_row(person) %}
+<li class="job" id="person-{{ person.id }}" data-row>
+  <span class="job__art"><span class="dock__initials" aria-hidden="true">{{ person.person[:1]|upper }}</span></span>
+  <div class="job__what"><h3 class="job__who">{{ person.person.split()[0] }} wants to join {{ person.organization }}</h3>
+    <p class="small">{{ person.person }} will see this group's loans once you confirm.</p></div>
+  <div class="job__tools">
+    <form action="/desk/people/{{ person.id }}/refuse" method="post" data-work>{{ secure(form_token()) }}{{ stay() }}<button class="plain-button" type="submit">Decline<span class="visually-hidden"> {{ person.person }}</span></button></form>
+    <form action="/desk/people/{{ person.id }}/confirm" method="post" data-work>{{ secure(form_token()) }}{{ stay() }}<button class="button button--solid" type="submit" data-first>Confirm<span class="visually-hidden"> {{ person.person }}</span></button><p class="field__error" data-work-error hidden></p></form>
+  </div>
+</li>
+{% endmacro %}
+
+{% macro leaving(loan) %}
+{% set r = loan.request %}
+<li class="job" id="request-{{ r.id }}" data-row>
+  {{ pictures(loan.lines) }}
+  <div class="job__what"><h3 class="job__who">{{ r.who }}</h3>
+    <p class="small">{{ loan.lines|list_items }}. {{ r.purpose or "Loan" }}, back {{ r.return_date|long_date }}</p></div>
+  {{ leaving_tools(loan) }}
+</li>
+{% endmacro %}
+
+{% macro returning(loan) %}
+{% set r = loan.request %}
+<li class="job" id="request-{{ r.id }}" data-row>
+  {{ pictures(loan.lines) }}
+  <div class="job__what"><h3 class="job__who">{{ r.who }}</h3>
+    <p class="small">{{ loan.lines|list_items("still_out") }}. {{ r.purpose or "Loan" }}, due {{ "today" if r.return_date == today|string else r.return_date|long_date }}</p>{{ late(loan) }}</div>
+  {{ returning_tools(loan) }}
+</li>
+{% endmacro %}
+
+{# One loan on the Loans page: the group, the items, the dates, the status, and its buttons. #}
+{% macro loan_row(loan) %}
+{% set r = loan.request %}
+<li class="job" id="loan-{{ loan.key }}" data-row>
+  {{ pictures(loan.lines) }}
+  <div class="job__what"><h3 class="job__who" tabindex="-1">{{ r.who }}</h3>
+    <p class="small">{{ loan.lines|list_items(how_many_of(r)) }}. {{ r.purpose or "Loan" }}, {{ r.pickup_date|date_range(r.return_date) }}</p>
+    {% if loan.days_late %}{{ late(loan) }}{% else %}<p class="job__status job__status--{{ r.status }}">{{ status_words(r) }}</p>{% endif %}</div>
+  {% if loan.action == "decide" %}{{ asking_tools(loan) }}{% elif loan.action == "hand-out" %}{{ leaving_tools(loan) }}{% elif loan.action == "check-in" %}{{ returning_tools(loan) }}{% endif %}
+</li>
+{% endmacro %}
+{% macro how_many_of(r) -%}{{ "still_out" if r.status == "out" else "quantity" }}{%- endmacro %}
+{% macro status_words(r) -%}
+{% if r.status == "out" %}Out, due {{ "today" if r.return_date == today|string else r.return_date|long_date }}
+{%- elif r.status == "waiting" %}Waiting for you
+{%- elif r.status == "approved" %}{{ "Approved, going out today" if r.pickup_date == today|string else "Approved, never picked up" if r.return_date < today|string else "Approved, pick up " ~ r.pickup_date|long_date }}
+{%- elif r.status == "declined" %}Declined{{ ": " ~ r.decline_reason if r.decline_reason }}
+{%- else %}{{ r.status|capitalize }}{% endif %}
+{%- endmacro %}

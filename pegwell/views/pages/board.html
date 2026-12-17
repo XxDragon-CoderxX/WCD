@@ -11,6 +11,7 @@
     <form class="filters" action="/board" method="get" role="search" aria-label="Find items" data-filters>
       <input type="hidden" name="day" value="{{ day }}" data-day-field>
       {% if as_list %}<input type="hidden" name="view" value="list">{% endif %}
+      {% if found.now %}<input type="hidden" name="now" value="{{ found.now }}">{% endif %}
       <div class="field filters__search"><label class="field__label" for="q">Search</label>
         <input class="input" id="q" name="q" type="search" value="{{ found.query }}" autocomplete="off"></div>
       <button class="button filters__toggle" type="button" data-filters-toggle hidden>Filters</button>
@@ -27,7 +28,7 @@
       <button class="button" type="submit" data-filter-button>Show items</button>
     </form>
     <div class="results">
-      <p class="results__count" data-result-count>{{ found.message }}</p>
+      <p class="results__count"><span data-result-count>{{ found.message }}</span>{% if found.now %} <a class="link link--row" href="/board?day={{ day }}">Show everything</a>{% endif %}</p>
       <nav class="segments" aria-label="Show as" data-view-switch>
         {% set query = request.args.to_dict() %}
         <a class="segments__choice" href="{{ url_for('board.board', **dict(query, view='board')) }}" data-view="board"{% if not as_list %} aria-current="true"{% endif %}>Board</a>

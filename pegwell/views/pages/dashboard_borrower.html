@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import art, field, ring, secure %}
+{% from "partials/macros.html" import art, card_link, field, ring, secure %}
 {% block title %}Dashboard{% endblock %}
 {% block scene %}desk{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
@@ -10,10 +10,10 @@
   <div data-part-of="membership">{% if user.membership == "asked" %}<p class="notices">A steward still has to confirm that you belong to {{ user.organization }}. Until then you see only your own requests.</p>{% endif %}</div>
 
   <div class="dash" data-borrower>
-    <section class="dash__panel dash__panel--4 accent pane-a" aria-labelledby="back-title">
+    <section class="dash__panel dash__panel--4 dash__panel--link accent pane-a" aria-labelledby="back-title">
       {% if next_back %}
       {% set r, time = next_back.request, next_back.time %}
-      <h2 class="dash__title" id="back-title">Bring back next</h2>
+      <h2 class="dash__title" id="back-title">{{ card_link("/loans#request-%d" % r.id, "Bring back next") }}</h2>
       <div class="due">
         <div class="due__ring">{{ ring(time.share, 100) }}{% if time.left or time.late %}<p class="due__days"><strong class="due__number" data-number>{{ time.late or time.left }}</strong><span class="small">{{ "day" if (time.late or time.left) == 1 else "days" }}</span></p>{% endif %}</div>
         <div><p class="due__when">{% if time.late %}{{ time.text }}{% elif not time.left %}Today{% else %}{{ today.fromisoformat(r.return_date).strftime("%A") }}{% endif %}</p>
@@ -24,24 +24,24 @@
           {{ field("to", "New return date", "", "date", min=tomorrow, required=true, hint="Given right away if no other group needs the items.") }}
           <button class="button button--solid" type="submit">Ask for this date</button></form></details>
       {% elif is_new %}
-      <h2 class="dash__title" id="back-title">Your first loan</h2>
+      <h2 class="dash__title" id="back-title">{{ card_link("/board?day=" ~ saturday, "Your first loan") }}</h2>
       <ol class="first">{% for step in ("Pick a day on the board.", "Tap what you need and add it to your tray.", "Send your request. A steward answers here.") %}<li class="first__step">{{ step }}</li>{% endfor %}</ol>
       <a class="button button--main button--wide accent__more" href="/board?day={{ saturday }}">See what is free</a>
       {% else %}
-      <h2 class="dash__title" id="back-title">Bring back next</h2>
+      <h2 class="dash__title" id="back-title">{{ card_link("/loans", "Bring back next") }}</h2>
       <p class="due__when">Nothing right now</p><p>Everything your group borrowed is back on its peg.</p>
       <a class="button button--main button--wide accent__more" href="/board?day={{ saturday }}">See what is free</a>
       {% endif %}
     </section>
 
-    <section class="dash__panel dash__panel--8 glass pane-b" aria-labelledby="have-title">
-      <div class="dash__head"><h2 class="dash__title" id="have-title">What you have</h2><a class="link link--row" href="/loans">See all loans</a></div>
+    <section class="dash__panel dash__panel--8 dash__panel--link glass pane-b" aria-labelledby="have-title">
+      <div class="dash__head"><h2 class="dash__title" id="have-title">{{ card_link("/loans", "What you have") }}</h2><a class="link link--row" href="/loans">See all loans</a></div>
       {% if have %}
       <ul class="jobs">
         {% for thing in have %}
         <li class="job job--thing{{ " job--late" if thing.time.late }}">
           <span class="job__art">{{ art(thing.line.art) }}</span>
-          <div class="job__what"><h3 class="job__who">{{ thing.line.still_out|count_of(thing.line.name) if thing.line.still_out > 1 else thing.line.name }}</h3><p class="small">{% if thing.time.late %}Was due {{ thing.back|long_date }}{% elif not thing.time.left %}Back today{% else %}Back by {{ thing.back|long_date }}{% endif %}</p></div>
+          <div class="job__what"><h3 class="job__who"><a class="job__link" href="/items/{{ thing.line.slug }}">{{ thing.line.still_out|count_of(thing.line.name) if thing.line.still_out > 1 else thing.line.name }}</a></h3><p class="small">{% if thing.time.late %}Was due {{ thing.back|long_date }}{% elif not thing.time.left %}Back today{% else %}Back by {{ thing.back|long_date }}{% endif %}</p></div>
           <p class="{{ "job__late" if thing.time.late else "job__left" }}">{{ thing.time.text }}</p>{{ ring(thing.time.share, 100, short=thing.time.late > 0) }}
         </li>
         {% endfor %}
@@ -49,16 +49,16 @@
       {% else %}<p class="jobs__empty jobs__empty--shown">Items you pick up will hang here, with the day they are due back.</p>{% endif %}
     </section>
 
-    <section class="dash__panel dash__panel--5 solid" aria-labelledby="next-title">
-      <h2 class="dash__title" id="next-title">Your next request</h2>
+    <section class="dash__panel dash__panel--5 dash__panel--link solid" aria-labelledby="next-title">
+      <h2 class="dash__title" id="next-title">{{ card_link("/loans" ~ ("#request-%d" % followed.request.id if followed else ""), "Your next request") }}</h2>
       {% if followed %}
       <p>{{ followed.request.purpose or "Loan" }}, {{ followed.request.pickup_date|date_range(followed.request.return_date) }}. {{ followed.lines|list_items }}.</p>
       <ol class="track" data-track>{% for step in followed.steps %}<li class="track__step track__step--{{ step.state }}"{% if step.state == "now" %} aria-current="step"{% endif %}>{{ step.name }}<span class="visually-hidden">{{ ", done" if step.state == "done" else ", not yet" if step.state == "next" }}</span></li>{% endfor %}</ol>
       {% else %}<p>No requests yet. They show up here as soon as you send one.</p>{% endif %}
     </section>
 
-    <form class="dash__panel dash__panel--3 solid event-count" action="/plan" method="get" data-keep-form>
-      <h2 class="dash__title" id="event-title">Next event</h2>
+    <form class="dash__panel dash__panel--3 dash__panel--link solid event-count" action="/plan" method="get" data-keep-form>
+      <h2 class="dash__title" id="event-title"><a class="dash__link" href="/plan?kind=meal&amp;from={{ saturday }}&amp;to={{ saturday }}&amp;people=120&amp;place=outdoors&amp;food=yes" data-event-link>Next event</a></h2>
       {% for key, value in (("kind", "meal"), ("from", saturday), ("to", saturday), ("place", "outdoors"), ("food", "yes")) %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
       <div class="stepper" data-stepper>
         <button class="stepper__button" type="button" data-step="-5" aria-label="Five fewer people" hidden>−</button>
@@ -68,8 +68,8 @@
       <button class="button button--large button--wide" type="submit">Plan for this many</button>
     </form>
 
-    <section class="dash__panel dash__panel--4 dash__panel--wide solid" aria-labelledby="again-title">
-      <h2 class="dash__title" id="again-title">{{ "Popular" if is_new else "Borrow again" }}</h2>
+    <section class="dash__panel dash__panel--4 dash__panel--wide dash__panel--link solid" aria-labelledby="again-title">
+      <h2 class="dash__title" id="again-title">{{ card_link("/board?day=" ~ saturday, "Popular" if is_new else "Borrow again") }}</h2>
       <p class="small">On {{ saturday|long_date }}</p>
       <ul class="again">
         {% for entry in again %}

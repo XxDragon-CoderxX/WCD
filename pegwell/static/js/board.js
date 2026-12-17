@@ -75,7 +75,7 @@ async function search() {
   if (elements.from.value && elements.to.value < elements.from.value) elements.to.value = elements.from.value;
   const values = {
     q: elements.q.value.trim(), shelf: elements.shelf.value, from: elements.from.value,
-    to: elements.to.value, free: elements.free.checked ? "1" : "",
+    to: elements.to.value, free: elements.free.checked ? "1" : "", now: elements.now?.value ?? "",
   };
   setAddress(values);
   updateLinks(board?.days[ruler.index].date ?? elements.day.value);

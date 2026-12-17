@@ -1,5 +1,5 @@
 {% extends "layout.html" %}
-{% from "partials/macros.html" import art, saturday, secure %}
+{% from "partials/macros.html" import art, card_link, saturday, secure %}
 {% block title %}Dashboard{% endblock %}
 {% block scene %}desk{% endblock %}
 {% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
@@ -15,10 +15,7 @@
 <div class="section section--top dash-page" data-dashboard>
   {% with action = ("/board?day=" ~ saturday(today), "Open the board") %}{% include "partials/greeting.html" %}{% endwith %}
 
-  <form class="undo" action="/desk/undo" method="post" data-undo="{{ undo.seconds if undo else 10 }}"{% if not undo %} hidden{% endif %}>
-    {{ secure(form_token()) }}<input type="hidden" name="batch" value="{{ undo.batch if undo }}">
-    <p class="undo__text"{% if undo %} data-message{% endif %} data-undo-text>{{ undo.message if undo }}</p><button class="button" type="submit">Undo</button>
-  </form>
+  {% include "partials/undo.html" %}
 
   <div data-part-of="conflicts">{% if conflicts %}
   <div class="notices"><h2 class="group-title">More promised than we have</h2>
@@ -26,20 +23,20 @@
   {% endif %}</div>
 
   <div class="dash">
-    <section class="dash__panel dash__panel--4 accent pane-a" aria-labelledby="out-title">
-      <h2 class="dash__title" id="out-title">Loans out today</h2>
+    <section class="dash__panel dash__panel--4 dash__panel--link accent pane-a" aria-labelledby="out-title">
+      <h2 class="dash__title" id="out-title">{{ card_link("/desk/loans?show=out", "Loans out today") }}</h2>
       <p class="accent__number" data-number data-figure="out">{{ out.lines }}</p>
       <svg class="spark" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Loans out on each of 14 days, from {{ days|map(attribute="count")|min }} to {{ most }}. Today, {{ out.lines }}.">
         <path class="spark__today" d="M{{ line.today }} 2V54"></path><path class="spark__line" d="{{ line.path }}" data-line></path></svg>
       <ol class="visually-hidden">{% for d in days %}<li>{{ d.day|long_date }}: {{ d.count }}</li>{% endfor %}</ol>
-      <dl class="trio">{% for name, key in (("Groups", "groups"), ("Units", "units"), ("Late", "late")) %}<div><dt>{{ name }}</dt><dd class="trio__number" data-number data-figure="{{ key }}">{{ out[key] }}</dd></div>{% endfor %}</dl>
+      <dl class="trio">{% for name, key, href in (("Groups", "groups", "out&sort=group"), ("Units", "units", "out"), ("Late", "late", "late")) %}<div class="trio__one"><dt>{{ name }}</dt><dd><a class="trio__number dash__cell" href="/desk/loans?show={{ href }}" data-figure="{{ key }}"><span data-number>{{ out[key] }}</span><span class="visually-hidden"> {{ name|lower }}</span></a></dd></div>{% endfor %}</dl>
     </section>
 
-    <section class="dash__panel dash__panel--5 glass" aria-labelledby="where-title">
-      <h2 class="dash__title" id="where-title">Where everything is</h2>
+    <section class="dash__panel dash__panel--5 dash__panel--link glass" aria-labelledby="where-title">
+      <h2 class="dash__title" id="where-title">{{ card_link("/board", "Where everything is") }}</h2>
       <div class="donut">
         <dl class="donut__key">{% for key, name in (("here", "All here"), ("some", "Some out"), ("gone", "All out")) %}
-          <div class="donut__row"><dt><span class="donut__dot donut__dot--{{ key }}" aria-hidden="true"></span>{{ name }}</dt><dd class="donut__count" data-number data-figure="{{ key }}">{{ where[key] }}</dd></div>{% endfor %}</dl>
+          <div class="donut__row"><dt><span class="donut__dot donut__dot--{{ key }}" aria-hidden="true"></span>{{ name }}</dt><dd><a class="donut__count dash__cell" href="/board?now={{ key }}" data-figure="{{ key }}"><span data-number>{{ where[key] }}</span><span class="visually-hidden"> {{ name|lower }}</span></a></dd></div>{% endfor %}</dl>
         <div class="donut__ring"><svg viewBox="0 0 100 100" role="img" aria-label="{{ where.here }} kinds of item are all here, {{ where.some }} are partly out, and {{ where.gone }} are all out.">
           {{ arc("here", where.here, 0) }}{{ arc("some", where.some, where.here) }}{{ arc("gone", where.gone, where.here + where.some) }}</svg>
           <p class="donut__middle"><strong class="donut__free" data-number data-figure="free">{{ where.free }}</strong><span class="small">of {{ where.total }} free</span></p></div>
@@ -48,8 +45,8 @@
 
     <div class="dash__stack dash__panel--3">
       {% for meter in meters %}
-      <section class="dash__panel solid meter" aria-labelledby="meter-{{ meter.key }}">
-        <h2 class="dash__title" id="meter-{{ meter.key }}">{{ meter.name }}</h2>
+      <section class="dash__panel dash__panel--link solid meter" aria-labelledby="meter-{{ meter.key }}">
+        <h2 class="dash__title" id="meter-{{ meter.key }}">{{ card_link("/desk/loans?show=" ~ meter.show, meter.name) }}</h2>
         <p class="meter__count" data-figure="meter-{{ meter.key }}"><span data-number>{{ meter.done }}</span> of <span data-number>{{ meter.all }}</span></p>
         <svg class="meter__track" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="meter__fill" width="{{ (100 * meter.done / meter.all)|round(1) if meter.all else 0 }}" height="10" data-fill></rect></svg>
       </section>
@@ -58,17 +55,27 @@
 
     {% include "partials/work_list.html" %}
 
-    <section class="dash__panel dash__panel--4 glass" aria-labelledby="week-title" data-week>
-      <h2 class="dash__title" id="week-title" data-week-title>{{ chosen.count|plural("loan") }} out {{ "today" if chosen.day == today else "on " ~ chosen.day.strftime("%A") }}</h2>
+    <section class="dash__panel dash__panel--4 dash__panel--link glass" aria-labelledby="week-title" data-week>
+      <h2 class="dash__title" id="week-title"><a class="dash__link" href="/desk/loans?day={{ chosen.day }}" data-week-title data-week-link>{{ chosen.count|plural("loan") }} out {{ "today" if chosen.day == today else "on " ~ chosen.day|long_date }}</a></h2>
       <p class="small" data-week-text>{{ chosen.pickups|plural("pickup") }} and {{ chosen.returns|plural("return") }} planned.</p>
-      <div class="week">
-        {% for d in week %}
-        {% set tall = [100 * d.count / (most or 1), 4]|max %}
+      <div class="week__bar-row">
+        <button class="week__step" type="button" aria-label="Earlier days" data-week-step="-1" hidden></button>
+        <p class="week__span" data-week-span>The next 60 days</p>
+        <button class="week__today" type="button" data-week-today hidden>Today</button>
+        <button class="week__step week__step--later" type="button" aria-label="Later days" data-week-step="1" hidden></button>
+      </div>
+      <div class="week" data-week-scroll>
+        {% for d in strip %}
+        {% set tall = [100 * d.count / (strip_most or 1), 4]|max %}
         <a class="week__day" href="/dashboard?day={{ d.day }}"{% if d.day == chosen.day %} aria-current="date"{% endif %}
-          data-title="{{ d.count|plural("loan") }} out {{ "today" if d.day == today else "on " ~ d.day.strftime("%A") }}" data-text="{{ d.pickups|plural("pickup") }} and {{ d.returns|plural("return") }} planned.">
-          <svg class="week__art" viewBox="0 0 16 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="week__bar" width="16" y="{{ (100 - tall)|round(1) }}" height="{{ tall|round(1) }}" rx="6" ry="4" data-bar></rect></svg><span aria-hidden="true">{{ d.day.strftime("%a") }}</span><span class="visually-hidden">{{ d.day|long_date }}: {{ d.count|plural("loan") }} out, {{ d.pickups|plural("pickup") }} and {{ d.returns|plural("return") }} planned</span></a>
+          data-day="{{ d.day }}" data-date="{{ d.day|short_date }}" data-title="{{ d.count|plural("loan") }} out {{ "today" if loop.first else "on " ~ d.day.strftime("%A") ~ (", " ~ d.day|short_date if loop.index > 7) }}" data-text="{{ d.pickups|plural("pickup") }} and {{ d.returns|plural("return") }} planned.">
+          <span class="week__month" aria-hidden="true">{{ d.day.strftime("%B") if loop.first or d.day.day == 1 }}</span>
+          <svg class="week__art" viewBox="0 0 16 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="week__bar" width="16" y="{{ (100 - tall)|round(1) }}" height="{{ tall|round(1) }}" rx="6" ry="4"{% if loop.index <= 7 %} data-bar{% endif %}></rect></svg><span class="week__name" aria-hidden="true">{{ d.day.strftime("%a") }}<br><strong>{{ d.day.day }}</strong></span><span class="visually-hidden">{{ d.day|long_date }}: {{ d.count|plural("loan") }} out, {{ d.pickups|plural("pickup") }} and {{ d.returns|plural("return") }} planned</span></a>
         {% endfor %}
       </div>
+      {# The scroll bar. Phones hide the browser's own, so js/days.js turns this slider on instead. #}
+      <input class="week__slider" type="range" min="0" max="{{ strip|length - 7 }}" value="0" aria-label="Scroll through the days" autocomplete="off" data-week-slider hidden>
+      <a class="link link--row" href="/desk/loans?day={{ chosen.day }}" data-week-link>See these loans</a>
     </section>
 
     <div class="dash__panel--12" data-part-of="repairs">{% if repairs %}

@@ -49,6 +49,7 @@ def test_text_contrast(text, background):
     ("outline", "night"), ("outline", "scene-top"), ("outline", "scene-end"), ("line", "paper"),
     ("ink", "paper"), ("ink", "yellow"), ("red", "paper"), ("yellow", "night"), ("yellow", "scene-top"),
     ("steel", "night"), ("alert", "night"), ("paper", "scene-top"), ("ink", "mist"),
+    ("yellow", "accent-from"), ("yellow", "accent-to"),
 ])
 def test_shape_contrast(shape, background):
     assert contrast(shape, background) >= 3

@@ -6,16 +6,17 @@ came back. A day ahead uses the dates of approved loans.
 from __future__ import annotations
 
 import sqlite3
+from collections import Counter
 from collections.abc import Sequence
 from datetime import date, timedelta
 
 from .. import db
-from .availability import free_units
+from .availability import Stock, free_units
 from .clock import days_from
 from .stock import load_stock
 from .words import as_date, plural
 
-DAYS_BEFORE, LINE_DAYS, WEEK_DAYS = 5, 14, 7
+DAYS_BEFORE, LINE_DAYS, STRIP_DAYS = 5, 14, 60
 STEPS = ("Sent", "Approved", "Picked up", "Hung back")
 STEP_NOW = {"waiting": 0, "approved": 1, "out": 2, "returned": 3}
 
@@ -34,14 +35,21 @@ def is_away(line: sqlite3.Row, day: date, today: date) -> bool:
 
 
 def loans_by_day(conn: sqlite3.Connection, today: date) -> list[dict]:
-    """Loans out on each of 14 days: five before today, today, and eight after."""
+    """Loans out on each day, from five days before today to the end of the strip. One query gets
+    every loan, and each day is then counted from the same rows."""
     lines = db.rows(conn, "lines_around")
-    days = []
-    for day in days_from(today - timedelta(days=DAYS_BEFORE), LINE_DAYS):
-        planned = db.row(conn, "pickups_and_returns", day=day.isoformat())
-        days.append({"day": day, "count": sum(is_away(line, day, today) for line in lines),
-                     "pickups": planned["pickups"], "returns": planned["returns"]})
-    return days
+    # A loan with three items is still one pickup and one return.
+    trips = {line["request_id"]: (line["pickup_date"], line["return_date"]) for line in lines}
+    pickups, returns = Counter(first for first, _ in trips.values()), Counter(last for _, last in trips.values())
+    return [{"day": day, "count": sum(is_away(line, day, today) for line in lines),
+             "pickups": pickups[day.isoformat()], "returns": returns[day.isoformat()]}
+            for day in days_from(today - timedelta(days=DAYS_BEFORE), DAYS_BEFORE + STRIP_DAYS)]
+
+
+def where_is(stock: Stock, today: date) -> str:
+    """One kind of item today: all here, some out, or all out ("gone")."""
+    free = free_units(stock, today, today, today)
+    return "here" if free == stock.total else "some" if free else "gone"
 
 
 def where_everything_is(conn: sqlite3.Connection, today: date) -> dict[str, int]:
@@ -49,9 +57,7 @@ def where_everything_is(conn: sqlite3.Connection, today: date) -> dict[str, int]
     stocks = load_stock(conn)
     counts = {"here": 0, "some": 0, "gone": 0}
     for item in db.rows(conn, "active_items"):
-        stock = stocks[item["id"]]
-        free = free_units(stock, today, today, today)
-        counts["here" if free == stock.total else "some" if free else "gone"] += 1
+        counts[where_is(stocks[item["id"]], today)] += 1
     total = sum(counts.values())
     return {**counts, "total": total, "free": total - counts["gone"]}
 
@@ -60,17 +66,18 @@ def steward_numbers(conn: sqlite3.Connection, today: date, going_out: int, comin
                     late: int) -> dict:
     """The panels around the work list. The list itself gives its own lengths."""
     out = db.row(conn, "out_now")
-    days = loans_by_day(conn, today)
-    handed_out = db.value(conn, "handed_out_on", day=today.isoformat())
-    checked_in = db.value(conn, "checked_in_on", day=today.isoformat())
+    every_day = loans_by_day(conn, today)
+    days, strip = every_day[:LINE_DAYS], every_day[DAYS_BEFORE:]
+    handed_out = len(db.rows(conn, "handed_out_on", day=today.isoformat()))
+    checked_in = len(db.rows(conn, "checked_in_on", day=today.isoformat()))
     return {
         "out": {"lines": out["lines"], "groups": out["groups"], "units": out["units"], "late": late},
-        "days": days, "week": days[DAYS_BEFORE:DAYS_BEFORE + WEEK_DAYS],
-        "most": max(day["count"] for day in days),
+        "days": days, "strip": strip,
+        "most": max(day["count"] for day in days), "strip_most": max(day["count"] for day in strip),
         "line": smooth_line([day["count"] for day in days]),
         "where": where_everything_is(conn, today),
-        "meters": [{"key": "out", "name": "Handed out", "done": handed_out, "all": handed_out + going_out},
-                   {"key": "in", "name": "Checked in", "done": checked_in, "all": checked_in + coming_back}],
+        "meters": [{"key": "out", "name": "Handed out", "show": "handed-out", "done": handed_out, "all": handed_out + going_out},
+                   {"key": "in", "name": "Checked in", "show": "checked-in", "done": checked_in, "all": checked_in + coming_back}],
     }
 
 

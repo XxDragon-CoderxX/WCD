@@ -1,7 +1,7 @@
 """The steward's work list: decide requests, hand items out, check them in, undo.
 
-Every action answers twice over: with JSON for js/dashboard.js, or by going back to the dashboard
-for a plain form.
+Every action answers twice over: with JSON for js/dashboard.js, or by going back to the page the
+button was on, for a plain form.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from ..core.decisions import UNDO_SECONDS
 from ..core.errors import AlreadyDone, Problem
 from ..core.ledger import CheckIn
 from ..core.words import as_date, plural
-from ..security import access
+from ..security import access, safe_next
 from .common import announce_change, announce_loan, current_user, get_conn, read_number, wants_json
 
 bp = Blueprint("desk", __name__)
@@ -73,7 +73,7 @@ def recent_undo() -> dict | None:
 
 
 def reply(message: str = "", batch: str = "", error: str = ""):
-    """Answer the script with JSON, or a plain form with the dashboard."""
+    """Answer the script with JSON, or a plain form with the page it came from."""
     if batch:
         session["undo"] = {"batch": batch, "at": clock.now().isoformat(), "message": message}
     if wants_json():
@@ -82,7 +82,7 @@ def reply(message: str = "", batch: str = "", error: str = ""):
         flash(error, "problem")
     elif message and not batch:
         flash(message, "done")
-    return redirect(url_for("dashboard.home"))
+    return redirect(safe_next(request.form.get("next"), url_for("dashboard.home")))
 
 
 def change_loan(request_id: int, action: Callable[[], tuple[str, str]]):

@@ -38,10 +38,12 @@
   @view-transition { navigation: auto; }
 }
 
-/* Less motion: every change on the page is instant. */
-@layer pages {
+/* Less motion: every change on the page is instant. The last layer, so no other rule can beat it. */
+@layer still {
   :root[data-motion="less"] *, :root[data-motion="less"] *::before, :root[data-motion="less"] *::after { transition: none; animation: none; }
+  :root[data-motion="less"] .dash__panel--link:is(:hover, :focus-within) { transform: none; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none; animation: none; }
+    .dash__panel--link:is(:hover, :focus-within, :active) { transform: none; }
   }
 }

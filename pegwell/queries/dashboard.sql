@@ -8,7 +8,7 @@ SELECT COUNT(*) AS lines, COUNT(DISTINCT who) AS groups, COALESCE(SUM(units), 0)
 
 -- name: lines_around
 -- One row for each item of each loan, with the days it was really away when that is known.
-SELECT r.status, r.pickup_date, r.return_date,
+SELECT r.id AS request_id, l.item_id, r.status, r.pickup_date, r.return_date,
   (SELECT MIN(DATE(m.at)) FROM movements m
    WHERE m.request_id = r.id AND m.item_id = l.item_id AND m.kind = 'out' AND m.reverses IS NULL) AS left_on,
   (SELECT MAX(DATE(m.at)) FROM movements m
@@ -18,18 +18,13 @@ SELECT r.status, r.pickup_date, r.return_date,
 FROM requests r JOIN request_lines l ON l.request_id = r.id
 WHERE r.status IN ('approved', 'out', 'returned');
 
--- name: pickups_and_returns
-SELECT :day AS day,
-  (SELECT COUNT(*) FROM requests WHERE status IN ('approved', 'out', 'returned') AND pickup_date = :day) AS pickups,
-  (SELECT COUNT(*) FROM requests WHERE status IN ('approved', 'out', 'returned') AND return_date = :day) AS returns;
-
 -- name: handed_out_on
-SELECT COUNT(DISTINCT r.id) FROM requests r JOIN movements m ON m.request_id = r.id
+SELECT DISTINCT r.id FROM requests r JOIN movements m ON m.request_id = r.id
 WHERE r.status IN ('out', 'returned') AND m.kind = 'out' AND m.reverses IS NULL AND DATE(m.at) = :day
   AND NOT EXISTS (SELECT 1 FROM movements undone WHERE undone.reverses = m.id);
 
 -- name: checked_in_on
-SELECT COUNT(DISTINCT r.id) FROM requests r JOIN movements m ON m.request_id = r.id
+SELECT DISTINCT r.id FROM requests r JOIN movements m ON m.request_id = r.id
 WHERE r.status = 'returned' AND m.kind = 'in' AND m.reverses IS NULL AND DATE(m.at) = :day
   AND NOT EXISTS (SELECT 1 FROM movements undone WHERE undone.reverses = m.id);
 

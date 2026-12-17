@@ -4,6 +4,9 @@
 <svg class="{{ class }}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="/static/art/items.svg#{{ symbol }}"></use></svg>
 {%- endmacro %}
 
+{# A dashboard card's title. The link is stretched over the whole card by css/dashboard.css. #}
+{% macro card_link(href, text) -%}<a class="dash__link" href="{{ href }}">{{ text }}</a>{%- endmacro %}
+
 {# The next Saturday: most borrowing is for a weekend, so the board opens there. #}
 {% macro saturday(today) -%}
 {{ today.fromordinal(today.toordinal() + ((5 - today.weekday()) % 7 or 7)) }}

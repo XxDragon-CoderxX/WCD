@@ -132,6 +132,7 @@
   .loans--after { margin-top: 2rem; }
   .loans--past { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0 2.5rem; }
   .loan { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.25rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); }
+  .loan:target { margin-inline: -0.75rem; padding-inline: 0.75rem; border: 2px solid var(--yellow); border-radius: var(--round-control); }
   .loan__ring { position: relative; display: grid; place-items: center; align-self: start; }
   .loan__ring > * { grid-area: 1 / 1; }
   .loan__days { display: grid; justify-items: center; line-height: 1.1; font-size: var(--size-small); }

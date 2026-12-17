@@ -22,6 +22,10 @@ SELECT r.*, b.person, b.who, b.membership, b.organization
 FROM requests r JOIN borrowers b ON b.id = r.user_id
 WHERE r.status = :status ORDER BY r.created_at, r.id;
 
+-- name: every_request
+SELECT r.*, b.person, b.who, b.membership, b.organization
+FROM requests r JOIN borrowers b ON b.id = r.user_id ORDER BY r.pickup_date, r.id;
+
 -- name: requests_for_user
 -- Their own, and those of other confirmed members of the same group.
 SELECT r.*, b.person, b.who, b.membership, b.organization
