@@ -12,9 +12,14 @@ PYTHON = [p for p in [*CODE.rglob("*.py"), ROOT / "run.py", ROOT / "config.py"]]
 SCRIPTS = sorted((CODE / "static/js").glob("*.js"))
 
 
-def tokens():
+def tokens(theme=""):
+    """The colors by name. With theme="dark", the dark ones take the place of those they change."""
     text = (CODE / "static/css/tokens.css").read_text()
-    return dict(re.findall(r"--([\w-]+): (#[0-9A-F]{6});", text.split("data-text")[0]))
+    found = dict(re.findall(r"--([\w-]+): (#[0-9A-F]{6});", text.split("data-text")[0]))
+    if theme == "dark":
+        part = text.split(':root[data-theme="dark"] {')[1].split("}")[0]
+        found |= dict(re.findall(r"--([\w-]+): (#[0-9A-F]{6});", part))
+    return found
 
 
 def luminance(color):
@@ -23,8 +28,9 @@ def luminance(color):
     return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
 
-def contrast(a, b):
-    light, dark = sorted((luminance(tokens()[a]), luminance(tokens()[b])), reverse=True)
+def contrast(a, b, theme=""):
+    colors = tokens(theme)
+    light, dark = sorted((luminance(colors[a]), luminance(colors[b])), reverse=True)
     return (light + 0.05) / (dark + 0.05)
 
 
@@ -48,8 +54,18 @@ def test_shape_contrast(shape, background):
     assert contrast(shape, background) >= 3
 
 
+@pytest.mark.parametrize("color, background, least", [
+    ("paper", "night", 7), ("paper", "surface", 7), ("paper", "surface-hover", 7), ("yellow", "night", 7),
+    ("alert", "night", 7), ("alert", "surface", 7), ("paper", "scene-top", 7), ("paper", "scene-end", 7),
+    ("line", "night", 3), ("line", "surface", 3), ("outline", "night", 3), ("steel", "night", 3),
+])
+def test_dark_mode_contrast(color, background, least):
+    """Dark mode is also the high contrast look, so its text must reach 7 to 1."""
+    assert contrast(color, background, "dark") >= least
+
+
 def test_colors_live_only_in_tokens():
-    allowed = set(tokens().values())
+    allowed = set(tokens().values()) | set(tokens("dark").values())
     for file in [*CSS, *VIEWS, *SCRIPTS, *(CODE / "static/art").glob("*.svg")]:
         text = re.sub(r'href="[^"]*"', "", file.read_text())
         found = set(re.findall(r"#[0-9a-fA-F]{6}\b", text))
@@ -86,13 +102,17 @@ def test_styles_to_avoid():
         assert banned not in text
 
 
+# While dark mode spreads, these names are set to none.
+TURNED_OFF = {":root[data-turning] :is(.dock, .wordmark, h1.title, .pane-a, .pane-b)"}
+
+
 def test_glass_rules():
     """The blur dies if a parent of a pane has a filter or will-change, and names belong on panes."""
     text = "".join(re.sub(r"/\*.*?\*/", "", f.read_text(), flags=re.S) for f in CSS)
     assert "will-change" not in text
     assert not re.search(r"(?<!backdrop-)(?<!\w)filter:", text)
     named = set(re.findall(r"([^{}]+)\{ view-transition-name", text))
-    assert {n.strip() for n in named} == {".dock", ".wordmark", "h1.title", ".pane-a", ".pane-b"}
+    assert {n.strip() for n in named} == {".dock", ".wordmark", "h1.title", ".pane-a", ".pane-b"} | TURNED_OFF
     scripts = "".join(f.read_text() for f in SCRIPTS)
     assert "infinite" not in scripts and "Infinity" not in scripts
 

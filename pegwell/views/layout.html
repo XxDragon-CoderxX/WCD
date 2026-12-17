@@ -2,14 +2,14 @@
 <!doctype html>
 <html lang="en"
   {%- if display.large %} data-text="large"{% endif %}
-  {%- if display.contrast %} data-contrast="high"{% endif %}
+  {%- if display.dark %} data-theme="dark"{% endif %}
   {%- if display.still %} data-motion="less"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | Pegwell</title>
   <meta name="description" content="Pegwell is the shared equipment board for local nonprofits.">
-  <meta name="theme-color" content="#0E2D26">
+  <meta name="theme-color" content="{{ "#070A09" if display.dark else "#0E2D26" }}">
   <link rel="icon" href="/static/art/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   {# Wait for the whole page before the first paint, so a page change has both sides to work with. #}

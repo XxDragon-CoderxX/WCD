@@ -49,3 +49,11 @@ Found by using the finished redesign as a first-time visitor.
 8. On a phone, the planner list was out of sight below the dial. "Go to your list" jumps to it.
 9. Dates in the 60 day list wrapped unevenly. Day and number now have their own lines.
 10. Text straight on the brightest part of the scene was slightly too faint. The lights are dimmer.
+
+## Dark mode, instant display choices and Home
+
+30. **Dark mode took the place of "Higher contrast."** It has solid panes and clear edges, and a test holds its text to 7 to 1, above the 4.5 needed. A device set to more contrast still gets the solid green look by itself.
+31. **Paper tags and labels stay white in dark mode.** They are paper, and the red late tag must stand out.
+32. **The display cookie can be read by scripts.** That is what lets a choice work at once with no request to the server. It holds only the three choices. The sign-in cookie is still closed to scripts. It has a new name, `look`, because a script cannot replace the older closed cookie.
+33. **A Save button appears only when JavaScript is off,** because nothing else could send the choice.
+34. **On a phone the dock says "Plan,"** so five places fit on one line. Screen readers still hear "Plan an event."

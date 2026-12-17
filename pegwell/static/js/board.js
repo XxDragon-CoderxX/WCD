@@ -50,6 +50,7 @@ async function onLiveChange(items) {
   if (!fresh || !board) return;
   board = { ...board, version: fresh.version, pegs: { ...board.pegs, ...fresh.pegs } };
   showDay(ruler.index, { glow: true });
+  document.dispatchEvent(new Event("livechange"));
   if (filters) search();
 }
 

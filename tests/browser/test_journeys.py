@@ -199,7 +199,7 @@ def test_a_fast_second_click_is_not_blocked(open_page):
 def test_less_motion_makes_page_changes_instant(open_page, site):
     for options, cookie in (({"reduced_motion": "reduce"}, ""), ({}, "still")):
         page = open_page(**options)
-        page.context.add_cookies([{"name": "display", "value": cookie or "none", "url": site}])
+        page.context.add_cookies([{"name": "look", "value": cookie or "none", "url": site}])
         page.goto("/board?day=2027-04-17")
         wait_for_board(page)
         page.get_by_role("link", name="Plan an event").click()

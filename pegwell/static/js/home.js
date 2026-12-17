@@ -67,5 +67,16 @@ function showList(answer, fresh) {
   }
 }
 
+// Someone reserved, handed out or returned something: bring the counts at the top up to date.
+function setUpOverview() {
+  const overview = document.querySelector("[data-overview]");
+  const ask = makeAsker((page) => {
+    if (overview.contains(document.activeElement)) return;
+    overview.replaceChildren(...page.querySelector("[data-overview]").childNodes);
+  }, () => {});
+  document.addEventListener("livechange", () => ask("/"));
+}
+
+setUpOverview();
 setUpMonth();
 setUpQuickPlan();

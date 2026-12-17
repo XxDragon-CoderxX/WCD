@@ -1,6 +1,7 @@
-// Loaded on every page: the dock menu, steppers, double-tap protection, messages and the light on the glass.
+// Loaded on every page: the dock menu, display switches, steppers, double-tap protection, messages and the light on the glass.
 
 import { announce } from "./announce.js";
+import { setUpDisplay } from "./display.js";
 import { motionIsOff } from "./motion.js";
 
 // A drop-down menu closes with Escape or a press outside it.
@@ -73,10 +74,9 @@ export function setUpPrint(root = document) {
 
 // A faint light on the glass follows the pointer. It is only a change of position, never a loop.
 function setUpLight() {
-  if (motionIsOff()) return;
   let waiting = false;
   document.addEventListener("pointermove", (event) => {
-    if (waiting || event.pointerType === "touch") return;
+    if (waiting || motionIsOff() || event.pointerType === "touch") return;
     waiting = true;
     window.requestAnimationFrame(() => {
       waiting = false;
@@ -103,4 +103,5 @@ setUpSteppers();
 setUpOnce();
 setUpPrint();
 setUpLight();
+setUpDisplay();
 greet();

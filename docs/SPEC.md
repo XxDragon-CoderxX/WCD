@@ -59,7 +59,7 @@ You are the lead engineer and designer on **Pegwell**, a shared equipment board 
 
 All colors live in `static/css/tokens.css` and nowhere else. A test computes contrast for the token pairs, and a second test measures it from screenshots: hide the text, sample the pixels behind it, and require 4.5 to 1 on every page at phone and laptop size.
 
-`prefers-reduced-transparency`, `prefers-contrast: more` and our own "higher contrast" setting turn panes solid `#0B2A23` with a white border.
+`prefers-reduced-transparency` and `prefers-contrast: more` turn panes solid `#0B2A23` with a white border. Our own "Dark mode" switch turns the whole site near black, with solid panes, clear edges and text of at least 7 to 1. It spreads in a circle from its switch.
 
 ### Type
 
@@ -117,7 +117,7 @@ Animate only `transform` and `opacity`. With `prefers-reduced-motion: reduce`, o
 
 ### 5.1 Home `/`
 
-1. The board fills the first screen. Left 5 columns: headline on three lines, "Borrow it. / Use it. / Hang it back." Lead: "Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group." Yellow button "See what is free," underlined link "Plan an event." Right 7 columns: 12 real pegs from the database, 4 by 3, with peg holes behind the items only, not behind text. The day strip runs above the pegs. On phones the headline comes first.
+1. An overview. Headline "Borrow it. Use it. Hang it back.", the lead "Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group." and the yellow button "See what is free." Below, one pane with four links, each with its state right now: The board, Plan an event, Your tray, and Sign in, My loans or Desk. Then the live board: day strip and 12 real pegs. The dock's first tab, Home, opens this page.
 2. "One canopy, one month." One pinned scene using `position: sticky` and scroll position only to choose a step. The same canopy goes to Riverside Choir, then Eastside Food Pantry, then Scout Troop 12, while a month calendar fills in. Ends: "Three groups. One canopy. Nobody bought a second." Phones and reduced motion get three still panels.
 3. "Sharing already works." Two or three figures from `data/sources.csv`, each with its source linked beside it.
 4. "How borrowing works." Pick your dates, reserve, pick up, hang it back. This is a true sequence, so number it.
@@ -250,7 +250,7 @@ Werkzeug scrypt password hashes. Signed session cookies: HttpOnly, SameSite=Lax,
 - One polite live region. While the ruler moves, announce only after 400 ms of rest.
 - Form errors: summary at top that takes focus, linked to each field, plus text beside the field.
 - Dialogs use `<dialog>`, return focus, and close with Escape.
-- Display menu: larger text, higher contrast, less motion. Stored in a cookie so the server renders it without a flash.
+- Display switches in the Menu: dark mode, larger text, less motion. Each works at once, with no Save button. Stored in a cookie so the server renders the next page without a flash. Without JavaScript a Save button appears.
 - Core tasks work with JavaScript turned off, using normal forms and pages.
 
 ## 12. Demo data

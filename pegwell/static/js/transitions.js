@@ -59,8 +59,9 @@
       viewTransition.skipTransition();
       document.addEventListener("click", (event) => {
         if (event.target !== root) return;
+        event.stopPropagation(); // Otherwise an open menu would see a press outside it, and close.
         document.elementFromPoint(event.clientX, event.clientY)?.closest("a, button, summary, input, select, label")?.click();
-      }, { once: true });
+      }, { once: true, capture: true });
     };
     document.addEventListener("pointerdown", onPress, { once: true, capture: true });
   }
@@ -77,6 +78,12 @@
       { transformOrigin: "0 0", transform: "none" },
     ], { duration: 480, easing: SPRING });
   }
+
+  // Dark mode moves the same way. See display.js.
+  document.addEventListener("movement", ({ detail }) => {
+    letItStop(detail);
+    letPressesThrough(detail);
+  });
 
   window.addEventListener("pageswap", ({ viewTransition, activation }) => {
     if (!viewTransition || !activation) return;

@@ -1,7 +1,7 @@
 """Every page at three sizes: axe, console errors, sideways scrolling, weight and speed."""
 import pytest
 
-from tests.browser.conftest import AXE, SIZES, let_it_settle, wait_for_board
+from tests.browser.conftest import AXE, SIZES, let_it_settle, wait_for_board, wait_until
 
 PLAN = "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&food=yes"
 PAGES = {
@@ -31,7 +31,7 @@ def test_axe_finds_nothing(open_page, size, user):
         assert run_axe(page) == [], path
 
 
-@pytest.mark.parametrize("settings", [["large"], ["contrast", "still"]])
+@pytest.mark.parametrize("settings", [["large"], ["dark", "still"]])
 def test_axe_with_display_settings(open_page, settings):
     page = open_page("phone", bypass_csp=True)
     for path in ["/", "/board", PLAN, "/items/canopy"]:
@@ -39,9 +39,11 @@ def test_axe_with_display_settings(open_page, settings):
         page.locator("summary", has_text="Menu").click()
         assert run_axe(page) == [], f"{path} with the menu open"
         for name in settings:
-            page.locator(f"input[name={name}]").check()
-        page.get_by_role("button", name="Save display").click()
-        page.wait_for_load_state()
+            page.locator(f"input[type=checkbox][name={name}]").check()
+        assert run_axe(page) == [], f"{path} changed, with the menu open"
+        page.reload()
+        for name in settings:
+            assert page.locator(f"input[type=checkbox][name={name}]").is_checked()
         assert run_axe(page) == [], path
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
 
@@ -117,12 +119,75 @@ def test_at_most_four_panes_and_none_inside_another(open_page, user, size):
         assert most in (1, 2, 3, 4), path
 
 
-@pytest.mark.parametrize("options, cookie", [({"contrast": "more"}, None), ({}, "contrast")])
-def test_panes_turn_solid_for_higher_contrast(open_page, site, options, cookie):
+@pytest.mark.parametrize("options, cookie, pane, edge", [
+    ({"contrast": "more"}, "", "rgb(11, 42, 35)", "rgb(255, 255, 255)"),
+    ({}, "dark", "rgb(20, 26, 24)", "rgb(143, 161, 152)"),
+])
+def test_panes_turn_solid_for_more_contrast(open_page, site, options, cookie, pane, edge):
     page = open_page(**options)
-    if cookie:
-        page.context.add_cookies([{"name": "display", "value": cookie, "url": site}])
+    page.context.add_cookies([{"name": "look", "value": cookie or "none", "url": site}])
     page.goto("/board")
     style = page.evaluate("""() => { const s = getComputedStyle(document.querySelector('.pane-b'));
         return [s.backdropFilter, s.backgroundColor, s.borderBottomColor]; }""")
-    assert style == ["none", "rgb(11, 42, 35)", "rgb(255, 255, 255)"]
+    assert style == ["none", pane, edge]
+
+
+THEME = "document.documentElement.dataset.theme ?? 'light'"
+
+
+@pytest.mark.parametrize("size", ["phone", "laptop"])
+def test_dark_mode_spreads_from_its_switch_and_stays(open_page, size):
+    page = open_page(size)
+    page.goto("/")
+    page.locator("summary", has_text="Menu").click()
+    switch = page.get_by_role("switch", name="Dark mode")
+    switch.click()
+    wait_until(page, "document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-new(root)')")
+    assert page.evaluate(THEME) == "dark"
+    page.get_by_role("link", name="The board").first.click()
+    page.get_by_role("heading", name="Free on Saturday").wait_for()
+    assert page.evaluate(THEME) == "dark"
+    page.locator("summary", has_text="Menu").click()
+    switch.press("Space")
+    wait_until(page, f"({THEME}) === 'light' && !document.documentElement.dataset.turning")
+    page.reload()
+    assert page.evaluate(THEME) == "light"
+    assert page.get_by_role("button", name="Save display").count() == 0
+
+
+def test_dark_mode_pressed_twice_quickly(open_page):
+    page = open_page()
+    page.goto("/board")
+    page.locator("summary", has_text="Menu").click()
+    box = page.get_by_role("switch", name="Dark mode").bounding_box()
+    for _press in range(2):
+        page.mouse.click(box["x"] + 10, box["y"] + 10)
+        page.wait_for_timeout(120)
+    wait_until(page, f"({THEME}) === 'light' && !document.documentElement.dataset.turning")
+    assert not page.get_by_role("switch", name="Dark mode").is_checked()
+
+
+def test_dark_mode_is_instant_with_less_motion(open_page):
+    page = open_page(reduced_motion="reduce")
+    page.goto("/board")
+    page.locator("summary", has_text="Menu").click()
+    page.get_by_role("switch", name="Dark mode").click()
+    assert page.evaluate(THEME) == "dark"
+    assert page.evaluate("document.getAnimations().length") == 0
+
+
+def test_display_choices_without_javascript(open_page):
+    page = open_page(java_script_enabled=False)
+    page.goto("/board")
+    page.locator("summary", has_text="Menu").click()
+    page.get_by_role("switch", name="Dark mode").check()
+    page.get_by_role("button", name="Save display").click()
+    assert page.locator("html").get_attribute("data-theme") == "dark"
+
+
+def test_the_dock_never_covers_the_name(open_page):
+    for size in ("laptop", "tablet", (768, 1024), "phone"):
+        page = open_page(size, "scouts")
+        name, dock = [page.locator(part).bounding_box() for part in (".wordmark", ".dock")]
+        assert name["x"] + name["width"] <= dock["x"] or name["y"] + name["height"] <= dock["y"], size
+        assert dock["x"] >= 0 and dock["x"] + dock["width"] <= page.viewport_size["width"]

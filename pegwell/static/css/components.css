@@ -36,7 +36,7 @@
   .field__label { font-weight: 650; }
   .field__hint { font-size: var(--size-small); }
   .field__error { color: var(--alert); font-weight: 700; }
-  .input { width: 100%; min-width: 0; height: 2.875rem; padding: 0.5rem 0.875rem; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; }
+  .input { width: 100%; min-width: 0; height: 2.875rem; padding: 0.5rem 0.875rem; background: var(--surface); color: var(--surface-text); border: 1px solid var(--line); border-radius: 14px; }
   .input--count { width: 5.5rem; font-variant-numeric: tabular-nums; }
   .input--wrong { border: 3px solid var(--red); }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.875rem; }
@@ -69,15 +69,15 @@
   .segments__choice[aria-current="true"] { background: var(--paper); color: var(--ink); }
 
   /* Messages are paper tags: solid white with ink text */
-  .message { width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 max(var(--gutter), (100% - var(--page)) / 2) 1.25rem; padding: 0.75rem 1.125rem; background: var(--paper); color: var(--ink); border-radius: var(--round-tag); font-weight: 700; }
+  .message { width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 max(var(--gutter), (100% - var(--page)) / 2) 1.25rem; padding: 0.75rem 1.125rem; background: var(--surface); border: 1px solid var(--surface-edge); color: var(--surface-text); border-radius: var(--round-tag); font-weight: 700; }
   .message--problem { background: var(--red); color: var(--paper); }
-  .toast { position: fixed; inset: 5.75rem 1rem auto; z-index: 30; width: fit-content; max-width: min(30rem, calc(100% - 2rem)); margin-inline: auto; padding: 0.75rem 1.25rem; background: var(--paper); color: var(--ink); border-radius: var(--round-tag); text-align: center; font-weight: 700; }
-  .toast:empty { padding: 0; }
+  .toast { position: fixed; inset: 5.75rem 1rem auto; z-index: 30; width: fit-content; max-width: min(30rem, calc(100% - 2rem)); margin-inline: auto; padding: 0.75rem 1.25rem; background: var(--surface); border: 1px solid var(--surface-edge); color: var(--surface-text); border-radius: var(--round-tag); text-align: center; font-weight: 700; }
+  .toast:empty { padding: 0; border: 0; }
   .toast--quiet { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .notices { width: fit-content; max-width: min(46rem, 100%); margin-bottom: var(--gap); padding: 1.125rem 1.25rem; background: var(--paper); color: var(--ink); border-radius: var(--round-tag); display: grid; gap: 0.75rem; justify-items: start; --text: var(--ink); --chip: transparent; --track: var(--mist); --glass-shine: var(--line); }
-  .summary { padding: 1rem 1.25rem; margin-bottom: 1.25rem; max-width: 46rem; background: var(--paper); color: var(--ink); border-radius: var(--round-tag); border-left: 8px solid var(--red); }
+  .notices { width: fit-content; max-width: min(46rem, 100%); margin-bottom: var(--gap); padding: 1.125rem 1.25rem; background: var(--surface); border: 1px solid var(--surface-edge); color: var(--surface-text); border-radius: var(--round-tag); display: grid; gap: 0.75rem; justify-items: start; --text: var(--surface-text); --chip: transparent; --track: var(--surface-hover); --glass-shine: var(--line); }
+  .summary { padding: 1rem 1.25rem; margin-bottom: 1.25rem; max-width: 46rem; background: var(--surface); border: 1px solid var(--surface-edge); color: var(--surface-text); border-radius: var(--round-tag); border-left: 8px solid var(--red); }
   .summary__title { font-size: var(--size-name); font-weight: 700; }
-  .summary__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--red); font-weight: 700; }
+  .summary__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--surface-alert); font-weight: 700; }
   .status-line { margin-bottom: 1rem; font-weight: 700; }
 
   /* The menu at the end of the dock. It is solid, because a pane cannot sit inside a pane. */
@@ -161,10 +161,10 @@
   .dial__track { fill: none; stroke: var(--track); stroke-width: 18; stroke-linecap: round; }
   .dial__fill { fill: none; stroke: var(--yellow); stroke-width: 18; stroke-linecap: round; }
   .dial__grip { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
-  .dial__knob { position: absolute; inset: 21%; display: grid; place-content: center; justify-items: center; background: var(--paper); color: var(--ink); border-radius: 50%; box-shadow: 0 18px 40px -12px rgb(2 14 11 / 0.7); }
+  .dial__knob { position: absolute; inset: 21%; display: grid; place-content: center; justify-items: center; background: var(--surface); border: 1px solid var(--surface-edge); color: var(--surface-text); border-radius: 50%; box-shadow: 0 18px 40px -12px rgb(2 14 11 / 0.7); }
   .dial__number { width: 52cqw; height: 22cqw; padding: 0; background: none; color: inherit; border: 0; border-radius: var(--round-control); font-size: 20cqw; font-weight: 750; line-height: 1; letter-spacing: -0.04em; text-align: center; appearance: textfield; font-variant-numeric: tabular-nums; }
   .dial__number::-webkit-inner-spin-button { appearance: none; }
-  .dial__number:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; box-shadow: none; }
+  .dial__number:focus-visible { outline: 3px solid var(--surface-text); outline-offset: 0; box-shadow: none; }
   .dial__number--long { font-size: 15cqw; }
   .dial__steps { position: absolute; left: 50%; bottom: 1cqw; transform: translateX(-50%); display: flex; gap: 0.625rem; }
 
@@ -177,7 +177,7 @@
   .lines__amount { min-width: 3ch; font-size: var(--size-amount); font-weight: 750; letter-spacing: -0.03em; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
   .lines__tools { display: flex; align-items: center; gap: 0.625rem; }
   .lines__tools--stacked { flex-direction: column; align-items: start; gap: 0.125rem; }
-  .lines__tools--stacked > .input { width: 4.5rem; }
+  .lines__tools--stacked > .input { width: 4.5rem; appearance: textfield; }
 
   /* Tables */
   .table-wrap { position: relative; overflow-x: auto; margin-bottom: 1.5rem; }

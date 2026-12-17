@@ -6,6 +6,7 @@
 |---|---|---|---|
 | December 16, 2026 | The whole site described in `docs/SPEC.md` | Wrote all Python, SQL, HTML, CSS, JavaScript, item drawings, tests and documents. Chose the details listed in `docs/DECISIONS.md`. Looked up the web addresses, author and title for the sources. | Supplied the specification, including the idea, design system, rules, required test values and source claims |
 | December 16, 2026 | The glass redesign in `pegwell-glass-redesign-prompt.md`, matching `pegwell-glass-preview.html` | Rewrote all CSS and pages and most of the JavaScript, added the dial and page transitions, and left the Python, SQL and data alone. Rewrote the tests that described the old look and added new ones; both are listed in `docs/TESTING.md`. Picked and fixed the ten weakest things in `docs/DECISIONS.md`. | Supplied the redesign brief and the preview page |
+| December 16, 2026 | Dark mode in place of the contrast setting, with an animation; display choices that work at once; a Home button that opens an overview | Wrote the dark colors, the spreading animation, the switches, the Home tab, the overview and its counts, and their tests. | Asked for the three changes |
 
 As of December 16, 2026, the student has not edited the code. Each later change should get its own row, saying who made it and what it was.
 

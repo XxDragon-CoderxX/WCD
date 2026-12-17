@@ -15,20 +15,24 @@
 {% endmacro %}
 
 {% block main %}
-<div class="section section--top hero" data-board>
-  <section class="hero__words" aria-labelledby="hero-title">
-    <h1 class="hero__title" id="hero-title"><span class="hero__line">Borrow it.</span> <span class="hero__line">Use it.</span> <span class="hero__line">Hang it back.</span></h1>
+<div class="section section--top">
+  <div class="hero">
+    <h1 class="hero__title"><span class="hero__line">Borrow it.</span> <span class="hero__line">Use it.</span> <span class="hero__line">Hang it back.</span></h1>
     <p class="lead">Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group.</p>
-    <p class="hero__actions"><a class="button button--main" href="/board?day={{ saturday(today) }}">See what is free</a> <a class="hero__link" href="/plan">Plan an event</a></p>
-    <p class="hero__day">{% include "partials/day_line.html" %}</p>
-  </section>
-  <section class="hero__board" aria-label="Twelve items from the board">
-    {% include "partials/ruler.html" %}
-    <ul class="pegs pegs--home glass pane-b" data-pegs>
+    <p class="hero__action"><a class="button button--main" href="/board?day={{ saturday(today) }}">See what is free</a></p>
+  </div>
+  <section class="pane glass pane-a" aria-label="Overview" data-overview>{% include "partials/overview.html" %}</section>
+</div>
+
+<section class="section section--next" aria-labelledby="today-title">
+  <div class="pane glass pane-b">
+    <div class="hero__day"><h2 class="heading" id="today-title">On the board</h2> <p>{% include "partials/day_line.html" %}</p></div>
+    {% with in_pane = true %}{% include "partials/ruler.html" %}{% endwith %}
+    <ul class="pegs pegs--home" data-pegs>
       {% for entry in pegs %}{{ peg(entry, day) }}{% endfor %}
     </ul>
-  </section>
-</div>
+  </div>
+</section>
 
 <section class="section" aria-labelledby="quick-title" id="planning">
   <div class="pane glass quick">

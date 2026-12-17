@@ -45,14 +45,14 @@ def wants_json() -> bool:
 def page_values() -> dict:
     """Values every page can use."""
     user = current_user()
-    display = request.cookies.get("display", "").split(".")
+    display = request.cookies.get("look", "").split(".")
     return {
         "user": user,
         "notices": db.rows(get_conn(), "unread_notices", user_id=user["id"]) if user else [],
         "is_demo": seed.has_demo(get_conn()),
         "form_token": form_token,
         "form_key": new_form_key,
-        "display": {name: name in display for name in ("large", "contrast", "still")},
+        "display": {name: name in display for name in ("large", "dark", "still")},
         "here": request.full_path.rstrip("?"),
         "today": clock.today(),
     }

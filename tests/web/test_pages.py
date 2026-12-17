@@ -4,6 +4,8 @@ import re
 
 import pytest
 
+from tests.web.conftest import Visitor
+
 PUBLIC = ["/", "/board", "/board?view=list", "/items/canopy", "/items/projector", "/plan", "/tray",
           "/how-it-works", "/sources", "/accessibility", "/credits", "/sign-in", "/style",
           "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&food=yes"]
@@ -260,3 +262,18 @@ def test_a_crash_shows_a_plain_page(app, visitor, monkeypatch):
     page = visitor.get("/credits")
     assert page.status_code == 500 and "Something broke on our side" in page.text
     assert "RuntimeError" not in page.text
+
+
+def test_home_is_an_overview_of_everything(app):
+    def overview(visitor):
+        page = visitor.get("/").text
+        assert re.search(r'href="/" data-tab="home" aria-current="page"', page)
+        part = page.split("data-overview>")[1].split("</section>")[0]
+        return " ".join(re.sub(r"<[^>]+>", " ", part).split())
+
+    anyone = overview(Visitor(app))
+    for name in ("The board", "of 24 items free today", "Plan an event", "Your tray Empty", "Sign in"):
+        assert name in anyone
+    assert "late" not in anyone
+    assert "My loans 1 out, 1 coming up 1 late" in overview(Visitor(app).sign_in("scouts"))
+    assert "Desk 2 waiting, 2 going out, 3 coming back 1 late" in overview(Visitor(app).sign_in("steward"))

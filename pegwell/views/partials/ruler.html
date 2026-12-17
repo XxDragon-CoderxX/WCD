@@ -1,5 +1,5 @@
 {# The day strip. A plain form, so it also works with JavaScript turned off. #}
-<form class="ruler glass pane-a" action="{{ request.path }}" method="get" data-ruler aria-label="Choose a day">
+<form class="ruler{{ " glass pane-a" if not in_pane }}" action="{{ request.path }}" method="get" data-ruler aria-label="Choose a day">
   {% for name in ("q", "shelf", "free", "from", "to", "view") if request.args.get(name) %}
   <input type="hidden" name="{{ name }}" value="{{ request.args[name] }}">
   {% endfor %}

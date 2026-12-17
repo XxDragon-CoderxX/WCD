@@ -24,6 +24,7 @@ Three kinds of people use it. **Visitors** look, but never see names. **Borrower
 - **`pegwell/live.py`** tells open pages that something changed.
 - **`pegwell/static/js/board.js`** runs the board in the browser. `ruler.js` (the day strip), `pegs.js` and `motion.js` each do one part.
 - **`pegwell/static/js/item.js`**, **`plan.js`** and **`dial.js`** run the item page and the planner.
+- **`pegwell/static/js/display.js`** runs the dark mode, larger text and less motion switches.
 - **`pegwell/static/js/transitions.js`** decides what moves when one page changes into the next.
 - **`pegwell/static/css/tokens.css`** is every color and size.
 - **`pegwell/static/art/items.svg`** is every drawing.
@@ -98,7 +99,7 @@ Every route has an `@access` line. A test loops over every route as a visitor an
 Visitors see "Out, back Monday," never who has it. The server leaves the name out, so it is not hidden in the page either. *Show: `_out_tag` in `core/board.py`.*
 
 **16. How is it accessible?**
-Everything works by keyboard. Status uses words and shape as well as color. Because the glass lets color through, a test measures text contrast from pictures of every page. There is a plain list view, larger text, higher contrast and less motion. axe finds no problems on any page at three sizes. We have not yet tested with people who use screen readers daily. *Show: the day strip with arrow keys.*
+Everything works by keyboard. Status uses words and shape as well as color. Because the glass lets color through, a test measures text contrast from pictures of every page. There is a plain list view, dark mode with strong contrast, larger text and less motion. axe finds no problems on any page at three sizes. We have not yet tested with people who use screen readers daily. *Show: the day strip with arrow keys.*
 
 **17. What does it do on a phone?**
 The dock moves to the bottom, pegs go two across, the day strip swipes, and the Desk becomes tabs. *Show: a phone, or a narrow window.*

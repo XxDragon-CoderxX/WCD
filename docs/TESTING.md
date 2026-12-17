@@ -8,7 +8,7 @@ Run everything: `.venv/bin/python -m pytest` (several minutes; the browser tests
 | `tests/web` | Every route's permission; every form needs its token; no dead links; visitors never see names; spelling; contrast of solid color pairs; the project's own rules, such as no SQL in Python |
 | `tests/browser` | Chromium at 390x844, 820x1180 and 1440x900: axe on every page, no console errors, no outside requests, 400% zoom, day strip and dial by mouse and keyboard, the strip by touch, at most four glass panes on a screen, page changes under 600 ms, live update within a second, the whole loan ten times in a row, and core tasks with JavaScript off |
 
-`tests/browser/test_contrast.py` measures text on glass. It photographs each screenful with and without its text, finds the pixels that are letters, and compares the text color with what was really behind them. Every page is checked at phone and laptop size, and must reach 4.5 to 1.
+`tests/browser/test_contrast.py` measures text on glass. It photographs each screenful with and without its text, finds the pixels that are letters, and compares the text color with what was really behind them. Every page is checked at phone and laptop size, in the normal look and in dark mode, and must reach 4.5 to 1.
 
 ## Tests the redesign changed
 

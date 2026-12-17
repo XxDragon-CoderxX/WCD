@@ -25,7 +25,9 @@ FIND_TEXT = """() => {
     const color = getComputedStyle(element).color;
     for (const b of boxes) {
       if (b.width < 3 || b.height < 6 || b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) continue;
-      const points = [[b.left + 2, b.top + 2], [b.right - 2, b.bottom - 2], [b.left + b.width / 2, b.top + b.height / 2]];
+      // Points along the top, middle and bottom, so text partly under the dock is left for the next screenful.
+      const points = [];
+      for (let x = b.left + 2; x < b.right; x += 12) points.push([x, b.top + 2], [x, b.top + b.height / 2], [x, b.bottom - 2]);
       const isClear = points.every(([x, y]) => { const hit = document.elementFromPoint(x, y);
         return hit && (hit.contains(element) || element.contains(hit)); });
       if (isClear) found.push({ x: b.left, y: b.top, w: b.width, h: b.height, color, words: words.trim().slice(0, 40) });
@@ -94,10 +96,12 @@ def weakest_text(page, reader):
     return sorted(measured, key=lambda text: text["contrast"])[:4]
 
 
+@pytest.mark.parametrize("look", ["none", "dark"])
 @pytest.mark.parametrize("size", ["phone", "laptop"])
 @pytest.mark.parametrize("user", list(PAGES))
-def test_text_on_glass_is_easy_to_read(open_page, size, user):
+def test_text_on_glass_is_easy_to_read(open_page, site, size, user, look):
     page = open_page(size, user, reduced_motion="reduce", bypass_csp=True)
+    page.context.add_cookies([{"name": "look", "value": look, "url": site}])
     reader = page.context.new_page()
     problems = {}
     for path in PAGES[user]:

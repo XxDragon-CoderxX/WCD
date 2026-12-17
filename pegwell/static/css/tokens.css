@@ -39,6 +39,13 @@
     --coral: #F26A4B;
     --sky: #6FB1E8;
 
+    /* Solid sheets: fields, messages and the dial's middle */
+    --surface: var(--paper);
+    --surface-text: var(--ink);
+    --surface-edge: var(--paper);
+    --surface-hover: var(--mist);
+    --surface-alert: var(--red);
+
     /* Glass */
     --text: var(--paper);
     --glass: rgb(8 32 26 / 0.5);
@@ -94,17 +101,36 @@
   /* Display menu: larger text. Every size is in rem, so the root size moves them all. */
   :root[data-text="large"] { font-size: 120%; }
 
-  /* Display menu: higher contrast. Panes turn solid with a white border. */
-  :root[data-contrast="high"] {
+  /* Display menu: dark mode. Panes are solid with a clear edge, so this is also the high contrast look. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --night: #141A18;
+    --scene-top: #101513;
+    --scene-end: #070A09;
+    --line: #8FA198;
+    --outline: #86A699;
+    --surface: #0B0F0D;
+    --surface-text: var(--paper);
+    --surface-edge: var(--line);
+    --surface-hover: #26302C;
+    --surface-alert: var(--alert);
     --glass: var(--night);
     --glass-deep: var(--night);
-    --glass-line: var(--paper);
-    --glass-shine: var(--paper);
+    --glass-line: var(--line);
+    --glass-shine: var(--line);
     --glass-light: transparent;
     --glass-blur: none;
-    --rule: var(--paper);
-    --line: var(--ink);
-    --outline: #D5E0DB;
+    --hole: rgb(255 255 255 / 0.06);
+    --painted: rgb(191 227 211 / 0.05);
+    --light-green: rgb(42 122 97 / 0.2);
+    --light-amber: rgb(184 115 34 / 0.22);
+    --light-rust: rgb(158 74 48 / 0.16);
+    --light-teal: rgb(32 112 128 / 0.2);
+    --light-coral: rgb(201 96 63 / 0.22);
+    --light-plum: rgb(140 58 70 / 0.16);
+    --light-gold: rgb(196 138 40 / 0.16);
+    --light-blue: rgb(47 124 192 / 0.24);
+    --light-navy: rgb(38 84 128 / 0.18);
   }
 
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -121,8 +147,10 @@
 
   /* On paper there is no scene and no glass: ink on white. */
   @media print {
-    :root, :root[data-contrast="high"] {
+    :root, :root[data-theme="dark"] {
       --text: var(--ink);
+      --surface: var(--paper);
+      --surface-text: var(--ink);
       --alert: var(--red);
       --glass: transparent;
       --glass-line: transparent;

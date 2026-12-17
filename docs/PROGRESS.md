@@ -12,6 +12,7 @@ Last updated December 16, 2026.
 | 6 Test and freeze | Done |
 | 7 Extras | Done: waitlist, item editing, labels, import, insights |
 | Glass redesign | Done on the `glass-redesign` branch: every page, page transitions, contrast measured from pictures |
+| Dark mode, instant display switches, Home overview | Done on the `dark-mode-and-home` branch |
 
 ## Next, for a person
 

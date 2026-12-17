@@ -8,6 +8,11 @@
   .pane-a { view-transition-name: pane-a; }
   .pane-b { view-transition-name: pane-b; }
 
+  /* Dark mode spreads over the whole picture from the switch, so nothing travels on its own. */
+  :root[data-turning] :is(.dock, .wordmark, h1.title, .pane-a, .pane-b) { view-transition-name: none; }
+  :root[data-turning]::view-transition-old(root), :root[data-turning]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  :root[data-turning="light"]::view-transition-old(root) { z-index: 1; }
+
   ::view-transition { pointer-events: none; }
   ::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: var(--glide); }
   ::view-transition-group(dock) { border-radius: 999px; z-index: 5; }

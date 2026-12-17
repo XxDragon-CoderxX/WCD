@@ -1,8 +1,8 @@
-{% from "partials/macros.html" import secure, saturday %}
+{% from "partials/macros.html" import secure, saturday, switch %}
 {% set weekend = saturday(today) %}
-{% macro tab(name, href, text, count=none) %}
-<li class="dock__item"><a class="dock__link" href="{{ href }}" data-tab="{{ name }}"{% if request.path.startswith("/" + name) or (name == "board" and request.path.startswith("/items/")) %} aria-current="page"{% endif %}>
-  <span class="dock__pill" aria-hidden="true"></span><span>{{ text }}</span>{% if count is not none %} <span data-tray-slot>{% with tray = {"count": count} %}{% include "partials/tray_bar.html" %}{% endwith %}</span>{% endif %}</a></li>
+{% macro tab(name, href, text, count=none, short=none) %}
+<li class="dock__item"><a class="dock__link" href="{{ href }}" data-tab="{{ name }}"{% if short %} aria-label="{{ text }}"{% endif %}{% if (name == "home" and request.path == "/") or request.path.startswith("/" + name) or (name == "board" and request.path.startswith("/items/")) %} aria-current="page"{% endif %}>
+  <span class="dock__pill" aria-hidden="true"></span>{% if short %}<span class="dock__full">{{ text }}</span><span class="dock__short">{{ short }}</span>{% else %}<span>{{ text }}</span>{% endif %}{% if count is not none %} <span data-tray-slot>{% with tray = {"count": count} %}{% include "partials/tray_bar.html" %}{% endwith %}</span>{% endif %}</a></li>
 {% endmacro %}
 <header>
   <a class="wordmark" href="/">
@@ -11,8 +11,9 @@
   </a>
   <nav class="dock glass" aria-label="Main">
     <ul class="dock__list">
+      {{ tab("home", "/", "Home") }}
       {{ tab("board", "/board?day=" + weekend, "The board") }}
-      {{ tab("plan", "/plan?kind=meal&amp;from=" + weekend + "&amp;to=" + weekend + "&amp;people=120&amp;place=outdoors&amp;food=yes", "Plan an event") }}
+      {{ tab("plan", "/plan?kind=meal&amp;from=" + weekend + "&amp;to=" + weekend + "&amp;people=120&amp;place=outdoors&amp;food=yes", "Plan an event", short="Plan") }}
       {{ tab("tray", "/tray", "Tray", (session.get("tray") or {}).get("lines", {})|length) }}
       <li class="dock__item">
         <details class="drop" data-drop>
@@ -27,16 +28,16 @@
               {% endif %}
             </ul>
             {% if user %}<form action="/sign-out" method="post">{{ secure(form_token()) }}<button class="button" type="submit">Sign out</button></form>{% endif %}
-            <form class="drop__form" action="/display" method="post">
+            <form class="drop__form" action="/display" method="post" autocomplete="off" data-display>
               {{ secure(form_token()) }}
               <input type="hidden" name="next" value="{{ here if request.method == 'GET' else '/' }}">
               <fieldset class="choices">
                 <legend class="choices__legend">Display</legend>
-                <label class="check"><input class="check__box" type="checkbox" name="large" value="1"{% if display.large %} checked{% endif %}> Larger text</label>
-                <label class="check"><input class="check__box" type="checkbox" name="contrast" value="1"{% if display.contrast %} checked{% endif %}> Higher contrast</label>
-                <label class="check"><input class="check__box" type="checkbox" name="still" value="1"{% if display.still %} checked{% endif %}> Less motion</label>
+                {{ switch("dark", "Dark mode", display.dark, "1", "") }}
+                {{ switch("large", "Larger text", display.large, "1", "") }}
+                {{ switch("still", "Less motion", display.still, "1", "") }}
               </fieldset>
-              <button class="button" type="submit">Save display</button>
+              <noscript><button class="button" type="submit">Save display</button></noscript>
             </form>
           </div>
         </details>
