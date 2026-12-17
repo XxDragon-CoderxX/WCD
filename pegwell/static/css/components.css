@@ -303,12 +303,13 @@
     .shelf > .pegs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
+  /* The offer sits in the page here, because a phone or an upright tablet has no empty corner. */
+  @media (max-width: 63.99em) { .tour--offer { position: relative; right: auto; bottom: auto; width: auto; margin: 5rem var(--gutter) -3rem; } }
+
   @media (max-width: 47.99em) {
-    .tour { right: 0.75rem; bottom: 5.5rem; width: calc(100% - 1.5rem); padding: 0.875rem 1rem; }
+    .tour--offer { margin: 4rem 0.75rem -3rem; }
+    .tour:not(.tour--offer) { right: 0.75rem; bottom: 5.5rem; width: calc(100% - 1.5rem); padding: 0.875rem 1rem; }
     .page:has(.tour) > .footer { padding-bottom: 16rem; }
-    /* The offer sits in the page here, because a small screen has no empty corner. */
-    .tour--offer { position: relative; right: auto; bottom: auto; width: auto; margin: 4rem 0.75rem -3rem; }
-    .page:has(.tour--offer) > .footer { padding-bottom: 6rem; }
     .seek__form { padding-left: 0.5rem; }
     .seek__form > .find__icon { display: none; }
     .sub-menu { border-radius: var(--round-pane); }

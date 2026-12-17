@@ -236,6 +236,8 @@ Added on the `tools-and-tour` branch. Everything here works with JavaScript off 
 
 **Reserve from the calendar.** Each of the next 60 days on the item page is a link. Tap one day, then a later one to stretch the loan. A bar at the bottom shows the dates, how many are free on all of them, the amount and Add to tray. With none free it offers the nearest open days and the waitlist.
 
+**Chat.** A round button at the bottom right of every page opens it. Answers come only from the shed's records, the written answers and the site's pages. No AI, no packages, no connection. Without JavaScript the button opens `/chat`.
+
 **Search and help.** Control+K, Command+K or the search button in the dock. Results in four groups: Answers, Items, Pages, Actions, and only what the person's role may see, enforced by the server. Answers come word for word from `data/answers.csv`, ranked with BM25 written in `core/answers.py`. When nothing scores well enough it says "I could not find that." It never writes new text. `/help?q=` does the same with JavaScript off. It is called "Search and help."
 
 **Impact counter.** "42 loans shared instead of bought, by 6 groups, from one shed." One loan here is one item lent on one request, counted from the movements. It links to "How we count" on How it works, and says "Demo data" while the demo is loaded.
@@ -257,9 +259,10 @@ pegwell/
   __init__.py  db.py  schema.sql  seed.py  live.py  security.py
   queries/*.sql
   core/   availability.py  reservations.py  planner.py  ledger.py  search.py  answers.py
+          facts.py  passages.py
           loanbook.py  repairs.py  popularity.py  impact.py  clock.py
   web/    pages.py  board.py  plan.py  loans.py  desk.py  desk_loans.py  repairs.py  scan.py
-          help.py  tour.py  auth.py  api.py
+          help.py  chat.py  tour.py  auth.py  api.py
   views/  layout.html  partials/  pages/
   static/ css/  js/  art/  fonts/
 data/     items.csv  organizations.csv  rules.csv  sources.csv  answers.csv

@@ -23,6 +23,7 @@ Three kinds of people use it. **Visitors** look and plan, but have no tray and n
 - **`pegwell/web/wanted.py`** remembers what a visitor picked until they sign in.
 - **`pegwell/core/planner.py`** turns "120 people, outdoors" into a list, using `data/rules.csv`.
 - **`pegwell/core/search.py`** finds items despite typing mistakes, and ranks substitutes.
+- **`pegwell/web/chat.py`** is the chat in the corner. It tries one small reader after another until one has an answer. `core/facts.py` knows about items and days, and `core/passages.py` reads the site's own pages.
 - **`pegwell/core/answers.py`** ranks the answers in `data/answers.csv`. `web/help.py` adds items, pages and actions.
 - **`pegwell/core/loanbook.py`**, **`repairs.py`**, **`popularity.py`** and **`impact.py`** are the steward's lists, repairs and counts.
 - **`pegwell/web/scan.py`** answers a scanned label, and **`tour.py`** holds the tour's three stops.

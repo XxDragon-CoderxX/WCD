@@ -1,6 +1,7 @@
-// Loaded on every page: the dock menu, search, the tour, display switches, steppers, double-tap protection, passwords, messages and the light on the glass.
+// Loaded on every page: the dock menu, search, the chat, the tour, display switches, steppers, double-tap protection, passwords, messages and the light on the glass.
 
 import { announce } from "./announce.js";
+import { setUpChat } from "./chat.js";
 import { setUpDisplay } from "./display.js";
 import { motionIsOff } from "./motion.js";
 import { setUpSearch } from "./search.js";
@@ -131,5 +132,6 @@ setUpPrint();
 setUpLight();
 setUpDisplay();
 setUpSearch();
+setUpChat();
 setUpTour();
 greet();

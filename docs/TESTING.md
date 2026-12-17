@@ -46,7 +46,9 @@ No test was skipped, and none was made easier. These were edited:
 
 `tests/core/test_answers.py` asks 28 real questions, some with typing mistakes, and 8 unrelated ones plus blanks. `tests/web/test_help.py` asks for everything as each role and opens every link that comes back.
 
-Running the whole suite found real faults, now fixed: the test servers never stopped their threads, until the computer had none left; the new search button made the dock wider than a small phone for borrowers, and the scan page ran off the side at 400% zoom.
+`tests/web/test_chat.py` asks the chat real questions and checks the number, the link and the follow-ups, that nonsense gets no answer, and that names and loans stay with the right people. `tests/browser/test_chat.py` uses it at all three sizes in both looks, and with JavaScript off.
+
+Running the whole suite found real faults, now fixed: a question typed in the first moment after the chat opened was lost; the test servers never stopped their threads, until the computer had none left; the new search button made the dock wider than a small phone for borrowers, and the scan page ran off the side at 400% zoom.
 
 How the internet is kept out: the browser tests block and report any request to another address.
 

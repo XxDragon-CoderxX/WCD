@@ -1,0 +1,20 @@
+{# The chat in the corner. Without scripts the button is a link to the same chat on its own page. #}
+{% if request.path != "/chat" %}
+<a class="chat-button no-print" href="/chat" aria-label="Ask a question" data-chat-open>
+  <svg class="chat-button__icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M6 5h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H15l-7 6v-6H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" fill="currentColor"></path><path class="chat-button__lines" d="M9 11.5h14M9 16.5h9" stroke-width="2.5" stroke-linecap="round"></path></svg>
+  <svg class="chat-button__close" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="m9 9 14 14M23 9 9 23" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"></path></svg>
+</a>
+<section class="chat no-print" id="chat" role="dialog" aria-labelledby="chat-title" hidden data-chat data-chat-who="{{ user.id if user else "visitor" }}">
+  <div class="chat__head">
+    <div><h2 class="chat__title" id="chat-title">Ask Pegwell</h2><p class="chat__note">Answers come only from this website.</p></div>
+    <button class="chat__small" type="button" data-chat-clear>Clear</button>
+    <button class="chat__small" type="button" data-chat-close>Close</button>
+  </div>
+  <div class="chat__log" role="log" aria-label="Conversation" tabindex="0" data-chat-log></div>
+  <form class="chat__form" action="/chat" method="get">
+    <label class="visually-hidden" for="chat-question">Your question</label>
+    <input class="chat__input" id="chat-question" name="q" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Type a question" data-chat-input>
+    <button class="chat__send" type="submit">Ask</button>
+  </form>
+</section>
+{% endif %}

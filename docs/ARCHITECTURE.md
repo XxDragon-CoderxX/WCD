@@ -53,6 +53,7 @@ Dashboards use `/events?about=loans`. The server decides whose changes each one 
 - **Popularity.** `core/popularity.py` counts rows from the query `item_loans`. `web/board.py` asks for it only when the reader is a steward, so nobody else's page ever holds it. `core/impact.py` uses the same query.
 - **Scanning.** `web/scan.py` answers `/i/<code>`. It only reads. The buttons on it are the same forms as the work list.
 - **Calendar.** Each day is a link with the dates in its address. `js/calendar.js` turns two taps into a range, and the server draws the bar.
+- **The chat.** `web/chat.py` answers `/api/chat` and the page `/chat`. `core/facts.py` reads what is asked and fills in sentences from an item's row and `availability.py`. `core/passages.py` cuts the public pages into paragraphs, which `answers.py` ranks like any written answer. `js/chat.js` shows the messages.
 - **Search and help.** `web/help.py` builds the results for `/help` and `/api/ask` from one function. `core/answers.py` ranks `data/answers.csv`. Rows for other roles are left out before ranking.
 - **Tour.** `web/tour.py` holds the stops. `js/tour.js` draws the light.
 
@@ -75,5 +76,5 @@ Scrypt password hashes; signed, HttpOnly, SameSite cookies; a new session at sig
 - SQLite allows one writer at a time. That is plenty for a town, not for a country.
 - The sign-in and sign-up limits are in memory and reset when the server restarts.
 - The sign-up page lists the names of the groups so people can pick theirs. It shows nothing about their loans.
-- Search and help finds only what is written in `data/answers.csv`. It cannot answer anything new.
+- Search and help finds only what is written in `data/answers.csv`. The chat adds the shed's records and the site's pages. It matches words and does not understand language, so an unusual wording can miss or get a nearby answer.
 - The tray and the remembered item live in the signed session cookie. People cannot change it, but they could read their own.

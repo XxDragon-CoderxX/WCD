@@ -99,3 +99,11 @@ Found by using the finished redesign as a first-time visitor.
 3. When no day was free, the suggested days broke across two lines on a phone. They are shorter now.
 4. Nothing on the screen mentioned the keyboard shortcut. The search box now names its keys, except on phones and tablets.
 5. After the first tap on the calendar, nothing said what a second tap does. The bar now says it.
+
+### The chat in the corner
+
+63. **The chat has no AI, no packages and no connection.** It tries a list of small readers in order: the shed's records for items, days and loans, then the written answers, then the text of the site's own pages. If none fits, it says so.
+64. **A message may be about the last thing named.** "How heavy is the canopy?" then "Is it free on Saturday?" works. The page sends the item's name back with each question, and the server keeps nothing.
+65. **The conversation lives in the browser tab only** and is thrown away when a different person signs in, because it may hold a group's loans.
+66. **The button sits above the dock on phones** and hides while the reserve bar or a tour card needs the corner. The tour's offer now sits in the page on upright tablets too.
+67. **It does not mention address, hours or phone number, because the site has none.** It says that instead of guessing.

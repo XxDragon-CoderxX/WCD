@@ -16,6 +16,10 @@ Last updated December 17, 2026.
 | Landing page, dashboards, accounts | Done on the `dashboards-and-accounts` branch |
 | Corners, card links, Loans page, 60-day strip, repairs, popularity, scanning, calendar reserving, search and help, impact counter, quick tour, demo history | Done on the `tools-and-tour` branch |
 
+## The chat
+
+A round button at the bottom right opens it on every page. It answers from the shed's records, the written answers and the site's pages, with no AI and no connection.
+
 ## Next, for a person
 
 - Open all five sources and mark them verified in `data/sources.csv`. See `docs/SOURCES.md`.

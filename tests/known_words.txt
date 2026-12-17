@@ -32,6 +32,7 @@ an
 and
 animations
 another
+answer
 answers
 anthropic
 any
@@ -194,6 +195,7 @@ connects
 content
 contrast
 control
+conversation
 cooler
 coolers
 coral
@@ -391,6 +393,7 @@ help
 helped
 helps
 here
+hi
 hill
 hint
 history
@@ -521,6 +524,7 @@ marked
 match
 may
 md
+me
 meal
 measured
 meeting
@@ -646,6 +650,7 @@ phone's
 phones
 pick
 picked
+picking
 picks
 pickup
 pickups
@@ -1010,6 +1015,7 @@ wash
 way
 wcag
 we
+website
 wed
 wednesday
 week
