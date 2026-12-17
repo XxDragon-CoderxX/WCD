@@ -18,7 +18,7 @@ export function explain(error) {
 
 // `refresh` brings the page up to date. `restingPlace` gives the element that takes the focus when a
 // list is empty. `rowsLeave` is for lists where a finished row is always done with.
-export function setUpWork({ page, refresh, restingPlace, rowsLeave = false, after = () => "" }) {
+export function setUpWork({ page, refresh, restingPlace, rowsLeave = false }) {
   const undo = page.querySelector("[data-undo]");
   let undoTimer;
 
@@ -39,7 +39,7 @@ export function setUpWork({ page, refresh, restingPlace, rowsLeave = false, afte
         row.remove();
       }
       focus?.focus();
-      showUndo({ ...answer, message: `${answer.message}${after(form)}` });
+      showUndo(answer);
       await refresh();
       if (document.activeElement === document.body) restingPlace()?.focus();
     } catch (error) {

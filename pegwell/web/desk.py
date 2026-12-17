@@ -15,7 +15,7 @@ from ..core import clock, decisions, ledger, repairs, reservations
 from ..core.decisions import UNDO_SECONDS
 from ..core.errors import AlreadyDone, Problem
 from ..core.ledger import CheckIn
-from ..core.words import as_date, plural
+from ..core.words import as_date, count_of, join_words, plural
 from ..security import access, safe_next
 from .common import announce_change, announce_loan, current_user, get_conn, read_number, wants_json
 
@@ -158,6 +158,10 @@ def check_in(request_id: int):
         batch = ledger.check_in(get_conn(), request_id, returns, current_user()["id"], clock.today(),
                                 request.form.get("form_key", ""))
         back = sum(r.quantity for r in returns.values())
+        if request.form.get("scanned"):
+            names = [count_of(returns[line["item_id"]].quantity, line["name"]) for line in lines
+                     if returns[line["item_id"]].quantity]
+            return f"{join_words(names)} checked in. Ready for the next scan.", batch
         total = sum(line["still_out"] for line in lines)
         return (f"{back} of {total} back on the board." if back < total else "Everything checked in."), batch
     return change_loan(request_id, action)

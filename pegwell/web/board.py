@@ -10,6 +10,7 @@ from .. import db
 from ..core import clock, reservations
 from ..core.availability import free_units, nearest_windows
 from ..core.board import board_data, day_state, ruler_days, summary
+from ..core.catalog import short_code
 from ..core.clock import days_from
 from ..core.dashboard import where_is
 from ..core.errors import AlreadyDone, NotEnough, Problem
@@ -117,7 +118,9 @@ def item(slug: str):
             "usable": stock.usable, "in_repair": stock.in_repair,
             "loans": db.rows(conn, "last_loans", item_id=item["id"]),
             "safety": db.row(conn, "rules_with_source_for_item", item_id=item["id"]),
-            "in_tray": get_tray()["lines"].get(item["id"], 0)}
+            "in_tray": get_tray()["lines"].get(item["id"], 0),
+            # Set when someone scanned the label on the item. See scan.py.
+            "scanned": short_code(item["id"]) if "scanned" in request.args else ""}
     if is_steward():
         # Nobody else is ever sent how often an item is borrowed.
         view["popular"] = popularity(conn, item["id"], today)

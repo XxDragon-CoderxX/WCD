@@ -1,4 +1,4 @@
-// The Loans page for stewards: the same buttons as the dashboard, and live updates.
+// The Loans, Repairs and scan pages for stewards: the same buttons as the dashboard, and live updates.
 
 import { announce } from "./announce.js";
 import { makeAsker } from "./fresh.js";

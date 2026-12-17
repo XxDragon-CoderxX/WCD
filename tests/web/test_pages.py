@@ -220,7 +220,7 @@ def test_spreadsheet_import_previews_then_saves(steward, visitor):
 def test_labels(steward, visitor):
     assert "PW-001" in steward.get("/desk/labels").text
     assert b"<svg" in steward.get("/desk/labels/1.svg").data
-    assert visitor.get("/i/PW-001").location == "/items/canopy"
+    assert visitor.get("/i/PW-001").location == "/items/canopy?scanned=yes"
     assert visitor.get("/i/nonsense").status_code == 404
 
 

@@ -128,20 +128,10 @@ def labels():
 @access("steward")
 def label_qr(item_id: int):
     """The QR square for one item. It holds the address of the item's page."""
-    address = url_for("shed.by_code", code=catalog.short_code(item_id), _external=True)
+    address = url_for("scan.by_code", code=catalog.short_code(item_id), _external=True)
     picture = BytesIO()
     segno.make(address, error="m").save(picture, kind="svg", border=2, scale=4)
     return Response(picture.getvalue(), mimetype="image/svg+xml")
-
-
-@bp.get("/i/<code>")
-@access("public")
-def by_code(code: str):
-    """The short address on a printed label."""
-    item = db.row(get_conn(), "item_by_id", id=catalog.id_from_code(code))
-    if item is None or not item["active"]:
-        abort(404)
-    return redirect(url_for("board.item", slug=item["slug"]))
 
 
 @bp.get("/desk/insights")

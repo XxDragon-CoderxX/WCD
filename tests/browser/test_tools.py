@@ -192,3 +192,16 @@ def test_the_graph_by_mouse_and_keyboard(look_page):
     assert page.evaluate("document.activeElement.innerText").startswith("March:")
     page.get_by_label("12 weeks").check()
     assert points.first.is_hidden() and page.locator("[data-span=weeks] .graph__point").count() == 12
+
+
+# ---------- Scanning a label ----------
+
+@pytest.mark.parametrize("look", LOOKS)
+def test_scan_check_in_and_undo(look_page, look):
+    page = look_page("phone", "steward", look)
+    page.goto("/i/PW-009")
+    page.get_by_role("button", name="Check in for Scout Troop 12").click()
+    page.locator("[data-undo]", has_text="1 megaphone checked in. Ready for the next scan.").wait_for()
+    page.get_by_text("1 of 1 in the shed now.").wait_for()
+    page.get_by_role("button", name="Undo").click()
+    page.get_by_role("button", name="Check in for Scout Troop 12").wait_for()

@@ -7,6 +7,7 @@
 {% block main %}
 <div class="section section--top">
   <p class="back"><a class="link" href="/board?day={{ pickup }}">Back to the board</a></p>
+  {% if scanned and not user %}<p class="small">Steward? <a class="link link--row" href="/sign-in?next=/i/{{ scanned }}">Sign in to check this in</a></p>{% endif %}
   <div class="split split--even">
     <div class="stage glass pane-a" data-swap="stage">
       <div class="stage__item" data-hero>

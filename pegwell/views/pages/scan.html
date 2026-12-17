@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% from "partials/macros.html" import art %}
+{% from "partials/job_rows.html" import check_in_form, leaving_tools, late with context %}
+{% block title %}{{ item.name }}, scanned{% endblock %}
+{% block scene %}desk{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/desk.js"></script>{% endblock %}
+{% block main %}
+<div class="section section--top" data-desk>
+  {% include "partials/undo.html" %}
+  <div class="pane glass pane-a scan">
+    <div class="scan__item">{{ art(item.art) }}<h1 class="title">{{ item.name }}</h1></div>
+    <div data-live-part>
+      <p data-list-title tabindex="-1">{{ here_now }} of {{ item.quantity }} in the shed now.{% if out|length > 1 %} {{ out|length }} groups have some.{% endif %}</p>
+      {% for loan in out %}
+      {% set line = loan.lines[0] %}
+      <section class="scan__loan" aria-label="{{ loan.request.who }}">
+        <h2 class="scan__who">{{ loan.request.who }} has {{ line.still_out|count_of(item.name) if item.quantity > 1 else "it" }}</h2>
+        {% if loan.days_late %}{{ late(loan) }}{% else %}<p class="small">Due {{ "today" if loan.request.return_date == today|string else loan.request.return_date|long_date }}</p>{% endif %}
+        {% if out|length == 1 %}{{ check_in_form(loan, true) }}
+        {% else %}<details class="job__more" data-keep="scan-{{ loan.key }}"><summary class="button button--main button--wide">Check in<span class="visually-hidden"> {{ loan.request.who }}</span></summary>{{ check_in_form(loan, true) }}</details>{% endif %}
+      </section>
+      {% endfor %}
+      {% for loan in leaving %}
+      <section class="scan__loan" aria-label="{{ loan.request.who }}, going out">
+        <h2 class="scan__who">{{ loan.request.who }} picks up today</h2>
+        <p class="small">{{ loan.lines|list_items }}. {{ loan.request.purpose or "Loan" }}</p>
+        {{ leaving_tools(loan, not out) }}
+      </section>
+      {% endfor %}
+      {% if not out and not leaving %}<p class="scan__loan">Nobody has it, and nobody picks it up today.</p>{% endif %}
+      <div class="scan__else">
+        <a class="button{{ " button--main button--wide" if not out and not leaving }}" href="/desk/repairs?item={{ item.slug }}#add">Send to repair</a>
+        <a class="button{{ " button--wide" if not out and not leaving }}" href="/items/{{ item.slug }}">Open item page</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
