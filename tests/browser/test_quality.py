@@ -7,7 +7,7 @@ PLAN = "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&
 PAGES = {
     None: ["/", "/board", "/board?view=list", "/board?q=generator", "/items/canopy-weight", "/items/projector",
            "/plan", "/plan?kind=meal", "/plan?kind=meal&people=0", "/plan?step=4", PLAN, "/how-it-works",
-           "/sources", "/accessibility", "/credits", "/sign-in", "/signup", "/help", "/help?q=late"],
+           "/sources", "/accessibility", "/credits", "/sign-in", "/signup", "/help", "/help?q=late", "/board?tour=1"],
     "scouts": ["/dashboard", "/board", "/loans", "/account", "/tray"],
     "new": ["/dashboard", "/tray"],
     "steward": ["/dashboard", "/desk/items", "/desk/items/canopy", "/desk/import", "/desk/labels",

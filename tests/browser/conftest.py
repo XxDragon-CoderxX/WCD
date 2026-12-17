@@ -41,6 +41,8 @@ def site(tmp_path):
     threading.Thread(target=serve, daemon=True).start()
     yield f"http://127.0.0.1:{server.effective_port}"
     server.close()
+    # Each site has 24 threads. Left running, a few hundred tests use up every thread the computer allows.
+    server.task_dispatcher.shutdown(timeout=1)
     clock.set_today(None)
 
 

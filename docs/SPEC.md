@@ -257,8 +257,9 @@ pegwell/
   __init__.py  db.py  schema.sql  seed.py  live.py  security.py
   queries/*.sql
   core/   availability.py  reservations.py  planner.py  ledger.py  search.py  answers.py
-          repairs.py  popularity.py  clock.py
-  web/    pages.py  board.py  plan.py  loans.py  desk.py  auth.py  api.py
+          loanbook.py  repairs.py  popularity.py  impact.py  clock.py
+  web/    pages.py  board.py  plan.py  loans.py  desk.py  desk_loans.py  repairs.py  scan.py
+          help.py  tour.py  auth.py  api.py
   views/  layout.html  partials/  pages/
   static/ css/  js/  art/  fonts/
 data/     items.csv  organizations.csv  rules.csv  sources.csv  answers.csv

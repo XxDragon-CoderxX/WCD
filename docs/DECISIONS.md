@@ -72,3 +72,22 @@ Found by using the finished redesign as a first-time visitor.
 44. **Larger text and Less motion moved to the bottom of every page,** because the dock now has only dark mode and the account.
 45. **New messages are a small button on the dashboard,** so they do not push the day's work down.
 46. **Jordan and Lakeside Tutoring joined the invented demo data,** to show someone asking to join and a brand new account.
+
+## Tools and tour
+
+47. **"Loans out" counts items, and work to do counts requests.** One group picks everything up at once, so "Going out 2" means two groups. The Loans page counts the same way as the card that leads to it.
+48. **The 60-day strip has its own scroll bar,** made from a slider, because phones and some computers hide the browser's. With JavaScript off the browser's own bar is there.
+49. **Less motion is the last style layer.** A class rule had beaten it once. Now nothing can.
+50. **An undone repair stays in the records,** closed at the second it was opened. Lists leave it out.
+51. **The address of a scanned label adds `?scanned=yes` for everyone who is not a steward.** That is how the item page knows to show the small "Steward?" link, and only then.
+52. **On the scan page one button is yellow.** If an item is out and also due to leave today, Check in comes first.
+53. **The reserve bar says the dates cannot be used, instead of hiding,** when someone stretches past 30 days.
+54. **Search and help is also a link in the footer and a page,** `/help`, which lists every question. That is what people see with JavaScript off.
+55. **Typing mistakes are only looked for when no answer holds the word,** and a four-letter guess is never enough alone. "Play" is one letter from "plan."
+56. **An answer must hold at least 55% of what was asked,** counted by how rare the words are. The number was chosen by trying about fifty real and unrelated questions.
+57. **There is no password reset, and the answer says so.** Pegwell sends no email. A new account and a steward's yes is the honest way back in.
+58. **On small phones and with larger text the dock uses a second row when it must.** Search was one button too many for the narrowest screens.
+59. **Stewards get their work list as the tour's third stop,** because they have no tray.
+60. **The tour runs from the address** (`?tour=2`), so it works with JavaScript off. Scripts add the light. Starting it counts as an answer, so it is never offered again.
+61. **The tour's offer sits in the page on phones and floats in a corner on larger screens.** Floating, it covered "Create a borrower account" on a phone.
+62. **Forty finished loans and six future ones joined the demo.** A test adds them up day by day to show the shed was never overbooked, and another holds today's work in the same order.

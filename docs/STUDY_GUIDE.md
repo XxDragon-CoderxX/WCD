@@ -23,12 +23,16 @@ Three kinds of people use it. **Visitors** look and plan, but have no tray and n
 - **`pegwell/web/wanted.py`** remembers what a visitor picked until they sign in.
 - **`pegwell/core/planner.py`** turns "120 people, outdoors" into a list, using `data/rules.csv`.
 - **`pegwell/core/search.py`** finds items despite typing mistakes, and ranks substitutes.
+- **`pegwell/core/answers.py`** ranks the answers in `data/answers.csv`. `web/help.py` adds items, pages and actions.
+- **`pegwell/core/loanbook.py`**, **`repairs.py`**, **`popularity.py`** and **`impact.py`** are the steward's lists, repairs and counts.
+- **`pegwell/web/scan.py`** answers a scanned label, and **`tour.py`** holds the tour's three stops.
 - **`pegwell/core/board.py`** decides what each peg and tag says.
 - **`pegwell/security.py`** holds form tokens, headers, the role check, and the limits on sign-in and sign-up.
 - **`pegwell/live.py`** tells open pages that something changed.
 - **`pegwell/static/js/board.js`** runs the board in the browser. `ruler.js` (the day strip), `pegs.js` and `motion.js` each do one part.
 - **`pegwell/static/js/item.js`**, **`plan.js`** and **`dial.js`** run the item page and the planner.
 - **`pegwell/static/js/dashboard.js`** runs both dashboards. `morph.js` changes only the parts of the page that are different.
+- **`pegwell/static/js/search.js`**, **`calendar.js`**, **`days.js`** and **`tour.js`** run the search box, the 60-day calendar, the dashboard's strip and the tour.
 - **`pegwell/static/js/gate.js`** is the small "Sign in to use your tray" window.
 - **`pegwell/static/js/rings.js`** draws the landing page's rings.
 - **`pegwell/static/js/display.js`** runs the dark mode button, and the larger text and less motion switches.
@@ -81,7 +85,55 @@ With JavaScript off, the same button goes to the sign-in page, which shows the s
 
 **The rings.** The item's drawing becomes a grid of points. Each point knows its distance from the drawing. A line through all the points at one distance is one ring, and there are 17. Searching for a new item blends one grid of distances into the next, so the lines flow.
 
-## 29 questions judges may ask
+## How Search and help ranks an answer
+
+There is no AI in it. Every answer is a row in `data/answers.csv`, written beforehand, and is shown word for word. The ranking is called **BM25**. It is the classic way search engines order pages.
+
+For each word you type, a row earns points:
+
+1. **Does the row hold the word, and how often?** The second time helps less than the first. A word counts 3 in the row's question, 2 in its extra words and 1 in its answer.
+2. **How rare is the word?** A word in one row says more than a word in every row.
+3. **How long is the row?** A long row holds many words by luck, so it gets a little less.
+
+**One worked example.** Pretend there are three rows, all the same length, and someone asks "late loan."
+
+| Row | "late" | "loan" |
+|---|---|---|
+| A, returning late | 3 | 1 |
+| B, cancelling a loan | 0 | 3 |
+| C, dark mode | 0 | 0 |
+
+*Rarity* is ln(1 + (rows without it + 0.5) / (rows with it + 0.5)). "Late" is in 1 row: ln(1 + 2.5 / 1.5) = **0.98**. "Loan" is in 2: ln(1 + 1.5 / 2.5) = **0.47**.
+
+*Amount* is count x 2.2 / (count + 1.2). A count of 1 gives 1.00. A count of 3 gives 1.57, not 3, because repeating a word helps less and less.
+
+- Row A: 0.98 x 1.57 + 0.47 x 1.00 = **2.01**
+- Row B: 0.47 x 1.57 = **0.74**
+
+A wins. B is then dropped altogether: it holds only 0.47 of the 1.45 that was asked for, which is 32%, and an answer needs 55%. That last rule is why "What is the capital of France?" gets "I could not find that." The same example is a test in `tests/core/test_answers.py`.
+
+Small words such as "how" and "the" are ignored. If no row holds a word, the search looks for a typing mistake of it, with the same edit distance as the item search.
+
+## How the popularity line is counted
+
+The line shows how many times an item **really went out** in each month or week.
+
+1. Start from the ledger of movements. Take each item that left on each request, once, on the day it left. 60 chairs for one concert is one loan.
+2. Leave out hand-outs that were undone, and requests that were only approved.
+3. Drop each loan into its month. The current month is dashed, because it is not finished.
+4. The quieter line is the average: all loans that month, divided by the number of kinds of item.
+
+Only stewards see it. The server never sends it to anyone else, so it cannot be found in the page's code. The count on the landing page, "loans shared instead of bought," adds up the same rows.
+
+## How a repair changes what is free
+
+Nothing stores "3 free." It is worked out each time: **owned, minus in repair, minus in use on the busiest day.** So a repair is only one new row that says "1 drink cooler, the spout drips."
+
+We own 3 coolers. 1 goes to repair, so 2 can be lent. A group has 1 on Saturday. Free on Saturday: 3 - 1 - 1 = **1**. The board, the item page, the planner and the tray all ask the same function, so they all say 1 straight away. Finishing the repair closes the row, and it is 2 again.
+
+Two checks: you cannot send more than are in the shed now, because the others are with someone. And if an approved loan would be left short, the page names it and asks once more. It does not refuse, because a broken cooler is broken either way.
+
+## 34 questions judges may ask
 
 **1. What problem does this solve?**
 Small nonprofits buy the same gear, use it a few days a year and store it the rest, because nobody knows what the group down the road owns. Pegwell makes one pool everyone can see. *Show: the home page.*
@@ -153,7 +205,7 @@ It is one file, needs no separate server, and works offline. It allows one write
 Both work. Pages are complete HTML with ordinary forms, and scripts add speed and movement. The font and drawings are served from this computer. *Show: turn off Wi-Fi and reload.*
 
 **24. How did you test it?**
-Over 200 automated tests: the logic, every permission, every page for accessibility, spelling, dead links, and the whole loan ten times in a row in a real browser. *Show: run `pytest tests/core`.*
+Over 400 automated tests: the logic, every permission, every page for accessibility, spelling, dead links, and the whole loan ten times in a row in a real browser. *Show: run `pytest tests/core`.*
 
 **25. What would you do next?**
 Try it with real groups and a real steward, test with screen reader users, add email reminders before a return date, and test in more browsers. *Show: the limits in `docs/ARCHITECTURE.md`.*
@@ -169,6 +221,21 @@ They are counted from the database on every visit, and a test checks each one ag
 
 **29. What if an item runs out while someone is signing in?**
 We count again after sign-in, add what is left, and say which item was short. *Show: `claim` in `web/wanted.py`.*
+
+**30. Is the search box AI?**
+No. It ranks answers that were written beforehand, using word counts. It works with no internet, and it can only ever show a row from the file. *Show: `data/answers.csv`, then ask "how do I give it back late."*
+
+**31. What if it does not know?**
+It says "I could not find that," and offers the board, the planner and How it works. A wrong answer would be worse than none. *Show: ask it about the weather.*
+
+**32. Can a borrower see how popular an item is?**
+No, and not in the page's code either. The server leaves it out. A test asks every address for it as a borrower and as a visitor. *Show: `tests/web/test_desk_loans.py`.*
+
+**33. Can someone check in a loan by scanning the label?**
+Only a signed-in steward sees the button. Everyone else gets the item's page. Opening the address never changes anything, because changes need a form with the secret token. *Show: `web/scan.py`.*
+
+**34. Does "loans shared instead of bought" prove money was saved?**
+No, and the site says so under "How we count." It counts loans. We do not know which groups would have bought the item. While the demo is loaded it is labeled "Demo data." *Show: `/how-it-works#count`.*
 
 ## Practice
 

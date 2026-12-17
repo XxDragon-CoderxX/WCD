@@ -138,8 +138,8 @@ def test_cancel_and_more_time(open_page):
     page.get_by_label("New return date").first.fill("2027-04-16")
     page.locator("form").get_by_role("button", name="Ask for more time").first.click()
     page.locator(".message", has_text="More time given. Return on Friday, April 16.").wait_for()
-    page.locator(".more__button", has_text="Cancel").click()
-    page.get_by_role("button", name="Cancel this loan").click()
+    page.locator(".more__button", has_text="Cancel").first.click()
+    page.get_by_role("button", name="Cancel this loan").first.click()
     page.locator(".message", has_text="Loan cancelled.").wait_for()
 
 

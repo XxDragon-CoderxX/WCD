@@ -139,7 +139,7 @@ DEMO_LOANS = [
     DemoLoan(READERS, 12, 13, "approved", "Book fair", {"folding-chair": 150, "projector": 1}),
     # Further ahead: 2 to 8 weeks, so the 60-day strip has something to show.
     DemoLoan(CHOIR, 17, 18, "approved", "New year concert", {"pa-speaker": 1, "folding-chair": 120, "microphone": 2}),
-    DemoLoan(SCOUTS, 22, 25, "approved", "Snow camp", {"canopy": 3, "lantern": 8, "first-aid-kit": 1}),
+    DemoLoan(SCOUTS, 22, 25, "approved", "Snow camp", {"canopy": 3, "storage-bin": 4, "first-aid-kit": 1}),
     DemoLoan(PANTRY, 29, 30, "approved", "Community lunch", {"folding-table": 10, "folding-chair": 90}),
     DemoLoan(READERS, 39, 40, "approved", "Film night", {"projector": 1, "projection-screen": 1, "folding-chair": 50}),
     DemoLoan(BAND, 50, 52, "approved", "Winter festival", {"canopy": 4, "canopy-weight": 16, "pa-speaker": 1, "safety-cone": 20}),

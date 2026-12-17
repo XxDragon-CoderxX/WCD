@@ -27,7 +27,7 @@ FIND_TEXT = """() => {
       if (b.width < 3 || b.height < 6 || b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) continue;
       // Points along the top, middle and bottom, so text partly under the dock is left for the next screenful.
       const points = [];
-      for (let x = b.left + 2; x < b.right; x += 12) points.push([x, b.top + 2], [x, b.top + b.height / 2], [x, b.bottom - 2]);
+      for (const x of [...Array(Math.ceil((b.width - 2) / 12)).keys()].map((n) => b.left + 2 + 12 * n).concat(b.right - 2)) points.push([x, b.top + 2], [x, b.top + b.height / 2], [x, b.bottom - 2]);
       const isClear = points.every(([x, y]) => { const hit = document.elementFromPoint(x, y);
         return hit && (hit.contains(element) || element.contains(hit)); });
       if (isClear) found.push({ x: b.left, y: b.top, w: b.width, h: b.height, color, words: words.trim().slice(0, 40) });
@@ -107,6 +107,8 @@ def test_text_on_glass_is_easy_to_read(open_page, site, size, user, look):
     for path in PAGES[user]:
         page.goto(path)
         page.wait_for_timeout(200)
+        # The tour dims everything but one control, on purpose. The card and that control are what is measured.
+        page.evaluate("document.querySelector('.tour__light')?.remove()")
         weak = [text for text in weakest_text(page, reader) if text["contrast"] < 4.5]
         if weak:
             problems[path] = weak

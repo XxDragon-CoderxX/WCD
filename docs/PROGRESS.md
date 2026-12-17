@@ -1,6 +1,6 @@
 # Progress
 
-Last updated December 16, 2026.
+Last updated December 17, 2026.
 
 | Phase | State |
 |---|---|
@@ -14,12 +14,15 @@ Last updated December 16, 2026.
 | Glass redesign | Done on the `glass-redesign` branch: every page, page transitions, contrast measured from pictures |
 | Dark mode, instant display switches, Home overview | Done on the `dark-mode-and-home` branch |
 | Landing page, dashboards, accounts | Done on the `dashboards-and-accounts` branch |
+| Corners, card links, Loans page, 60-day strip, repairs, popularity, scanning, calendar reserving, search and help, impact counter, quick tour, demo history | Done on the `tools-and-tour` branch |
 
 ## Next, for a person
 
 - Open all five sources and mark them verified in `data/sources.csv`. See `docs/SOURCES.md`.
 - Try the site in Safari, and on a real phone.
 - Practice the USB backup once.
+- Print one label and scan it with a real phone camera.
+- Read the answers in `data/answers.csv`. If the shed's real rules differ, change them there.
 
 ## Known problems
 

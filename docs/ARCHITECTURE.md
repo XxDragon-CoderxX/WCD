@@ -12,7 +12,7 @@ Browser  ->  web/ (routes)  ->  core/ (decisions)  ->  db.py  ->  queries/*.sql 
 | Folder | Job | Rule |
 |---|---|---|
 | `views/` | HTML pages | No styles or scripts inside |
-| `static/css/` | Looks. Layers: tokens, base, layout, components, pages | Colors only in `tokens.css` |
+| `static/css/` | Looks. Layers: tokens, base, layout, components, pages, still | Colors only in `tokens.css` |
 | `static/js/` | Movement and instant updates | Pages still work without it |
 | `web/` | One function for each address: check who, read the form, call core, answer | Thin |
 | `core/` | All decisions: what is free, what is late, who can reserve | Never imports Flask |
@@ -46,6 +46,16 @@ Each open board keeps one Server-Sent Events connection to `/events`. That costs
 
 Dashboards use `/events?about=loans`. The server decides whose changes each one hears: all of them for a steward, and only the group's for a borrower. The message says only that something changed. The page fetches itself again, and `js/morph.js` changes what is different without touching a form in use.
 
+## The tools
+
+- **Loans page.** `core/loanbook.py` sorts every request into lists such as Late and Going out. The dashboard's numbers and the page's lists are counted the same way, and a test compares them.
+- **Repairs.** `core/repairs.py` adds a row to `repairs`. `stock.py` takes open repairs off the total, so every page that asks "how many are free?" changes at once.
+- **Popularity.** `core/popularity.py` counts rows from the query `item_loans`. `web/board.py` asks for it only when the reader is a steward, so nobody else's page ever holds it. `core/impact.py` uses the same query.
+- **Scanning.** `web/scan.py` answers `/i/<code>`. It only reads. The buttons on it are the same forms as the work list.
+- **Calendar.** Each day is a link with the dates in its address. `js/calendar.js` turns two taps into a range, and the server draws the bar.
+- **Search and help.** `web/help.py` builds the results for `/help` and `/api/ask` from one function. `core/answers.py` ranks `data/answers.csv`. Rows for other roles are left out before ranking.
+- **Tour.** `web/tour.py` holds the stops. `js/tour.js` draws the light.
+
 ## Movement
 
 The server always sends the finished page. Scripts add movement on the way to it.
@@ -65,4 +75,5 @@ Scrypt password hashes; signed, HttpOnly, SameSite cookies; a new session at sig
 - SQLite allows one writer at a time. That is plenty for a town, not for a country.
 - The sign-in and sign-up limits are in memory and reset when the server restarts.
 - The sign-up page lists the names of the groups so people can pick theirs. It shows nothing about their loans.
+- Search and help finds only what is written in `data/answers.csv`. It cannot answer anything new.
 - The tray and the remembered item live in the signed session cookie. People cannot change it, but they could read their own.
