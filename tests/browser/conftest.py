@@ -63,14 +63,15 @@ def open_page(chromium, site):
         # Any request to another computer is blocked, as if there were no internet.
         context.route(lambda url: not url.startswith(site), only_this_site)
         page = context.new_page()
-        page.on("console", lambda m: problems.append(m.text) if m.type in ("error", "warning") else None)
-        page.on("pageerror", lambda error: problems.append(str(error)))
+        page.on("console", lambda m: problems.append(f"{m.type}: {m.text} at {page.url}") if m.type in ("error", "warning") else None)
+        page.on("pageerror", lambda error: problems.append(f"{error} at {page.url}"))
         if user:
             page.goto("/sign-in")
             page.get_by_label("Email").fill(f"{user}@pegwell.example")
             page.get_by_label("Password").fill(seed.DEMO_PASSWORD)
             page.locator("main").get_by_role("button", name="Sign in").click()
             page.wait_for_url(lambda url: "/sign-in" not in url)
+            page.wait_for_load_state()
         return page
 
     yield make
@@ -81,6 +82,14 @@ def open_page(chromium, site):
 
 def wait_for_board(page):
     page.locator("html[data-board-ready=yes]").wait_for(state="attached")
+
+
+def let_it_settle(page):
+    """Finish every movement, so a check sees the page at rest."""
+    page.evaluate("""async () => {
+        // Two frames, because a page change starts moving at the first paint, after "load".
+        for (let n = 0; n < 2; n += 1) await new Promise(requestAnimationFrame);
+        document.getAnimations().forEach(a => a.finish()); }""")
 
 
 def wait_until(page, script, argument=None):

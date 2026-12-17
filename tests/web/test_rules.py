@@ -28,19 +28,21 @@ def contrast(a, b):
     return (light + 0.05) / (dark + 0.05)
 
 
+# Text sits on glass, so tests/browser/test_contrast.py also measures it from pictures of the pages.
+# These pairs cover solid surfaces, and the solid panes used for higher contrast.
 @pytest.mark.parametrize("text, background", [
-    ("ink", "floor"), ("ink", "paper"), ("ink", "yellow"), ("ink", "mist"), ("slate", "floor"),
-    ("slate", "paper"), ("paper", "board"), ("paper", "board-deep"), ("paper", "ink"),
-    ("paper", "red"), ("red", "paper"), ("red", "floor"), ("blue", "floor"), ("blue", "paper"),
+    ("ink", "paper"), ("ink", "yellow"), ("ink", "mist"), ("paper", "red"), ("red", "paper"),
+    ("paper", "night"), ("alert", "night"), ("yellow", "night"), ("paper", "scene-top"),
+    ("paper", "scene-end"), ("alert", "scene-top"), ("alert", "scene-end"), ("board", "paper"),
 ])
 def test_text_contrast(text, background):
     assert contrast(text, background) >= 4.5
 
 
 @pytest.mark.parametrize("shape, background", [
-    ("outline", "board"), ("outline", "board-deep"), ("line", "paper"), ("line", "floor"),
-    ("ink", "paper"), ("red", "floor"), ("yellow", "board"), ("yellow", "board-deep"),
-    ("steel", "board"), ("board", "paper"), ("board", "floor"), ("board", "mist"), ("ink", "mist"),
+    ("outline", "night"), ("outline", "scene-top"), ("outline", "scene-end"), ("line", "paper"),
+    ("ink", "paper"), ("ink", "yellow"), ("red", "paper"), ("yellow", "night"), ("yellow", "scene-top"),
+    ("steel", "night"), ("alert", "night"), ("paper", "scene-top"), ("ink", "mist"),
 ])
 def test_shape_contrast(shape, background):
     assert contrast(shape, background) >= 3
@@ -80,8 +82,19 @@ def test_one_class_for_each_rule():
 
 def test_styles_to_avoid():
     text = "".join(re.sub(r"/\*.*?\*/", "", f.read_text(), flags=re.S) for f in CSS)
-    for banned in ("gradient", "backdrop-filter", "blur(", "uppercase", "@import", "infinite", "!important;\n  #"):
+    for banned in ("uppercase", "@import", "infinite", "!important;\n  #"):
         assert banned not in text
+
+
+def test_glass_rules():
+    """The blur dies if a parent of a pane has a filter or will-change, and names belong on panes."""
+    text = "".join(re.sub(r"/\*.*?\*/", "", f.read_text(), flags=re.S) for f in CSS)
+    assert "will-change" not in text
+    assert not re.search(r"(?<!backdrop-)(?<!\w)filter:", text)
+    named = set(re.findall(r"([^{}]+)\{ view-transition-name", text))
+    assert {n.strip() for n in named} == {".dock", ".wordmark", "h1.title", ".pane-a", ".pane-b"}
+    scripts = "".join(f.read_text() for f in SCRIPTS)
+    assert "infinite" not in scripts and "Infinity" not in scripts
 
 
 def test_core_never_imports_flask():

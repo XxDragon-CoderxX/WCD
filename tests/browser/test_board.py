@@ -1,4 +1,4 @@
-"""The ruler, the panel, search and live updates."""
+"""The day strip, the item page, search and live updates."""
 import re
 import time
 
@@ -82,10 +82,12 @@ def test_only_changed_pegs_move_and_less_motion_is_instant(open_page):
     page.goto("/board")
     wait_for_board(page)
     page.get_by_role("button", name="Next day").click()
-    moving = page.evaluate("""document.getAnimations().map(a => [
-        a.effect.target.closest('.peg').dataset.item, a.effect.getTiming().delay + a.effect.getTiming().duration])""")
-    assert 0 < len({item for item, _end in moving}) < 12
-    assert max(end for _item, end in moving) <= 400
+    moving = page.evaluate("""document.getAnimations().filter(a => a.effect.target.closest('.peg__spot')).map(a => [
+        a.effect.target.closest('.peg').dataset.item, a.effect.getTiming().delay])""")
+    starts = sorted(delay for _item, delay in moving)
+    assert 0 < len({item for item, _delay in moving}) < 12
+    # 35 ms apart. A peg that only changes its tag takes a turn too.
+    assert all(delay % 35 == 0 for delay in starts) and len(set(starts)) == len(starts)
 
 
 def test_search_filters_and_the_address(open_page):
@@ -106,22 +108,43 @@ def test_search_filters_and_the_address(open_page):
         page.locator("[data-result-count]").text_content().split()[0])
 
 
-def test_panel_by_keyboard_gives_focus_back(open_page):
+def test_item_page_by_keyboard(open_page):
     page = open_page()
-    page.goto("/board")
+    page.goto("/board?day=2027-04-19")
     wait_for_board(page)
-    peg = page.get_by_role("link", name="Lantern, 8 of 8 free")
-    peg.focus()
+    page.get_by_role("link", name="Lantern, 8 of 8 free").focus()
     page.keyboard.press("Enter")
-    page.get_by_role("dialog", name="Lantern").wait_for()
-    page.keyboard.press("Escape")
-    assert peg.evaluate("e => e === document.activeElement")
+    page.get_by_role("heading", name="Lantern", level=1).wait_for()
+    page.get_by_text("of 8 free on Monday, April 19").wait_for()
+    page.get_by_role("link", name="Tuesday, April 20").focus()
     page.keyboard.press("Enter")
-    dialog = page.get_by_role("dialog", name="Lantern")
-    dialog.get_by_role("button", name="One more").click()
-    dialog.get_by_role("button", name="Add to tray").click()
-    page.get_by_text("Tray: 1 item").wait_for()
-    assert page.locator("#from").input_value() == "2027-04-15"
+    page.get_by_text("of 8 free on Tuesday, April 20").wait_for()
+    assert page.evaluate("document.activeElement.getAttribute('aria-label')").startswith("Tuesday, April 20")
+    assert "day=2027-04-20" in page.url
+    page.get_by_role("button", name="One more").press("Enter")
+    page.get_by_role("button", name="Add to tray").press("Enter")
+    page.get_by_role("button", name="2 added to tray").wait_for()
+    wait_until(page, "document.querySelector('[data-tray-count]').textContent === '1'")
+    page.get_by_role("button", name="One more").press("Enter")
+    page.get_by_role("button", name="Change tray").wait_for()
+    page.get_by_role("link", name="Back to the board").click()
+    page.get_by_role("heading", name="Free on Tuesday").wait_for()
+
+
+def test_item_page_names_the_problem(open_page):
+    page = open_page()
+    page.goto("/items/lantern")
+    page.get_by_label("How many").fill("8")
+    other = open_page("laptop", "choir")
+    other.goto("/items/lantern")
+    other.get_by_label("How many").fill("8")
+    other.get_by_role("button", name="Add to tray").click()
+    other.get_by_role("button", name="8 added to tray").wait_for()
+    other.goto("/tray")
+    other.get_by_role("button", name="Reserve 1 item").click()
+    other.locator(".message", has_text="1 item reserved.").wait_for()
+    page.get_by_role("button", name="Add to tray").click()
+    page.get_by_text("Only 0 free for Thursday, April 15.").first.wait_for()
 
 
 def test_checking_in_on_a_phone_updates_the_laptop(open_page):

@@ -118,14 +118,37 @@ def test_item_page_explains_why_and_offers_other_days(visitor):
     assert page.count('class="strip__day') == 60
 
 
-def test_planner_asks_one_question_at_a_time_and_keeps_answers(visitor):
-    assert "Question 1 of 4" in visitor.get("/plan").text
-    assert "Question 2 of 4" in visitor.get("/plan?kind=meal&sent=1").text
-    assert "Choose an answer" in visitor.get("/plan?sent=1").text
-    page = visitor.get("/plan?kind=meal&from=2027-04-24&to=2027-04-24&sent=2").text
-    assert "Question 3 of 4" in page and 'name="kind" value="meal"' in page
+def test_planner_is_one_screen_and_keeps_answers(visitor):
+    page = visitor.get("/plan").text
+    for name in ("kind", "from", "to", "people", "place", "food"):
+        assert f'name="{name}"' in page
     page = visitor.get("/plan?people=60&place=indoors").text
-    assert "Question 1 of 4" in page and 'name="people" value="60"' in page
+    assert re.search(r'name="people" type="number"[^>]*value="60"', page)
+    assert not re.search(r'id="place"[^>]*checked', page) and re.search(r'id="food"[^>]*checked', page)
+    page = visitor.get("/plan?kind=fair&from=2027-04-24&to=2027-04-20&people=60&place=indoors&food=no").text
+    assert "before the pickup date" in page and '<option value="fair" selected>' in page
+    page = visitor.get("/plan?kind=fair&from=2027-04-24&to=2027-04-24&people=0&place=indoors&food=no").text
+    assert "Enter a whole number from 1 to 2000." in page and 'href="#people"' in page
+
+
+def test_a_switch_that_is_off_still_answers(visitor):
+    """The browser sends "outdoors" and then the hidden "indoors" when it is on, or only the second."""
+    event = "/plan?kind=meal&from=2027-04-24&to=2027-04-24&people=40&food=no&place="
+    assert "40, outdoors" in visitor.get(f"{event}outdoors&place=indoors").text
+    assert "40, indoors" in visitor.get(f"{event}indoors").text
+
+
+def test_planner_lists_every_kind_of_event(visitor, conn):
+    kinds = [tuple(row) for row in conn.execute("SELECT slug, name FROM event_types")]
+    shown = re.findall(r'<option value="(\w+)"[^>]*>([^<]+)<', visitor.get("/plan").text)
+    assert sorted(shown) == sorted(kinds)
+
+
+def test_every_way_in_opens_the_board_on_saturday(visitor):
+    page = visitor.get("/credits").text
+    assert 'href="/board?day=2027-04-17"' in page
+    assert "Free on Saturday" in visitor.get("/board?day=2027-04-17").text
+    assert "Free today" in visitor.get("/board").text
 
 
 @pytest.mark.parametrize("kind", ["meal", "concert", "fair", "meeting", "drive"])

@@ -1,12 +1,12 @@
 """Every page at three sizes: axe, console errors, sideways scrolling, weight and speed."""
 import pytest
 
-from tests.browser.conftest import AXE, SIZES, wait_for_board
+from tests.browser.conftest import AXE, SIZES, let_it_settle, wait_for_board
 
 PLAN = "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&food=yes"
 PAGES = {
     None: ["/", "/board", "/board?view=list", "/board?q=generator", "/items/canopy-weight", "/items/projector",
-           "/plan", "/plan?kind=meal", "/plan?sent=1", "/plan?step=4", PLAN, "/tray", "/how-it-works",
+           "/plan", "/plan?kind=meal", "/plan?kind=meal&people=0", "/plan?step=4", PLAN, "/tray", "/how-it-works",
            "/sources", "/accessibility", "/credits", "/sign-in"],
     "scouts": ["/board", "/loans", "/account", "/tray"],
     "steward": ["/desk", "/desk/items", "/desk/items/canopy", "/desk/import", "/desk/labels",
@@ -17,6 +17,7 @@ RULES = "{runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'bes
 
 
 def run_axe(page):
+    let_it_settle(page)
     page.evaluate(AXE)
     found = page.evaluate(f"axe.run({RULES})")["violations"]
     return [(v["id"], v["impact"], [n["target"] for n in v["nodes"]][:3]) for v in found]
@@ -35,7 +36,8 @@ def test_axe_with_display_settings(open_page, settings):
     page = open_page("phone", bypass_csp=True)
     for path in ["/", "/board", PLAN, "/items/canopy"]:
         page.goto(path)
-        page.get_by_text("Display", exact=True).click()
+        page.locator("summary", has_text="Menu").click()
+        assert run_axe(page) == [], f"{path} with the menu open"
         for name in settings:
             page.locator(f"input[name={name}]").check()
         page.get_by_role("button", name="Save display").click()
@@ -52,11 +54,11 @@ def test_nothing_runs_off_the_side_at_400_percent(open_page, user):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
 
 
-def test_axe_on_the_open_panel(open_page):
+def test_axe_after_adding_to_the_tray(open_page):
     page = open_page("phone", bypass_csp=True)
-    page.goto("/board")
-    page.get_by_role("link", name="Lantern, 8 of 8 free").click()
-    page.get_by_role("dialog").wait_for()
+    page.goto("/items/lantern")
+    page.get_by_role("button", name="Add to tray").click()
+    page.get_by_role("button", name="1 added to tray").wait_for()
     assert run_axe(page) == []
 
 
@@ -82,9 +84,10 @@ def test_nothing_jumps_when_the_font_arrives(open_page):
     assert page.evaluate("window.shift") < 0.02
 
 
-def test_focus_is_never_hidden_behind_the_ruler(open_page):
+def test_focus_is_never_hidden_behind_the_dock(open_page):
     page = open_page("phone")
     page.goto("/board")
+    page.get_by_role("button", name="Filters").click()
     page.locator("#from").focus()
     for _ in range(26):
         page.keyboard.press("Tab")
@@ -93,3 +96,33 @@ def test_focus_is_never_hidden_behind_the_ruler(open_page):
           if (dock.contains(document.activeElement) || !document.activeElement.closest('main')) return false;
           return b.top >= dock.getBoundingClientRect().top; }""")
         assert not hidden
+
+
+@pytest.mark.parametrize("size", ["phone", "laptop"])
+@pytest.mark.parametrize("user", list(PAGES))
+def test_at_most_four_panes_and_none_inside_another(open_page, user, size):
+    page = open_page(size, user)
+    for path in PAGES[user]:
+        page.goto(path)
+        most = page.evaluate("""() => {
+          const blurred = [...document.querySelectorAll('*')].filter(e => getComputedStyle(e).backdropFilter !== 'none');
+          if (blurred.some(e => e.parentElement.closest('.glass'))) return 'a pane inside a pane';
+          let most = 0;
+          for (let y = 0; y < document.documentElement.scrollHeight; y += 100) {
+            scrollTo(0, y);
+            most = Math.max(most, blurred.filter(e => { const b = e.getBoundingClientRect();
+              return b.width && b.bottom > 0 && b.top < innerHeight; }).length);
+          }
+          return most; }""")
+        assert most in (1, 2, 3, 4), path
+
+
+@pytest.mark.parametrize("options, cookie", [({"contrast": "more"}, None), ({}, "contrast")])
+def test_panes_turn_solid_for_higher_contrast(open_page, site, options, cookie):
+    page = open_page(**options)
+    if cookie:
+        page.context.add_cookies([{"name": "display", "value": cookie, "url": site}])
+    page.goto("/board")
+    style = page.evaluate("""() => { const s = getComputedStyle(document.querySelector('.pane-b'));
+        return [s.backdropFilter, s.backgroundColor, s.borderBottomColor]; }""")
+    assert style == ["none", "rgb(11, 42, 35)", "rgb(255, 255, 255)"]
