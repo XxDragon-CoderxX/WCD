@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from pegwell import db
 from pegwell.core.availability import (Booking, Stock, free_units, is_conflict, last_day_out,
                                        nearest_windows, raw_free_units)
 
@@ -73,3 +74,18 @@ def test_nearest_windows_are_free_and_never_in_the_past():
     stock = tables()
     windows = nearest_windows(stock, april(19), april(20), 12, april(16))
     assert windows == [(april(21), april(22)), (april(22), april(23))]
+
+
+def test_the_demo_never_lent_more_than_the_shed_has(demo, today):
+    """Every day from the first demo loan to the last, by adding up the loans one by one."""
+    from datetime import timedelta
+    from pegwell.seed import DEMO_LOANS
+    items = {item["slug"]: item for item in db.rows(demo, "all_items")}
+    assert sum(loan.status == "returned" for loan in DEMO_LOANS) >= 50
+    assert sum(loan.status == "approved" and 14 <= loan.pickup <= 56 for loan in DEMO_LOANS) >= 5
+    for day in range(min(loan.pickup for loan in DEMO_LOANS), 61):
+        for slug, item in items.items():
+            rest = item["cleaning_days"]
+            used = sum(loan.lines.get(slug, 0) for loan in DEMO_LOANS if loan.status != "waiting"
+                       and loan.pickup <= day <= (max(loan.back, 0) if loan.status == "out" else loan.back) + rest)
+            assert used <= item["quantity"], (slug, today + timedelta(days=day))

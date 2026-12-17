@@ -124,3 +124,11 @@ def test_live_updates_go_only_to_the_people_they_are_about():
     assert waiting == {"board": 1, "steward": 1, "choir": 1, "scouts": 0}
     board, choir = next(heard["board"]), next(heard["choir"])
     assert "7" in board and '"items": []' in choir
+
+
+def test_todays_work_stays_in_the_same_order(steward):
+    """More history and more plans must not shuffle what the demo shows today."""
+    page = steward.get("/dashboard").text
+    work = page[page.index("data-work-list"):]
+    people = re.findall(r'class="job__who">([^<]+)<', work)
+    assert [p.split()[0] for p in people] == ["Jordan", "Eastside", "Oak", "Maple", "Eastside", "Scout", "Northgate", "Riverside", "Oak"]
