@@ -1,0 +1,8 @@
+{# The one-line count of shared loans. Nothing shows until something has been lent. #}
+{% if impact.loans %}
+<p class="impact" data-impact>
+  <strong class="impact__number" data-number data-impact-number>{{ impact.loans }}</strong>
+  <span class="impact__words"><span class="impact__what">{{ "loan" if impact.loans == 1 else "loans" }} shared instead of bought,</span>
+    <span class="small">by {{ impact.groups|plural("group") }}, from one shed. <a class="link" href="/how-it-works#count">How we count</a>{% if is_demo %} <span class="impact__demo">Demo data</span>{% endif %}</span></span>
+</p>
+{% endif %}

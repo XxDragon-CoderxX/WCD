@@ -3,6 +3,7 @@
 import { announce } from "./announce.js";
 import { makeAsker } from "./fresh.js";
 import { DayStrip } from "./days.js";
+import { setUpImpact } from "./impact.js";
 import { listen } from "./live.js";
 import { countTo, drawArc, drawLine, fillUp, growBars, springFrom } from "./motion.js";
 import { morph } from "./morph.js";
@@ -36,7 +37,7 @@ const ask = makeAsker((fresh) => {
   if (!next) return;
   // The name and the initials change when a steward confirms someone's group.
   for (const part of [".dock__initials", "[data-part-of=name]", "[data-part-of=membership]", "[data-summary-line]",
-    "[data-part-of=conflicts]", ".dash"]) {
+    "[data-part-of=conflicts]", ".dash", "[data-part-of=impact]"]) {
     const [now, then] = [document.querySelector(part), fresh.querySelector(part)];
     if (now && then) morph(now, then);
   }
@@ -85,6 +86,7 @@ function setUpWorkList() {
 
 if (work) setUpWorkList();
 arrive();
+setUpImpact();
 listen(refresh, "/events?about=loans");
 
 // The Next event card's title goes to the planner with the number shown in the card.

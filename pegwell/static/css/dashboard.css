@@ -109,6 +109,8 @@
   .graph__key-line--quiet { border-top: 2px solid var(--outline); }
   .graph__key-line--now { border-top-style: dotted; }
 
+  .dash + * > .impact { margin-top: 1.5rem; }
+
   /* The page a label opens on a steward's phone: one item, and one thing to press. */
   .scan { display: grid; gap: 1rem; width: min(100%, 32rem); margin-inline: auto; }
   .scan__item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; }

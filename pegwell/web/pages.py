@@ -8,6 +8,7 @@ from flask import Blueprint, flash, make_response, redirect, render_template, re
 from .. import db
 from ..core import clock
 from ..core.dashboard import next_saturday
+from ..core.impact import impact
 from ..security import access, safe_next
 from .board import board_view
 from .common import current_user, get_conn
@@ -46,7 +47,7 @@ def home():
     sources = sources_by_slug()
     return render_template("pages/home.html", **board_view(conn, items, next_saturday(clock.today())), loans=CANOPY_MONTH,
                            figures=[sources[s] for s in HOME_FIGURES if s in sources],
-                           quick=quick_plan())
+                           quick=quick_plan(), impact=impact(conn))
 
 
 @bp.get("/how-it-works")

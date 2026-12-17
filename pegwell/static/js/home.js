@@ -2,6 +2,7 @@
 
 import { Dial } from "./dial.js";
 import { makeAsker } from "./fresh.js";
+import { setUpImpact } from "./impact.js";
 import { countTo, slideIn } from "./motion.js";
 
 // The scene is pinned by CSS. Scroll position only chooses which of three steps to show.
@@ -69,3 +70,4 @@ function showList(answer, fresh) {
 
 setUpMonth();
 setUpQuickPlan();
+setUpImpact();

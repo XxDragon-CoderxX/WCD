@@ -279,3 +279,13 @@ def test_home_is_for_visitors_and_the_dashboard_is_for_everyone_else(app):
         for path in ("/dashboard", "/board"):
             tabs, words = dock(person, path)
             assert tabs == expected and "Home" not in words and words.startswith("Dash board"), path
+
+
+def test_the_count_of_shared_loans(visitor, steward, choir, conn):
+    from pegwell.core.impact import impact
+    number = f'data-impact-number>{impact(conn)["loans"]}<'
+    for person, path in ((visitor, "/"), (steward, "/dashboard")):
+        page = person.get(path).text
+        assert number in page and "Demo data</span>" in page and 'href="/how-it-works#count"' in page
+    assert "data-impact-number" not in choir.get("/dashboard").text
+    assert 'id="count"' in visitor.get("/how-it-works").text

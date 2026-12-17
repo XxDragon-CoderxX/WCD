@@ -6,6 +6,7 @@ from datetime import timedelta
 from flask import Blueprint, redirect, render_template, request, url_for
 
 from ..core import clock, dashboard
+from ..core.impact import impact
 from ..security import access
 from .common import current_user, get_conn, read_date, who_for
 from .desk import work_list
@@ -33,7 +34,7 @@ def steward_page() -> str:
     numbers = dashboard.steward_numbers(conn, today, len(work["going_out"]), len(work["coming_back"]), late)
     day = read_date(request.args.get("day"))
     chosen = next((d for d in numbers["strip"] if d["day"] == day), numbers["strip"][0])
-    return render_template("pages/dashboard_steward.html", **work, **numbers, chosen=chosen,
+    return render_template("pages/dashboard_steward.html", **work, **numbers, chosen=chosen, impact=impact(conn),
                            name=current_user()["name"].split()[0],
                            summary=dashboard.summary_for_steward(work["waiting_count"], late))
 

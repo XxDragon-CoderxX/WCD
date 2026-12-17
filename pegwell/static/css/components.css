@@ -71,6 +71,14 @@
   .gate__art { display: grid; justify-content: center; }
   .gate__art > * { grid-area: 1 / 1; width: 7.5rem; height: 7.5rem; }
 
+  /* One line: how many loans were shared */
+  .impact { display: flex; align-items: center; gap: 0.5rem 1.125rem; }
+  .impact__number { min-width: 2ch; font-size: var(--size-title); font-weight: 800; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--yellow); }
+  .impact__words { display: grid; gap: 0.125rem; }
+  .impact__what { font-size: var(--size-name); font-weight: 700; line-height: 1.25; }
+  .impact__words .link { white-space: nowrap; }
+  .impact__demo { margin-left: 0.375rem; padding: 0.125rem 0.5rem; border-radius: var(--round-tag); background: var(--chip); font-weight: 650; white-space: nowrap; }
+
   /* Search and help, over any page: the box on top, and one list of rows under it */
   .seek { width: min(94vw, 42rem); max-height: min(80vh, 44rem); margin: min(12vh, 6rem) auto auto; padding: 0; border: 1px solid var(--glass-shine); border-radius: var(--round-pane); background: var(--night); color: var(--text); overflow: hidden; }
   .seek[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: seek-in 220ms var(--glide); }
