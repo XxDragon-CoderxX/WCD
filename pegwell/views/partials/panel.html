@@ -12,6 +12,7 @@
   {% endif %}
   <p class="field__error" data-tray-error hidden></p>
   <button class="button button--main button--wide" type="submit" data-tray-button>{{ "Change tray" if in_tray else "Add to tray" }}</button>
+  <p class="pick__next" data-tray-next{{ " hidden" if not in_tray }}><a class="link" href="/tray">Go to your tray</a></p>
   {% else %}
   <p>None are free {{ pickup|date_range(back) }}.</p>
   {% endif %}

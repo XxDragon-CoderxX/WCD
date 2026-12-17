@@ -93,6 +93,7 @@ async function showAdded(form, answer) {
   button.textContent = `${form.elements.quantity.value} added to tray`;
   button.classList.add("button--done");
   form.querySelector("[data-tray-dates]")?.remove();
+  form.querySelector("[data-tray-next]").hidden = false;
   announce(answer.message);
   await flyToTray([document.querySelector("[data-hero] .peg__item")]);
   document.querySelector("[data-tray-slot]").innerHTML = answer.tray;

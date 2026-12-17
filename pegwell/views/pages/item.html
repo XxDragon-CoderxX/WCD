@@ -72,7 +72,7 @@
         {% if loop.first or cell.day.day == 1 %}<li class="strip__month">{{ cell.day.strftime("%B") }}</li>{% endif %}
         <li class="strip__day{{ ' strip__day--none' if not cell.free }}{{ ' strip__day--chosen' if pickup <= cell.day <= back }}">
           <span class="visually-hidden">{{ cell.day|long_date }}: {{ cell.free }} free</span>
-          <span aria-hidden="true">{{ cell.day.strftime("%a") }} {{ cell.day.day }}</span>
+          <span aria-hidden="true"><span class="strip__date">{{ cell.day.strftime("%a") }}</span><span class="strip__date">{{ cell.day.day }}</span></span>
           <span class="strip__free" aria-hidden="true">{{ cell.free or "none" }}</span>
         </li>
         {% endfor %}

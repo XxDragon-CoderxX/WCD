@@ -10,7 +10,7 @@
   <div data-plan-errors>{% block errors %}{{ error_summary(errors) }}{% endblock %}</div>
   <div class="split">
     {% include "partials/planner_form.html" %}
-    <section class="pane glass pane-b pull" aria-labelledby="pull-title" data-pull>
+    <section class="pane glass pane-b pull" id="pull" aria-labelledby="pull-title" data-pull>
       {% block pull %}
       <h2 class="group-title" id="pull-title">Your pull list</h2>
       <p class="pull__empty">{{ "Fix the answers marked, and the list appears here." if errors else "Fill in your event, then choose Show the list." }}</p>

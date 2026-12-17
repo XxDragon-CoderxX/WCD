@@ -10,7 +10,7 @@
   {% if r.status == "out" %}
   {% set start, end = today.fromisoformat(r.pickup_date), today.fromisoformat(r.return_date) %}
   {% set left = [(end - today).days, 0]|max %}
-  <p class="loan__ring">{{ ring(left + (0 if loan.days_late else 0.3), (end - start).days + 1, "ring--large", short=loan.days_late > 0) }}
+  <p class="loan__ring">{{ ring(1 if loan.days_late else left + 0.3, 1 if loan.days_late else (end - start).days + 1, "ring--large", short=loan.days_late > 0) }}
     <span class="loan__days"><span class="loan__number">{{ loan.days_late or left }}</span> {{ "day" if (loan.days_late or left) == 1 else "days" }} {{ "late" if loan.days_late else "left" }}</span></p>
   {% endif %}
   <div class="loan__body">

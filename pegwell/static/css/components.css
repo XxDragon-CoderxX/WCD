@@ -26,7 +26,7 @@
   .button--solid { background: var(--paper); border-color: var(--paper); color: var(--ink); font-weight: 700; }
   .button--solid:hover { background: var(--mist); }
   .button--wide { width: 100%; }
-  .button--done { background: var(--paper); border-color: var(--paper); }
+  .button--done, .button--done:hover { background: var(--paper); border-color: var(--paper); text-decoration: none; }
   .button[aria-busy="true"] { cursor: progress; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
@@ -115,7 +115,7 @@
   .peg__tag--late { background: var(--red); color: var(--paper); padding-right: 1.25rem; border-radius: 0; clip-path: polygon(0 0, calc(100% - 0.875rem) 0, 100% 0.875rem, 100% 100%, 0 100%); }
   .peg__line { display: block; overflow-wrap: anywhere; }
   .peg__line:first-child { font-weight: 700; }
-  .peg__name { display: block; margin-top: 0.25rem; font-size: var(--size-name-small); font-weight: 700; line-height: 1.3; }
+  .peg__name { display: block; text-wrap: balance; margin-top: 0.25rem; font-size: var(--size-name-small); font-weight: 700; line-height: 1.3; }
   .peg__count { display: block; font-size: var(--size-small); line-height: 1.4; font-variant-numeric: tabular-nums; }
 
   /* The day strip. A real slider lies on top of the day names. Its handle is clear, so
@@ -219,6 +219,8 @@
   }
 
   @media (max-width: 47.99em) {
+    .sub-menu { border-radius: var(--round-pane); }
+    .sub-menu__list { flex-wrap: wrap; }
     .drop__arrow { display: none; }
     .lines__tools--stacked { flex-direction: row; align-items: center; gap: 0.625rem; }
     .pegs { grid-template-columns: repeat(2, minmax(0, 1fr)); }

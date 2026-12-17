@@ -7,6 +7,7 @@
   <div class="field"><label class="field__label" for="kind">Kind of event</label>
     <select class="input" id="kind" name="kind">{% for slug, name in event_kinds %}<option value="{{ slug }}"{% if answers.kind == slug %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
   {{ dial(answers.people or 120, most_people|default(2000)) }}
+  <p class="event__jump"><a class="link" href="#pull">Go to your list</a></p>
   <div class="switches">
     {{ switch("place", "Outdoors", answers.place != "indoors", "outdoors", "indoors") }}
     {{ switch("food", "Serving food", answers.food != "no", "yes", "no") }}

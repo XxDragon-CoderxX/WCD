@@ -73,6 +73,7 @@
   .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: 4px; margin-top: 1rem; font-variant-numeric: tabular-nums; }
   .strip__month { grid-column: 1 / -1; padding-top: 0.75rem; font-weight: 700; }
   .strip__day { display: grid; gap: 0.125rem; padding: 0.5rem; background: var(--chip); border: 2px solid transparent; border-radius: 12px; font-size: var(--size-small); line-height: 1.2; }
+  .strip__date { display: block; }
   .strip__free { font-weight: 700; font-size: var(--size-name-small); }
   .strip__day--none { background: transparent; border: 2px dashed var(--glass-shine); }
   .strip__day--chosen { background: var(--paper); color: var(--ink); }
@@ -95,6 +96,9 @@
 
   /* My loans */
   .loans { display: grid; }
+  .event__jump { margin: 0; text-align: center; }
+  .pick__next { margin: 0.25rem 0 0; text-align: center; }
+
   .loans--after { margin-top: 2rem; }
   .loans--past { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0 2.5rem; }
   .loan { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.25rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); }
@@ -178,6 +182,7 @@
   .swatch__color--sky { --swatch: var(--sky); }
 
   @media (min-width: 64em) {
+    .event__jump { display: none; }
     .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
     .quick { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
     .stage { min-height: 100%; }
@@ -189,7 +194,7 @@
   }
 
   @media (min-width: 48em) and (max-width: 63.99em) {
-    .hero__words { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; align-items: end; }
+    .hero__words { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; align-items: center; }
     .hero__title { grid-row: span 3; margin-bottom: 0; }
     .hero__words > .lead { margin-bottom: 1rem; }
   }
@@ -211,7 +216,7 @@
     .loan__number { font-size: 1.5rem; }
     .loan__days { font-size: var(--size-small); }
     .desk__tabs { display: flex; margin-bottom: 1.25rem; padding: 0.25rem; background: var(--chip); border-radius: var(--round-control); }
-    .desk__tab { flex: 1; display: grid; place-items: center; min-height: 2.75rem; padding: 0.375rem; color: var(--text); font-size: var(--size-small); font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; border-radius: 16px; }
+    .desk__tab { flex: 1 1 auto; display: grid; place-items: center; min-height: 2.75rem; padding: 0.375rem; color: var(--text); font-size: var(--size-small); font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; border-radius: 16px; }
     .desk__tab[aria-current="true"] { background: var(--paper); color: var(--ink); }
     .desk__column--off { display: none; }
   }
