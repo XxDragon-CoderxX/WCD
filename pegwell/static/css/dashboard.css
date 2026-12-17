@@ -76,6 +76,39 @@
   .meter__track { display: block; width: 100%; height: 0.75rem; margin-top: 0.75rem; border-radius: var(--round-full); background: var(--track); }
   .meter__fill { fill: var(--yellow); transform-origin: left; transition: width 500ms var(--glide); }
 
+  /* How popular is this item? The lines stretch with the page, and their width does not. */
+  .popular { margin-top: 2.5rem; scroll-margin-top: var(--dock-space); }
+  .popular__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; }
+  .popular__head > .heading { margin: 0; }
+  .popular__switch { display: flex; padding: 0.25rem; border-radius: var(--round-full); background: var(--chip); }
+  .popular__choice { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border-radius: var(--round-full); font-weight: 600; cursor: pointer; }
+  .popular__choice:has(:checked) { background: var(--paper); color: var(--ink); }
+  .popular__choice:has(:focus-visible) { outline: 3px solid var(--paper); outline-offset: 3px; }
+  .popular__choice > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .popular:has([value="weeks"]:checked) [data-span="months"], .popular:not(:has([value="weeks"]:checked)) [data-span="weeks"] { display: none; }
+  .popular__sentence { margin-top: 0.5rem; font-size: var(--size-lead); font-weight: 600; }
+  .graph { position: relative; margin-top: 1rem; padding-left: 2rem; }
+  .graph__scale { position: absolute; left: 0; top: 3rem; height: 13rem; display: grid; align-content: space-between; font-size: var(--size-small); line-height: 1; font-variant-numeric: tabular-nums; }
+  .graph__art { position: absolute; left: 2rem; top: 3rem; width: calc(100% - 2rem); height: 13rem; overflow: visible; }
+  .graph__art > path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .graph__rule { stroke: var(--glass-shine); stroke-width: 1; }
+  .graph__line { stroke: var(--yellow); stroke-width: 3; }
+  .graph__line--quiet { stroke: var(--outline); stroke-width: 2; }
+  .graph__line--now { stroke-dasharray: 2 8; }
+  .graph__dots { stroke: var(--yellow); stroke-width: 10; }
+  .graph__points { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .graph__point { position: relative; display: flex; align-items: end; justify-content: center; width: 100%; height: 18.5rem; padding: 0 0 0.25rem; border: 0; border-radius: var(--round-inner); background: none; color: var(--text); font-size: var(--size-small); white-space: nowrap; cursor: default; }
+  .graph__point:focus-visible { outline-offset: -3px; box-shadow: none; }
+  .graph__point::before { content: ""; position: absolute; left: 50%; top: 2.5rem; height: 13.5rem; border-left: 1px solid var(--text); opacity: 0; }
+  .graph__tip { position: absolute; z-index: 1; left: 50%; top: 0; transform: translateX(-50%); padding: 0.375rem 0.75rem; border-radius: var(--round-inner); background: var(--paper); color: var(--ink); font-weight: 600; opacity: 0; pointer-events: none; }
+  .graph__points > :first-child .graph__tip { left: 0; transform: none; }
+  .graph__points > :last-child .graph__tip { left: auto; right: 0; transform: none; }
+  .graph__point:is(:hover, :focus)::before, .graph__point:is(:hover, :focus) > .graph__tip { opacity: 1; }
+  .graph__key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 0.5rem; font-size: var(--size-small); }
+  .graph__key-line { display: inline-block; width: 1.5rem; margin-right: 0.5rem; border-top: 3px solid var(--yellow); vertical-align: middle; }
+  .graph__key-line--quiet { border-top: 2px solid var(--outline); }
+  .graph__key-line--now { border-top-style: dotted; }
+
   /* The work list. Without scripts the three lists stand one under the other. */
   .tabs { display: flex; width: fit-content; max-width: 100%; gap: 2px; margin: 0 0 0.5rem -0.25rem; padding: 0.25rem; background: var(--chip); border-radius: var(--round-full); }
   .tabs__tab { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 1.125rem; border-radius: var(--round-full); color: var(--text); font-weight: 600; line-height: 1.15; text-decoration: none; }
@@ -223,7 +256,7 @@
   }
   @media (max-height: 32em) { .undo { position: static; transform: none; margin-bottom: 1rem; } }
   @media (forced-colors: active) {
-    .donut__arc, .donut__dot, .spark, .meter__track, .week__art, .week__slider, .track__step::before { forced-color-adjust: none; }
+    .donut__arc, .donut__dot, .spark, .meter__track, .week__art, .week__slider, .graph__art, .graph__key-line, .track__step::before { forced-color-adjust: none; }
     .tabs__tab[aria-current] { color: CanvasText; text-decoration: underline; }
   }
 }

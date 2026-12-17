@@ -145,3 +145,17 @@ def test_the_repair_card_always_shows(steward, conn, choir, visitor):
     assert "Send to repair" in steward.get("/items/canopy").text
     for person in (choir, visitor):
         assert "Send to repair" not in person.get("/items/canopy").text
+
+
+# ---------- Popularity ----------
+
+def test_only_stewards_receive_popularity(steward, choir, visitor, conn):
+    page = steward.get("/items/folding-chair").text
+    assert "How popular is this item?" in page and "Average item" in page
+    assert 'href="/items/folding-chair#popular"' in steward.get("/desk/insights").text
+    for person, refused in ((choir, 403), (visitor, 302)):
+        for address in ("/items/folding-chair", "/items/folding-chair?span=weeks", "/items/folding-chair/panel",
+                        "/board", "/api/search?q=chair", "/api/board", "/api/find?q=chair"):
+            text = person.get(address).text.lower()
+            assert "popular" not in text and "average" not in text and "most borrowed" not in text, address
+        assert person.get("/desk/insights").status_code == refused

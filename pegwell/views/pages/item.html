@@ -2,6 +2,7 @@
 {% from "partials/macros.html" import art, ring, secure, source_note %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block scene %}item{% endblock %}
+{% block styles %}{% if popular %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endif %}{% endblock %}
 {% block scripts %}<script type="module" src="/static/js/item.js"></script>{% endblock %}
 {% block main %}
 <div class="section section--top">
@@ -80,6 +81,7 @@
         {% endfor %}
       </ol>
     </section>
+    {% if popular %}{% include "partials/popular.html" %}{% endif %}
     <div class="about">
       <section aria-labelledby="facts-title">
         <h2 class="heading" id="facts-title">Good to know</h2>

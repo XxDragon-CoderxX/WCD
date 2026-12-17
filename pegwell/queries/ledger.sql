@@ -23,3 +23,12 @@ SELECT
   COALESCE(SUM(CASE WHEN m.kind = 'in' AND m.reverses IS NULL THEN m.quantity
                     WHEN m.kind = 'out' AND m.reverses IS NOT NULL THEN -m.quantity END), 0) AS brought_back
 FROM movements m WHERE m.request_id = :request_id;
+
+-- name: item_loans
+-- One row for each item that really went out on each request, with the day it left. Undone
+-- hand-outs leave no row. The popularity graph and the count of shared loans both start here.
+SELECT m.item_id, m.request_id, b.organization_id, MIN(DATE(m.at)) AS left_on
+FROM movements m JOIN requests r ON r.id = m.request_id JOIN borrowers b ON b.id = r.user_id
+WHERE r.status IN ('out', 'returned') AND m.kind = 'out' AND m.reverses IS NULL
+  AND NOT EXISTS (SELECT 1 FROM movements undone WHERE undone.reverses = m.id)
+GROUP BY m.request_id, m.item_id;

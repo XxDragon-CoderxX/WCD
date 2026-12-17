@@ -177,3 +177,18 @@ def test_a_repair_reaches_every_screen_and_can_be_undone(look_page, size, look):
     page.get_by_role("button", name="Undo").click()
     wait_until(board, f"{count} === '1 of 2 free'")
     wait_until(page, "!document.querySelector('[data-live-part]').textContent.includes('Wagon')")
+
+
+# ---------- Popularity ----------
+
+def test_the_graph_by_mouse_and_keyboard(look_page):
+    page = look_page("phone", "steward", "dark")
+    page.goto("/items/folding-chair#popular")
+    points = page.locator("[data-span=months] .graph__point")
+    tip = "getComputedStyle(document.activeElement.querySelector('.graph__tip')).opacity"
+    points.nth(3).focus()
+    assert page.evaluate(tip) == "1"
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.innerText").startswith("March:")
+    page.get_by_label("12 weeks").check()
+    assert points.first.is_hidden() and page.locator("[data-span=weeks] .graph__point").count() == 12

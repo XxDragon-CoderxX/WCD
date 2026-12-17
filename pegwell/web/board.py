@@ -13,12 +13,13 @@ from ..core.board import board_data, day_state, ruler_days, summary
 from ..core.clock import days_from
 from ..core.dashboard import where_is
 from ..core.errors import AlreadyDone, NotEnough, Problem
+from ..core.popularity import popularity
 from ..core.search import matches, substitutes
 from ..core.stock import load_stock
 from ..core.words import date_range, join_words, long_date, plural
 from ..security import access, safe_next
 from .common import (announce_loan, chosen_dates, chosen_day, current_user, empty_tray, get_conn,
-                     get_tray, read_date, read_number, save_tray, sees_names, tray_summary, wants_json)
+                     get_tray, is_steward, read_date, read_number, save_tray, sees_names, tray_summary, wants_json)
 
 bp = Blueprint("board", __name__)
 STRIP_DAYS = 60
@@ -117,6 +118,9 @@ def item(slug: str):
             "loans": db.rows(conn, "last_loans", item_id=item["id"]),
             "safety": db.row(conn, "rules_with_source_for_item", item_id=item["id"]),
             "in_tray": get_tray()["lines"].get(item["id"], 0)}
+    if is_steward():
+        # Nobody else is ever sent how often an item is borrowed.
+        view["popular"] = popularity(conn, item["id"], today)
     if free < stock.total:
         view["reason"] = why_not_free(stock, pickup, back, today)
     if free == 0:

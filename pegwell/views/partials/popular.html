@@ -1,0 +1,35 @@
+{# How often the item is borrowed. Only a steward's page includes this. The two radio buttons choose
+   which graph shows, with CSS alone. Every column is a button, so its numbers also show by keyboard. #}
+<section class="popular" id="popular" aria-labelledby="popular-title">
+  <div class="popular__head">
+    <h2 class="heading" id="popular-title">How popular is this item?</h2>
+    <div class="popular__switch" role="radiogroup" aria-label="How far back">
+      {% for graph in popular %}<label class="popular__choice"><input type="radio" name="span" value="{{ graph.key }}" autocomplete="off"{% if loop.first %} checked{% endif %}>{{ graph.name }}</label>{% endfor %}
+    </div>
+  </div>
+  {% for graph in popular %}
+  <div data-span="{{ graph.key }}">
+    <p class="popular__sentence">{{ graph.sentence }}</p>
+    {% if graph.total >= 3 %}
+    <div class="graph">
+      <p class="graph__scale" aria-hidden="true"><span>{{ graph.most }}</span><span>0</span></p>
+      <svg class="graph__art" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="graph__rule" d="M0 10H600M0 190H600"></path>
+        <path class="graph__line graph__line--quiet" d="{{ graph.quiet_line.done }}"></path><path class="graph__line graph__line--quiet graph__line--now" d="{{ graph.quiet_line.now }}"></path>
+        <path class="graph__line" d="{{ graph.line.done }}"></path><path class="graph__line graph__line--now" d="{{ graph.line.now }}"></path>
+        <path class="graph__dots" d="{{ graph.line.dots }}"></path>
+      </svg>
+      <div class="graph__points">
+        {% for count in graph.own %}{% set n = loop.index0 %}
+        <button class="graph__point" type="button"><span class="graph__tip" aria-hidden="true">{{ graph.names[n] }}: {{ count }}</span><span aria-hidden="true">{{ graph.labels[n] }}</span><span class="visually-hidden">{{ graph.names[n] }}{{ " so far" if loop.last }}: {{ count|plural("loan") }}. The average item had {{ graph.average[n] }}.</span></button>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="graph__key" aria-hidden="true"><span><span class="graph__key-line"></span>This item</span><span><span class="graph__key-line graph__key-line--quiet"></span>Average of all items</span><span><span class="graph__key-line graph__key-line--now"></span>Not finished yet</span></p>
+    {% endif %}
+    <div class="visually-hidden"><table><caption>Loans of this item, and of the average item, over {{ graph.name }}</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">Loans</th><th scope="col">Average item</th></tr></thead>
+      <tbody>{% for count in graph.own %}<tr><th scope="row">{{ graph.names[loop.index0] }}</th><td>{{ count }}</td><td>{{ graph.average[loop.index0] }}</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+  {% endfor %}
+</section>

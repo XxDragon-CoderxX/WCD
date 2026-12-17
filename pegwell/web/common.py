@@ -39,6 +39,11 @@ def sees_names() -> bool:
     return user is not None and user["membership"] == "member"
 
 
+def is_steward() -> bool:
+    user = current_user()
+    return user is not None and user["role"] == "steward"
+
+
 def audience_of(user: sqlite3.Row) -> set[str]:
     """Whose loans an account hears about live. Confirmed members share their group's."""
     if user["role"] == "steward":

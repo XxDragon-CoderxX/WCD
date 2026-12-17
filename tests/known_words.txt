@@ -38,6 +38,7 @@ appears
 approve
 approved
 approves
+apr
 april
 are
 arrow
@@ -49,6 +50,7 @@ atkinson
 august
 author
 automatic
+average
 away
 axe
 back
@@ -256,7 +258,9 @@ facts
 fair
 fall
 fan
+far
 fbla
+feb
 february
 feet
 fell
@@ -313,11 +317,13 @@ going
 good
 grace
 granted
+graph
 group
 group's
 groups
 guide
 guides
+had
 hand
 handed
 handle
@@ -343,6 +349,7 @@ helps
 here
 hill
 hint
+history
 hoffman
 holds
 holiday
@@ -376,6 +383,7 @@ item's
 items
 ito
 its
+jan
 january
 javascript
 join
@@ -453,6 +461,7 @@ made
 main
 many
 maple
+mar
 march
 marcus
 marked
@@ -475,7 +484,9 @@ mon
 monday
 montgomery
 month
+months
 more
+most
 motion
 move
 moving
@@ -484,6 +495,7 @@ must
 my
 name
 names
+nd
 near
 nearest
 need
@@ -502,6 +514,7 @@ northgate
 not
 notes
 nothing
+nov
 november
 now
 number
@@ -555,6 +568,7 @@ password
 past
 patch
 patio
+pattern
 peg
 pegboard
 pegwell
@@ -581,6 +595,7 @@ plugs
 plus
 pole
 pool
+popular
 poster
 power
 press
@@ -612,6 +627,7 @@ rack
 racks
 raman
 rc
+rd
 reaches
 reader
 readied
@@ -810,7 +826,9 @@ three
 through
 thu
 thursday
+tied
 time
+times
 tires
 title
 to
@@ -880,6 +898,7 @@ wed
 wednesday
 week
 weekend
+weeks
 weight
 weights
 welcome
