@@ -91,3 +91,11 @@ Found by using the finished redesign as a first-time visitor.
 60. **The tour runs from the address** (`?tour=2`), so it works with JavaScript off. Scripts add the light. Starting it counts as an answer, so it is never offered again.
 61. **The tour's offer sits in the page on phones and floats in a corner on larger screens.** Floating, it covered "Create a borrower account" on a phone.
 62. **Forty finished loans and six future ones joined the demo.** A test adds them up day by day to show the shed was never overbooked, and another holds today's work in the same order.
+
+### The five weakest things after using the new tools as each person
+
+1. "How do I borrow a tent" answered the question but did not show the canopy. Questions now show the thing they name.
+2. Some answers came alone. The two related ones are now found from the best answer's own words.
+3. When no day was free, the suggested days broke across two lines on a phone. They are shorter now.
+4. Nothing on the screen mentioned the keyboard shortcut. The search box now names its keys, except on phones and tablets.
+5. After the first tap on the calendar, nothing said what a second tap does. The bar now says it.

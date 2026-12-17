@@ -98,7 +98,7 @@ def fits(typed: str, rows: Sequence[Answer]) -> tuple[list[float], bool]:
                 default=0.0) for row in rows], len(typed) > 4
 
 
-def rank(question: str, rows: Sequence[Answer]) -> list[tuple[float, Answer]]:
+def rank(question: str, rows: Sequence[Answer], enough: float = ENOUGH) -> list[tuple[float, Answer]]:
     """Every row that answers enough of the question, best first."""
     typed = list(dict.fromkeys(subject_words(question)))[:12]
     if not typed or not rows:
@@ -119,10 +119,16 @@ def rank(question: str, rows: Sequence[Answer]) -> list[tuple[float, Answer]]:
                 covered[n] += rarity
                 sure[n] = sure[n] or is_sure
     good = [(score, row) for score, share, is_sure, row in zip(scores, covered, sure, rows, strict=True)
-            if is_sure and share / asked >= ENOUGH]
+            if is_sure and share / asked >= enough]
     return sorted(good, key=lambda pair: pair[0], reverse=True)
 
 
 def best_answers(question: str, role: str, most: int = 3) -> list[Answer]:
-    """The best answer and up to two related ones, or an empty list when nothing fits well enough."""
-    return [row for _score, row in rank(question, answers_for(role))[:most]]
+    """The best answer and two related ones, or an empty list when nothing fits well enough."""
+    rows = answers_for(role)
+    found = [row for _score, row in rank(question, rows)][:most]
+    if found and len(found) < most:
+        # Related answers are the ones closest to the best answer's own most important words.
+        subject = sorted(found[0].counts, key=lambda word: -found[0].counts[word])[:12]
+        found += [row for _score, row in rank(" ".join(subject), rows, enough=0) if row not in found][:most - len(found)]
+    return found

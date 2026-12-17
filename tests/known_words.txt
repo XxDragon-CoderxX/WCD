@@ -36,6 +36,7 @@ answers
 anthropic
 any
 anything
+anywhere
 apache
 appears
 approve
@@ -160,6 +161,7 @@ clear
 clip
 close
 closed
+closes
 closest
 cloth
 clothes
@@ -191,6 +193,7 @@ confirms
 connects
 content
 contrast
+control
 cooler
 coolers
 coral
@@ -279,6 +282,7 @@ environmental
 equipment
 equity
 error
+escape
 evening
 event
 every

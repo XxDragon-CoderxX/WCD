@@ -40,6 +40,17 @@ def test_groups(choir, visitor, steward):
     assert rows(steward.get("/api/ask?q=add+repair").text, "actions") == ["Add a repair"]
 
 
+def test_a_question_about_a_thing_shows_the_thing(choir):
+    page = choir.get("/api/ask?q=how+do+i+borrow+a+tent").text
+    assert "Pick your dates" in page and rows(page, "items")[0].startswith("Canopy")
+
+
+def test_one_answer_and_two_related(choir, steward):
+    for person, question in ((choir, "how do i give it back late"), (choir, "dark mode"), (steward, "scan")):
+        page = person.get("/api/ask", query_string={"q": question}).text
+        assert page.count("found__question") == 1 and len(rows(page, "answers")) == 2, question
+
+
 def test_a_label_code_goes_to_its_item(visitor):
     assert rows(visitor.get("/api/ask?q=PW-009").text, "items") == ["Megaphone"]
     assert visitor.get("/help?q=pw-009").location == "/items/megaphone"

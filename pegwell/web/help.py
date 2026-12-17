@@ -14,7 +14,7 @@ from ..core.answers import answers_for, best_answers, subject_words
 from ..core.availability import free_units
 from ..core.dashboard import next_saturday
 from ..core.planner import MOST_PEOPLE
-from ..core.search import best_match, matches, words_in
+from ..core.search import ALSO_CALLED, best_match, matches, words_in
 from ..core.stock import load_stock
 from ..security import access
 from . import tour
@@ -124,14 +124,16 @@ def items_like(question: str) -> list:
     found = [item for item in items if matches(" ".join(words), item)]
     if not found:
         named = [best_match(word, items) for word in words if len(word) > 3]
-        found = [item for item in named if item and any(starts_alike(word, item["name"]) for word in words)]
+        found = [item for item in named if item and any(names_it(word, item) for word in words)]
     best = best_match(" ".join(words), items)
     found.sort(key=lambda item: best is not None and item["id"] != best["id"])
     return list({item["id"]: item for item in found}.values())[:MOST_ITEMS]
 
 
-def starts_alike(typed: str, name: str) -> bool:
-    return any(len(word) > 3 and typed.startswith(word) for word in words_in(name))
+def names_it(typed: str, item) -> bool:
+    """Is this word in a question the name of the thing, or what people also call it? "Tents" names the canopy."""
+    known = words_in(item["name"]) + ALSO_CALLED.get(item["art"], "").split()
+    return any(len(word) > 3 and typed.removesuffix("s") == word.removesuffix("s") for word in known)
 
 
 def with_counts(items: list) -> list[dict]:

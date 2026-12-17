@@ -5,7 +5,7 @@
 {% set is_steward = user and user.role == "steward" %}
 <section class="reserve" aria-label="The days you chose" data-reserve>
   <div class="reserve__what"><p class="reserve__dates">{{ pickup|date_range(back) }}</p>
-    <p class="small">{% if dates_problem %}{{ dates_problem }}{% elif free %}{{ free }} of {{ item.quantity }} free{{ " the whole time" if pickup != back }}{% else %}None free{{ " the whole time" if pickup != back }}. Try one of these:{% endif %}</p></div>
+    <p class="small">{% if dates_problem %}{{ dates_problem }}{% elif free %}{{ free }} of {{ item.quantity }} free{% if pickup != back %} the whole time{% else %}<span class="reserve__hint">. Tap a later day to keep it longer.</span>{% endif %}{% else %}None free{{ " the whole time" if pickup != back }}. Try one of these:{% endif %}</p></div>
   {% if is_steward or dates_problem %}
   {% elif free %}
   <form class="reserve__form" action="{{ "/tray/add" if user else "/want" }}" method="post" {{ "data-tray-add" if user else "data-want" }}>
@@ -18,7 +18,7 @@
   </form>
   {% else %}
   <div class="reserve__form">
-    {% for start, end in windows %}<a class="button" href="/items/{{ item.slug }}?from={{ start }}&amp;to={{ end }}&amp;chosen=yes" data-open-days>{{ start|date_range(end) }}</a>{% endfor %}
+    {% for start, end in windows %}<a class="button" href="/items/{{ item.slug }}?from={{ start }}&amp;to={{ end }}&amp;chosen=yes" data-open-days>{{ start|short_date if start == end else start|date_range(end) }}</a>{% endfor %}
     <form action="/waitlist" method="post">{{ secure(form_token()) }}
       <input type="hidden" name="item" value="{{ item.id }}"><input type="hidden" name="from" value="{{ pickup }}"><input type="hidden" name="to" value="{{ back }}"><input type="hidden" name="quantity" value="1">
       {% if user %}<button class="button button--solid" type="submit">Join the waitlist</button>{% else %}<a class="button button--solid" href="/sign-in?next={{ here|urlencode }}">Sign in to join the waitlist</a>{% endif %}</form>
