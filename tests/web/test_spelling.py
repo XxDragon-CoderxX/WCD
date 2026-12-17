@@ -26,5 +26,5 @@ def words_shown(browsers):
 
 def test_spelling(visitor, choir, steward):
     known = set(WORDS.read_text().split())
-    shown = words_shown([(visitor, PUBLIC), (choir, ["/loans"]), (steward, ["/desk"])])
+    shown = words_shown([(visitor, PUBLIC), (choir, ["/dashboard"]), (steward, ["/dashboard"])])
     assert sorted(shown - known) == []

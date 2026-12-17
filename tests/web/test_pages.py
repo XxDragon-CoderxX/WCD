@@ -6,7 +6,7 @@ import pytest
 
 from tests.web.conftest import Visitor
 
-PUBLIC = ["/", "/board", "/board?view=list", "/items/canopy", "/items/projector", "/plan", "/tray",
+PUBLIC = ["/", "/board", "/board?view=list", "/items/canopy", "/items/projector", "/plan", "/signup",
           "/how-it-works", "/sources", "/accessibility", "/credits", "/sign-in", "/style",
           "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&food=yes"]
 GROUPS = ["Riverside Choir", "Eastside Food Pantry", "Scout Troop 12", "Maple Street Garden",
@@ -35,17 +35,18 @@ def crawl(browser, start):
 
 
 def test_there_are_no_dead_links(visitor, choir, steward):
-    for browser, start in ((visitor, PUBLIC), (choir, ["/loans"]), (steward, ["/desk"])):
+    for browser, start in ((visitor, PUBLIC), (choir, ["/dashboard"]), (steward, ["/dashboard"])):
         for path, answer in crawl(browser, start).items():
             # Form addresses that only take POST answer 405 to a GET. They exist.
             assert answer.status_code in (200, 405), path
 
 
 def test_visitors_never_see_borrower_names(visitor):
-    pages = [p for p in PUBLIC if p not in ("/", "/sign-in", "/style")]
+    pages = [p for p in PUBLIC if p not in ("/", "/sign-in", "/signup", "/style")]
     for path in [*pages, "/api/board", "/items/canopy/panel"]:
         text = visitor.get(path).text
         assert not [g for g in GROUPS if g in text], path
+    # The sign-up form lists the groups to pick from, as the brief asks, and nothing about their loans.
     # The home page names groups in its invented example, but never on the board.
     board = visitor.get("/").text.split('class="pegs')[1].split("</ul>")[0]
     assert not [g for g in GROUPS if g in board]
@@ -107,9 +108,9 @@ def test_short_tray_names_the_item_and_a_fix(choir):
     assert "1 short." in page and "You could use" in page and "Reserve 1 item" not in page
 
 
-def test_impossible_dates_are_explained(visitor):
-    visitor.post("/tray/add", {"item": 15, "quantity": 1, **TODAY})
-    answer = visitor.post("/tray/update", {"from": "2027-04-20", "to": "2027-04-18"})
+def test_impossible_dates_are_explained(choir):
+    choir.post("/tray/add", {"item": 15, "quantity": 1, **TODAY})
+    answer = choir.post("/tray/update", {"from": "2027-04-20", "to": "2027-04-18"})
     assert "before the pickup date" in answer.text
 
 
@@ -264,16 +265,17 @@ def test_a_crash_shows_a_plain_page(app, visitor, monkeypatch):
     assert "RuntimeError" not in page.text
 
 
-def test_home_is_an_overview_of_everything(app):
-    def overview(visitor):
-        page = visitor.get("/").text
-        assert re.search(r'href="/" data-tab="home" aria-current="page"', page)
-        part = page.split("data-overview>")[1].split("</section>")[0]
-        return " ".join(re.sub(r"<[^>]+>", " ", part).split())
+def test_home_is_for_visitors_and_the_dashboard_is_for_everyone_else(app):
+    def dock(visitor, path):
+        page = visitor.get(path).text.split('aria-label="Main">')[1].split("</nav>")[0]
+        return re.findall(r'data-tab="([\w-]+)"', page), " ".join(re.sub(r"<[^>]+>", " ", page).split())
 
-    anyone = overview(Visitor(app))
-    for name in ("The board", "of 24 items free today", "Plan an event", "Your tray Empty", "Sign in"):
-        assert name in anyone
-    assert "late" not in anyone
-    assert "My loans 1 out, 1 coming up 1 late" in overview(Visitor(app).sign_in("scouts"))
-    assert "Desk 2 waiting, 2 going out, 3 coming back 1 late" in overview(Visitor(app).sign_in("steward"))
+    tabs, words = dock(Visitor(app), "/")
+    assert tabs == ["home", "board", "plan", "sign-in"] and words.startswith("Home") and "Tray" not in words
+    for name, expected in (("choir", ["home", "board", "plan", "tray"]), ("steward", ["home", "board", "plan"])):
+        person = Visitor(app).sign_in(name)
+        assert person.get("/").location == "/dashboard"
+        assert name != "steward" or person.get("/desk").location == "/dashboard"
+        for path in ("/dashboard", "/board"):
+            tabs, words = dock(person, path)
+            assert tabs == expected and "Home" not in words and words.startswith("Dash board"), path

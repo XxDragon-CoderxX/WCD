@@ -68,7 +68,7 @@
         {% for line in loan.lines if line.still_out %}
         <fieldset class="check-in">
           <legend class="check-in__name">{{ line.name }}, {{ line.still_out }} out</legend>
-          <div class="field field--row"><label class="field__label" for="back-{{ r.id }}-{{ line.item_id }}">How many came back<span class="visually-hidden">: {{ line.name }}</span></label>
+          <div class="field field--row"><label class="field__label" for="back-{{ r.id }}-{{ line.item_id }}">How many are back<span class="visually-hidden">: {{ line.name }}</span></label>
             <input class="input input--count" id="back-{{ r.id }}-{{ line.item_id }}" name="quantity-{{ line.item_id }}" type="number" inputmode="numeric" min="0" max="{{ line.still_out }}" value="{{ line.still_out }}"></div>
           <div class="check-in__good" role="radiogroup" aria-label="{{ line.name }}: good to lend again?">
             <span class="field__label">Good to lend again?</span>

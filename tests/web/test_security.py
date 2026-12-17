@@ -3,9 +3,10 @@ import re
 
 import pytest
 
-SAMPLE = {"slug": "canopy", "request_id": 1, "item_id": 1, "repair_id": 1, "code": "PW-001"}
+SAMPLE = {"slug": "canopy", "request_id": 1, "item_id": 1, "repair_id": 1, "person_id": 9, "code": "PW-001"}
 EXPECTED_STEWARD = ("/desk",)
-EXPECTED_BORROWER = ("/loans", "/account", "/notices", "/waitlist", "/tray/reserve")
+EXPECTED_BORROWER = ("/loans", "/waitlist", "/tray", "/plan/reserve")
+EXPECTED_ACCOUNT = ("/dashboard", "/account", "/notices")
 
 
 def routes(app):
@@ -19,13 +20,14 @@ def test_every_route_names_who_may_use_it(app):
     for rule, path, _method in routes(app):
         level = getattr(app.view_functions[rule.endpoint], "access_level", None)
         expected = ("steward" if path.startswith(EXPECTED_STEWARD)
-                    else "borrower" if path.startswith(EXPECTED_BORROWER) else "public")
+                    else "borrower" if path.startswith(EXPECTED_BORROWER)
+                    else "account" if path.startswith(EXPECTED_ACCOUNT) else "public")
         assert level == expected, rule
 
 
 def test_visitors_are_sent_to_sign_in(app, visitor):
     for _rule, path, method in routes(app):
-        if not path.startswith(EXPECTED_STEWARD + EXPECTED_BORROWER):
+        if not path.startswith(EXPECTED_STEWARD + EXPECTED_BORROWER + EXPECTED_ACCOUNT):
             continue
         answer = visitor.post(path) if method == "POST" else visitor.get(path)
         assert answer.status_code == 302 and "/sign-in" in answer.location, path
@@ -54,7 +56,7 @@ def test_other_groups_loans_are_hidden(choir, conn):
 def test_headers_and_cookies(app, visitor):
     answer = visitor.get("/")
     assert answer.headers["Content-Security-Policy"] == (
-        "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+        "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
     assert answer.headers["X-Content-Type-Options"] == "nosniff"
     assert answer.headers["Referrer-Policy"] == "same-origin"
     cookie = answer.headers["Set-Cookie"]
@@ -79,8 +81,17 @@ def test_five_wrong_passwords_mean_a_wait(visitor):
     assert "Wait one minute" in answer.text
 
 
-def test_signing_in_makes_a_new_session_and_keeps_the_tray(visitor):
-    visitor.post("/tray/add", {"item": 15, "quantity": 2, "from": "2027-04-15", "to": "2027-04-15"})
+def test_stewards_have_no_tray(app, steward):
+    for _rule, path, method in routes(app):
+        if path.startswith(EXPECTED_BORROWER):
+            answer = steward.post(path) if method == "POST" else steward.get(path)
+            assert answer.status_code == 302 and answer.location == "/dashboard", path
+    assert steward.post("/tray/add", headers={"Accept": "application/json"}).status_code == 403
+    assert 'data-tab="tray"' not in steward.get("/board").text
+
+
+def test_signing_in_makes_a_new_session_and_keeps_the_wanted_item(visitor):
+    visitor.post("/want", {"item": 15, "quantity": 2, "from": "2027-04-15", "to": "2027-04-15"})
     before = visitor.token()
     visitor.sign_in("choir")
     assert visitor.token() != before
@@ -90,7 +101,7 @@ def test_signing_in_makes_a_new_session_and_keeps_the_tray(visitor):
 @pytest.mark.parametrize("target", ["https://evil.example", "//evil.example", "/\\evil.example", "javascript:x"])
 def test_sign_in_never_sends_people_to_another_site(visitor, target):
     answer = visitor.post("/sign-in", {"email": "choir@pegwell.example", "password": "hang-it-back", "next": target})
-    assert answer.location == "/board"
+    assert answer.location == "/dashboard"
 
 
 @pytest.mark.parametrize("nasty", ["' OR 1=1 --", "<script>alert(1)</script>", "%", "a" * 5000])

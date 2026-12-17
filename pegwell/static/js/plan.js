@@ -55,6 +55,8 @@ function changeList(now, next) {
   });
   for (const gone of rows.values()) {
     delete gone.dataset.line;
+    // A row on its way out is still in the form, so its amount must not be sent.
+    gone.querySelector("[data-pull-quantity]").disabled = true;
     slideOut(gone);
   }
   wanted.forEach((row) => list.append(row));

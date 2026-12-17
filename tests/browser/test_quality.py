@@ -6,10 +6,11 @@ from tests.browser.conftest import AXE, SIZES, let_it_settle, wait_for_board, wa
 PLAN = "/plan?kind=meal&from=2027-04-24&to=2027-04-25&people=120&place=outdoors&food=yes"
 PAGES = {
     None: ["/", "/board", "/board?view=list", "/board?q=generator", "/items/canopy-weight", "/items/projector",
-           "/plan", "/plan?kind=meal", "/plan?kind=meal&people=0", "/plan?step=4", PLAN, "/tray", "/how-it-works",
-           "/sources", "/accessibility", "/credits", "/sign-in"],
-    "scouts": ["/board", "/loans", "/account", "/tray"],
-    "steward": ["/desk", "/desk/items", "/desk/items/canopy", "/desk/import", "/desk/labels",
+           "/plan", "/plan?kind=meal", "/plan?kind=meal&people=0", "/plan?step=4", PLAN, "/how-it-works",
+           "/sources", "/accessibility", "/credits", "/sign-in", "/signup"],
+    "scouts": ["/dashboard", "/board", "/loans", "/account", "/tray"],
+    "new": ["/dashboard", "/tray"],
+    "steward": ["/dashboard", "/desk/items", "/desk/items/canopy", "/desk/import", "/desk/labels",
                 "/desk/insights", "/desk/people"],
 }
 EVERY = [(size, user) for size in SIZES for user in PAGES]
@@ -32,20 +33,32 @@ def test_axe_finds_nothing(open_page, size, user):
 
 
 @pytest.mark.parametrize("settings", [["large"], ["dark", "still"]])
-def test_axe_with_display_settings(open_page, settings):
-    page = open_page("phone", bypass_csp=True)
-    for path in ["/", "/board", PLAN, "/items/canopy"]:
+@pytest.mark.parametrize("user", [None, "scouts", "steward"])
+def test_axe_with_display_settings(open_page, settings, user):
+    page = open_page("phone", user, bypass_csp=True)
+    for path in ["/dashboard", "/board"] if user else ["/", "/board", PLAN, "/items/canopy", "/signup"]:
         page.goto(path)
-        page.locator("summary", has_text="Menu").click()
-        assert run_axe(page) == [], f"{path} with the menu open"
         for name in settings:
-            page.locator(f"input[type=checkbox][name={name}]").check()
-        assert run_axe(page) == [], f"{path} changed, with the menu open"
+            set_display(page, name, True)
+        assert run_axe(page) == [], f"{path} changed"
         page.reload()
-        for name in settings:
-            assert page.locator(f"input[type=checkbox][name={name}]").is_checked()
-        assert run_axe(page) == [], path
+        if user:
+            page.locator("[data-drop] > summary").click()
+            assert run_axe(page) == [], f"{path} with the account menu open"
+        assert page.evaluate("document.documentElement.dataset.text === 'large' || document.documentElement.dataset.theme === 'dark'")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), path
+
+
+def dark_button(page):
+    return page.get_by_role("button", name="Dark mode")
+
+
+def set_display(page, name, on):
+    if name != "dark":
+        page.get_by_role("switch", name={"large": "Larger text", "still": "Less motion"}[name]).set_checked(on)
+    elif dark_button(page).get_attribute("aria-pressed") != str(on).lower():
+        dark_button(page).click()
+        wait_until(page, "!document.documentElement.dataset.turning")
 
 
 @pytest.mark.parametrize("user", list(PAGES))
@@ -57,7 +70,7 @@ def test_nothing_runs_off_the_side_at_400_percent(open_page, user):
 
 
 def test_axe_after_adding_to_the_tray(open_page):
-    page = open_page("phone", bypass_csp=True)
+    page = open_page("phone", "new", bypass_csp=True)
     page.goto("/items/lantern")
     page.get_by_role("button", name="Add to tray").click()
     page.get_by_role("button", name="1 added to tray").wait_for()
@@ -136,19 +149,16 @@ THEME = "document.documentElement.dataset.theme ?? 'light'"
 
 
 @pytest.mark.parametrize("size", ["phone", "laptop"])
-def test_dark_mode_spreads_from_its_switch_and_stays(open_page, size):
+def test_dark_mode_spreads_from_its_button_and_stays(open_page, size):
     page = open_page(size)
     page.goto("/")
-    page.locator("summary", has_text="Menu").click()
-    switch = page.get_by_role("switch", name="Dark mode")
-    switch.click()
+    dark_button(page).click()
     wait_until(page, "document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-new(root)')")
     assert page.evaluate(THEME) == "dark"
     page.get_by_role("link", name="The board").first.click()
     page.get_by_role("heading", name="Free on Saturday").wait_for()
-    assert page.evaluate(THEME) == "dark"
-    page.locator("summary", has_text="Menu").click()
-    switch.press("Space")
+    assert page.evaluate(THEME) == "dark" and dark_button(page).get_attribute("aria-pressed") == "true"
+    dark_button(page).press("Space")
     wait_until(page, f"({THEME}) === 'light' && !document.documentElement.dataset.turning")
     page.reload()
     assert page.evaluate(THEME) == "light"
@@ -158,20 +168,18 @@ def test_dark_mode_spreads_from_its_switch_and_stays(open_page, size):
 def test_dark_mode_pressed_twice_quickly(open_page):
     page = open_page()
     page.goto("/board")
-    page.locator("summary", has_text="Menu").click()
-    box = page.get_by_role("switch", name="Dark mode").bounding_box()
+    box = dark_button(page).bounding_box()
     for _press in range(2):
         page.mouse.click(box["x"] + 10, box["y"] + 10)
         page.wait_for_timeout(120)
     wait_until(page, f"({THEME}) === 'light' && !document.documentElement.dataset.turning")
-    assert not page.get_by_role("switch", name="Dark mode").is_checked()
+    assert dark_button(page).get_attribute("aria-pressed") == "false"
 
 
 def test_dark_mode_is_instant_with_less_motion(open_page):
     page = open_page(reduced_motion="reduce")
     page.goto("/board")
-    page.locator("summary", has_text="Menu").click()
-    page.get_by_role("switch", name="Dark mode").click()
+    dark_button(page).click()
     assert page.evaluate(THEME) == "dark"
     assert page.evaluate("document.getAnimations().length") == 0
 
@@ -179,10 +187,13 @@ def test_dark_mode_is_instant_with_less_motion(open_page):
 def test_display_choices_without_javascript(open_page):
     page = open_page(java_script_enabled=False)
     page.goto("/board")
-    page.locator("summary", has_text="Menu").click()
-    page.get_by_role("switch", name="Dark mode").check()
+    page.get_by_role("switch", name="Larger text").check()
     page.get_by_role("button", name="Save display").click()
+    dark_button(page).click()
     assert page.locator("html").get_attribute("data-theme") == "dark"
+    assert page.locator("html").get_attribute("data-text") == "large"
+    dark_button(page).click()
+    assert page.locator("html").get_attribute("data-theme") is None
 
 
 def test_the_dock_never_covers_the_name(open_page):

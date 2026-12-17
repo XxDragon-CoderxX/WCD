@@ -47,6 +47,7 @@ def test_ruler_by_mouse_and_buttons(open_page):
     page = open_page()
     page.goto("/")
     wait_for_board(page)
+    page.locator(".ruler__track").scroll_into_view_if_needed()
     box = page.locator(".ruler__track").bounding_box()
     for n in (0, 5, 13):
         page.mouse.click(box["x"] + box["width"] * (n + 0.5) / 14, box["y"] + box["height"] / 2)
@@ -109,7 +110,7 @@ def test_search_filters_and_the_address(open_page):
 
 
 def test_item_page_by_keyboard(open_page):
-    page = open_page()
+    page = open_page("laptop", "choir")
     page.goto("/board?day=2027-04-19")
     wait_for_board(page)
     page.get_by_role("link", name="Lantern, 8 of 8 free").focus()
@@ -132,7 +133,7 @@ def test_item_page_by_keyboard(open_page):
 
 
 def test_item_page_names_the_problem(open_page):
-    page = open_page()
+    page = open_page("laptop", "scouts")
     page.goto("/items/lantern")
     page.get_by_label("How many").fill("8")
     other = open_page("laptop", "choir")
@@ -153,9 +154,10 @@ def test_checking_in_on_a_phone_updates_the_laptop(open_page):
     wait_for_board(laptop)
     laptop.get_by_role("link", name="Megaphone, 0 of 1 free").wait_for()
     phone = open_page("phone", "steward")
-    phone.goto("/desk")
+    phone.goto("/dashboard")
     phone.get_by_role("link", name="Coming back").click()
-    phone.get_by_role("button", name="Check in Scout Troop 12").click()
+    phone.locator("summary", has_text="Check in Scout Troop 12").click()
+    phone.get_by_role("button", name="Finish check in for Scout Troop 12").click()
     started = time.monotonic()
     laptop.get_by_role("link", name="Megaphone, 1 of 1 free").wait_for(timeout=1000)
     assert time.monotonic() - started < 1

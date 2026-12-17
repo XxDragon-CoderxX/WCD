@@ -27,27 +27,30 @@ def borrow_and_return(open_page, size):
     borrower.locator(".message", has_text="2 items reserved.").wait_for()
     assert borrower.get_by_role("heading", name="Night walk").count() == 1
 
-    steward.goto("/desk")
+    steward.goto("/dashboard")
     steward.get_by_role("button", name="Approve Maple Street Garden").click()
-    steward.locator(".message", has_text="Request approved.").wait_for()
-    if size == "phone":
-        steward.get_by_role("link", name="Going out").click()
-    ticket = steward.locator("#going-out .ticket", has_text="Lantern")
+    steward.locator("[data-undo]", has_text="Maple Street Garden approved.").wait_for()
+    steward.get_by_role("link", name="Going out").click()
+    ticket = steward.locator("#going-out .job", has_text="Lantern")
     ticket.get_by_role("button", name="Hand out").click()
-    steward.get_by_text("2 items handed out.").first.wait_for()
+    steward.locator("[data-undo]", has_text="2 items handed out.").wait_for()
 
-    steward.goto("/desk#coming-back")
+    steward.get_by_role("link", name="Coming back").click()
     steward.get_by_text("Out, due later").click()
-    ticket = steward.locator("#coming-back .ticket", has_text="Lantern")
+    ticket = steward.locator("#coming-back .job", has_text="Lantern")
+    ticket.locator("summary").click()
     ticket.get_by_label("How many are back: Lantern").fill("2")
     ticket.locator(".check-in", has_text="Lantern").get_by_label("No", exact=True).check()
     ticket.get_by_label("How many need repair: Lantern").fill("1")
-    ticket.get_by_role("button", name="Check in").click()
-    steward.get_by_text("4 of 5 back on the board.").first.wait_for()
+    ticket.get_by_role("button", name="Finish check in").click()
+    steward.locator("[data-undo]", has_text="4 of 5 back on the board.").wait_for()
     borrower.goto("/loans")
     borrower.get_by_text("Lantern, 3, 1 still out").wait_for()
     steward.get_by_role("button", name="Undo").click()
-    steward.locator(".message", has_text="Undone.").wait_for()
+    steward.locator("#live", has_text="Undone.").wait_for()
+    borrower.reload()
+    borrower.get_by_text("Lantern, 3", exact=False).first.wait_for()
+    assert borrower.get_by_text("1 still out").count() == 0
 
 
 @pytest.mark.parametrize("size", list(SIZES))
@@ -77,10 +80,14 @@ def test_plan_an_event_as_a_visitor(open_page, size):
     page.get_by_role("switch", name="Serving food").uncheck()
     page.get_by_text("Meeting or class for 40, indoors, no food. Monday, May 10.").first.wait_for()
     page.get_by_label("Reserve this many: First aid kit").fill("0")
-    page.get_by_role("button", name="Sign in to reserve 4 items").click()
+    page.get_by_role("button", name="Reserve 4 items").click()
+    page.get_by_role("dialog").get_by_role("link", name="Sign in").click()
     page.get_by_label("Email").fill("readers@pegwell.example")
     page.get_by_label("Password").fill("hang-it-back")
     page.locator("main").get_by_role("button", name="Sign in").click()
+    page.locator(".message", has_text="added to your tray.").wait_for()
+    assert "/plan?" in page.url
+    page.get_by_role("link", name="Tray 4 items").click()
     page.get_by_role("button", name="Reserve 4 items").click()
     page.locator(".message", has_text="4 items reserved.").wait_for()
 
@@ -185,7 +192,7 @@ def test_page_changes_move_the_right_things(open_page):
 
 
 def test_a_fast_second_click_is_not_blocked(open_page):
-    page = open_page()
+    page = open_page("laptop", "scouts")
     page.goto("/board?day=2027-04-17")
     wait_for_board(page)
     plan, tray = [page.locator(f"[data-tab={name}]").bounding_box() for name in ("plan", "tray")]

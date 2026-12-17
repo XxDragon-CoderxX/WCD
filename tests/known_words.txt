@@ -10,8 +10,10 @@ action
 actions
 ada
 add
+added
 address
 addresses
+adds
 advance
 advice
 after
@@ -23,6 +25,8 @@ alert
 all
 already
 also
+amara
+amounts
 an
 and
 another
@@ -59,7 +63,9 @@ be
 because
 been
 before
+being
 bell
+belong
 between
 big
 bin
@@ -70,10 +76,13 @@ boosters
 borrow
 borrowed
 borrower
+borrowers
 borrowing
 both
+bottom
 bought
 braille
+brand
 brew
 bright
 bring
@@ -95,6 +104,7 @@ call
 camp
 can
 cancel
+canopies
 canopy
 caps
 car
@@ -105,9 +115,9 @@ cart
 chair
 chairs
 change
-changed
 characters
 check
+checked
 checker
 checklist
 checks
@@ -120,6 +130,7 @@ class
 claude
 clause
 cleaning
+cleanup
 clear
 clip
 close
@@ -138,14 +149,21 @@ colors
 columns
 comes
 coming
+command
 communities
+computer
 concert
 condition
 cone
+cones
+confirm
+confirmed
+confirms
 connects
 content
 contrast
 cooler
+coolers
 coral
 cord
 core
@@ -155,6 +173,7 @@ council
 count
 county
 covers
+create
 credits
 crowd
 csv
@@ -163,6 +182,8 @@ current
 cut
 dana
 dark
+dash
+dashboard
 data
 date
 dates
@@ -174,7 +195,6 @@ decline
 demo
 department
 design
-desk
 development
 device
 dial
@@ -199,6 +219,7 @@ drips
 drive
 dry
 due
+dw
 each
 early
 eastside
@@ -238,6 +259,7 @@ figure
 figures
 file
 fill
+film
 filter
 filters
 find
@@ -250,7 +272,6 @@ fixed
 flask
 flat
 folding
-follow
 font
 food
 for
@@ -262,6 +283,7 @@ free
 fri
 friday
 from
+front
 ft
 full
 gallon
@@ -270,6 +292,7 @@ garden
 get
 gets
 giveaway
+given
 gives
 glass
 gloves
@@ -281,10 +304,12 @@ good
 grace
 granted
 group
+group's
 groups
 guide
 guides
 hand
+handed
 handle
 hands
 hang
@@ -300,6 +325,7 @@ heading
 headline
 health
 heavy
+hello
 help
 helped
 helps
@@ -313,6 +339,7 @@ home
 hour
 house
 how
+hung
 hyperlegible
 ice
 icon
@@ -342,6 +369,7 @@ january
 javascript
 join
 joins
+jordan
 july
 june
 justice
@@ -353,13 +381,16 @@ kept
 keyboard
 keys
 kind
+kinds
 kit
 kits
 knees
 know
 labels
 ladder
+lakeside
 lantern
+lanterns
 laptop
 larger
 last
@@ -383,6 +414,7 @@ less
 let
 lets
 level
+library
 license
 lid
 lids
@@ -393,6 +425,7 @@ link
 linked
 list
 listed
+lists
 little
 loan
 loans
@@ -401,6 +434,7 @@ localhost
 lock
 long
 look
+looking
 losing
 lunch
 made
@@ -418,9 +452,9 @@ measured
 meeting
 megaphone
 member
-menu
 messages
 microphone
+microphones
 minus
 missing
 mit
@@ -450,6 +484,7 @@ night
 no
 nobody
 none
+nonprofit
 nonprofits
 northgate
 not
@@ -460,6 +495,7 @@ now
 number
 numbered
 numbers
+nwosu
 oak
 october
 of
@@ -486,7 +522,6 @@ outdoors
 outlets
 outline
 over
-overview
 own
 owns
 pa
@@ -503,7 +538,6 @@ paragraph
 part
 partly
 partners
-parts
 pass
 password
 past
@@ -517,12 +551,15 @@ person
 phone
 phones
 pick
+picked
 picks
 pickup
+pickups
 pictures
 places
 plain
 plan
+planned
 planner
 planning
 planting
@@ -561,9 +598,12 @@ quarts
 questions
 rack
 raman
+rc
 reaches
 reader
+readied
 reading
+readme
 ready
 real
 reason
@@ -572,7 +612,6 @@ records
 red
 reel
 reference
-refresh
 rehearsal
 remote
 repair
@@ -585,6 +624,7 @@ reserved
 rest
 return
 returned
+returns
 right
 ring
 riverside
@@ -592,6 +632,7 @@ role
 roll
 roller
 rolling
+round
 row
 rubber
 rule
@@ -626,6 +667,7 @@ segno
 semicolons
 send
 sends
+sent
 separate
 sept
 september
@@ -649,7 +691,6 @@ shown
 shows
 side
 sign
-signed
 signing
 signs
 sil
@@ -669,6 +710,7 @@ software
 solid
 some
 something
+soon
 sound
 source
 sources
@@ -686,6 +728,7 @@ stacks
 stand
 standards
 standing
+stands
 state
 states
 status
@@ -693,6 +736,7 @@ stay
 steel
 step
 steward
+stewards
 stick
 sticks
 still
@@ -761,18 +805,24 @@ top
 tops
 track
 tracking
+trail
 tray
 troop
 truck
+trucks
 tue
 tuesday
 turn
 turned
+turns
+tutoring
 two
 type
 typeface
 uc
 umbrella
+undo
+uniform
 united
 units
 university
@@ -786,6 +836,7 @@ us
 use
 used
 using
+vale
 van
 venue
 venue's
@@ -795,6 +846,7 @@ waiting
 waitlist
 waitress
 want
+wants
 was
 way
 wcag
@@ -805,6 +857,7 @@ week
 weekend
 weight
 weights
+welcome
 were
 what
 wheelchair
