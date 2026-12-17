@@ -46,33 +46,20 @@ You are the lead engineer and designer on **Pegwell**, a shared equipment board 
 
 ## 4. Design system
 
-**Direction:** Swiss grid for structure, flat hand-made artwork for warmth, one bold interactive centerpiece. All boldness goes into the board; everything around it is quiet.
+**Direction (changed December 16, 2026 by `pegwell-glass-redesign-prompt.md`):** a pegboard in lamp light, with glass panes floating in front of it. The visual target is `pegwell-glass-preview.html`.
 
-**Do not use:** bento card grids, glass or blur effects, gradients, purple, cream backgrounds, dark mode, decorative shadows, all-caps labels, small labels above headings, a single colored word in a headline, emoji, arrows tacked onto button text, or sections that fade in on scroll.
+**Do not use:** bento card grids, purple, cream backgrounds, all-caps labels, small labels above headings, a single colored word in a headline, emoji, arrows tacked onto button text, sections that fade in on scroll, grey text on glass, or a pane inside a pane.
 
-### Colors: put these in `static/css/tokens.css` and use no other hex values anywhere
+### The look
 
-```css
-:root {
-  --floor: #EDF1EF;       /* page background */
-  --paper: #FFFFFF;       /* forms, tags, tables */
-  --ink: #14231D;         /* text */
-  --slate: #4A5B54;       /* secondary text */
-  --board: #1F5C4D;       /* the pegboard */
-  --board-deep: #174539;  /* peg holes, day ruler */
-  --outline: #8CC3AF;     /* painted outlines */
-  --steel: #D5E0DB;       /* item legs, frames, handles */
-  --yellow: #FFC42E;      /* main action, chosen day */
-  --red: #B3261E;         /* late, broken, errors only */
-  --blue: #1C4E9C;        /* links on light pages */
-  --line: #7C8D86;        /* input borders */
-  --mist: #D9E3DF;        /* quiet fills, table rules */
-  --coral: #F26A4B;       /* item art only, never text */
-  --sky: #6FB1E8;         /* item art only, never text */
-}
-```
+- **Scene** (fixed, behind everything): deep green `#17493D` to `#0E2D26`, peg holes every 34 px, two oversized painted item outlines, and two or three soft pools of colored light. Each main page moves the light: amber and teal on the board, coral and plum on the planner, blue on an item.
+- **Glass pane:** `rgba(8,32,26,.50)`, `backdrop-filter: blur(26px) saturate(150%)`, 1 px white border at 20% with a brighter 42% top edge, 28 px corners, one deep soft shadow, and a faint light that follows the pointer.
+- **Solid white** is for the thing you have chosen or can grab: current tab, chosen day, dial knob, paper tags, form fields. **Yellow** `#FFC42E` with ink text is for the main action and for amounts. **Red** `#B3261E` with white text is for late tags. Shortages use `#FFB7A6` text.
+- Text on glass is white at full strength. Two or three panes per screen, never more than four blurred at once.
 
-In the interface, yellow means "your next action" or "the day you picked," and red means late, broken or error. Item drawings may use both freely. Write a test that computes contrast for every text and background pair we use and fails under 4.5 to 1 for text or 3 to 1 for controls and outlines.
+All colors live in `static/css/tokens.css` and nowhere else. A test computes contrast for the token pairs, and a second test measures it from screenshots: hide the text, sample the pixels behind it, and require 4.5 to 1 on every page at phone and laptop size.
+
+`prefers-reduced-transparency`, `prefers-contrast: more` and our own "higher contrast" setting turn panes solid `#0B2A23` with a white border.
 
 ### Type
 
@@ -92,7 +79,7 @@ Sizes in rem so browser text settings work. Sentence case. Left-aligned except n
 
 ### Layout and shape
 
-12 columns, 1200 px maximum, 24 px gutters, spacing steps of 8. Corner radius carries meaning: 14 px for the board, 6 px for things you press, 4 px for paper tags, 0 for tables. Use CSS cascade layers in this order: `tokens, base, layout, components, pages`. Keep specificity flat: one class per rule.
+1240 px maximum, spacing steps of 8. Corners: 28 px panes, 20 px controls inside them, fully round dock and switches, 5 px paper tags. Use CSS cascade layers in this order: `tokens, base, layout, components, pages`. Keep specificity flat: one class per rule.
 
 ### Item artwork
 
@@ -105,45 +92,55 @@ Sizes in rem so browser text settings work. Sentence case. Left-aligned except n
 
 ### Motion
 
-| Moment | Motion | Time |
-|---|---|---|
-| Goes out | Lifts 8 px, slides away, tag swings in from 8 degrees and settles at -3 | 320 ms |
-| Comes back | Drops onto the peg with one small swing | 380 ms |
-| Ruler moves | Only pegs that changed move, 25 ms apart, at most 400 ms in all | 240 ms |
-| Reserved | Chosen items fly to the tray once | 450 ms |
-| Changed by someone else | Outline glows yellow once | 600 ms |
+| Component | Behavior |
+|---|---|
+| Day strip | White highlight springs to the chosen day. Items that leave lift and slide off; items that return drop on and swing. Only changed pegs move, 35 ms apart |
+| Head-count dial | Drag, tap or use arrow keys, 10 to 200 people in steps of 5. Amber arc fills, ticks light up, the list recalculates live |
+| Pull list | Numbers count up or down, rings show how much is free, rows slide in and out |
+| Switches | Springy knob, whole row is tappable |
+| Stock bars | 14 bars grow in turn on the item page, chosen day in yellow. Tapping a bar picks that day |
+| Add to tray | The item arcs into the dock's tray and the count bumps. The button becomes "3 added to tray" |
+| Reserve | Every planner item flies to the tray, then the button confirms |
+| My loans | A ring that empties as the return date gets closer, with the days left in the middle |
+| Desk | Approving or checking in slides the card to its next column. Late cards sit on top |
+| Live change | When another device changes something, that peg glows once and then moves |
 
-Use CSS transitions and the Web Animations API, animating only `transform` and `opacity`. With `prefers-reduced-motion: reduce`, or our own "less motion" setting, every change is instant. Nothing loops. Nothing hides content until it animates. Never alter scroll speed.
+The dial is a `role="slider"` with `aria-valuetext` ("120 people"), plus minus and plus buttons beside it so nobody has to drag.
+
+**Page changes** use cross-document view transitions in CSS, with a little JavaScript for direction. The dock stays still, the glass panes reshape, and the tapped item travels from its peg to its page and back. Forward moves left, back moves right, under 600 ms in all, and nothing blocks a fast second click. Never put `view-transition-name`, `opacity`, `filter` or `will-change` on a parent of a glass pane: it silently switches off the blur.
+
+Animate only `transform` and `opacity`. With `prefers-reduced-motion: reduce`, or our own "less motion" setting, every change is instant, including page changes. Nothing loops or plays by itself. Nothing hides content until it animates. Never alter scroll speed.
 
 ## 5. Pages
 
-**Frame on every page:** skip link, header (Pegwell, The board, Plan an event, How it works, then Sign in or the account menu; add My loans for borrowers and Desk for stewards), main, footer (Sources, Accessibility, Credits, and the line "Demo data. The organizations shown are invented." while demo data is loaded). On phones the main menu is a bottom bar.
+**Frame on every page:** skip link, the Pegwell name (a link home), main, footer. One floating glass **dock** replaces the header: The board, Plan an event, Tray with a live count, and a menu at its end with sign in or the account, My loans or Desk, and the display settings. Top center on laptop and tablet, bottom on phones. The footer holds How it works, Sources, Accessibility, Credits, and the line "Demo data. The organizations shown are invented." while demo data is loaded.
 
 ### 5.1 Home `/`
 
-1. The board fills the first screen. Left 5 columns: headline on three lines, "Borrow it. / Use it. / Hang it back." Lead: "Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group." Yellow button "See what is free," underlined link "Plan an event." Right 7 columns: 12 real pegs from the database, 4 by 3, with peg holes behind the items only, not behind text. The 14-day ruler runs along the bottom edge in `--board-deep`. On phones the headline comes first, then pegs 2 across, then the ruler as a swipeable week.
+1. The board fills the first screen. Left 5 columns: headline on three lines, "Borrow it. / Use it. / Hang it back." Lead: "Pegwell is the shared equipment board for local nonprofits. See what is free, reserve it, and bring it back for the next group." Yellow button "See what is free," underlined link "Plan an event." Right 7 columns: 12 real pegs from the database, 4 by 3, with peg holes behind the items only, not behind text. The day strip runs above the pegs. On phones the headline comes first.
 2. "One canopy, one month." One pinned scene using `position: sticky` and scroll position only to choose a step. The same canopy goes to Riverside Choir, then Eastside Food Pantry, then Scout Troop 12, while a month calendar fills in. Ends: "Three groups. One canopy. Nobody bought a second." Phones and reduced motion get three still panels.
 3. "Sharing already works." Two or three figures from `data/sources.csv`, each with its source linked beside it.
 4. "How borrowing works." Pick your dates, reserve, pick up, hang it back. This is a true sequence, so number it.
-5. "Planning something?" A working mini planner: people, and indoors or outdoors. Answers in place, then "See the full list" opens the planner with those answers filled in.
+5. "Planning something?" The real head-count dial and an Outdoors switch. Answers in place, then "See the full list" opens the planner with those answers filled in.
 6. Closing line, button, footer.
 
 ### 5.2 The board `/board`
 
+- Every link to the board opens it on the next Saturday, with the headline saying what you are seeing: "Free on Saturday."
 - Full-width board grouped by shelf: Shelter, Seating, Sound and screen, Safety, Food service, Moving.
-- Ruler fixed to the bottom of the screen. It is a native `<input type="range">` with Previous day and Next day buttons. Arrow keys move a day, Page Up and Page Down a week, Home and End the ends. `aria-valuetext`: "Saturday, April 17. 9 of 12 items free." Dates and chosen day live in the URL so the page can be shared and reloaded.
+- The day ruler is a glass strip of 14 days above the pegs. It is a native `<input type="range">` with Previous day and Next day buttons. Arrow keys move a day, Page Up and Page Down a week, Home and End the ends. `aria-valuetext`: "Saturday, April 17. 9 of 12 items free." Dates and chosen day live in the URL so the page can be shared and reloaded.
 - Search with typo tolerance, shelf filter, "Free on my dates" switch, live result count.
 - **Board / List switch.** List is a real table with the same data and actions.
-- Tapping a peg opens a small panel: how many are free, quantity stepper, "Add to tray," "See details." Adding moves the item to the **tray**, which shows count, dates and "Review request."
+- Tapping a peg opens its page. Adding there moves the item to the **tray** in the dock.
 - Nothing found: "No items match 'generator.' Ask the steward to add one," with a working request.
 
 ### 5.3 Item `/items/<slug>`
 
-Large drawing; free count for chosen dates; a 60-day strip with one labelled cell per day; size, weight, people needed to carry it, fits in a car, what comes with it; condition notes; last five loans (names hidden from visitors); safety note with source if a rule applies. If not available, say exactly why and offer the two nearest open windows and the closest substitutes.
+Large drawing; free count for chosen dates; 14 stock bars you can tap, and a 60-day strip with one labelled cell per day; size, weight, people needed to carry it, fits in a car, what comes with it; condition notes; last five loans (names hidden from visitors); safety note with source if a rule applies. If not available, say exactly why and offer the two nearest open windows and the closest substitutes.
 
 ### 5.4 Plan an event `/plan`
 
-Four questions, one at a time, with "Question 2 of 4," Back, and answers kept: kind of event, dates, number of people, indoors or outdoors and whether food is served. Result: a pull list with quantity needed, quantity free, the reason, and either a linked source or the words "House rule." Quantities can be edited. Shortfalls are named with a fix. "Reserve 7 items" reserves everything or nothing. Line under the list: "Planning help, not legal or safety advice. Check your venue's rules."
+One screen, with everything updating as you touch it: kind of event, dates, the head-count dial, and switches for Outdoors and Serving food. Result: a pull list with quantity needed, quantity free, the reason, and either a linked source or the words "House rule." Quantities can be edited. Shortfalls are named with a fix. "Reserve 7 items" reserves everything or nothing. Line under the list: "Planning help, not legal or safety advice. Check your venue's rules."
 
 ### 5.5 My loans `/loans`
 
@@ -248,7 +245,7 @@ Werkzeug scrypt password hashes. Signed session cookies: HttpOnly, SameSite=Lax,
 - Pegs are a list of links. Name: "Folding table, 7 of 12 free on Saturday, April 17."
 - Every drag has a button that does the same thing. Nothing relies on hover.
 - Status always has words and a shape as well as color.
-- Focus: 3 px ink outline with a 3 px white ring outside it, visible on board and paper. Focus is never hidden behind the ruler or tray.
+- Focus: 3 px white outline with an ink ring inside it, visible on glass and on white. Focus is never hidden behind the ruler or tray.
 - Targets 44 by 44 px. Reflows at 400% zoom. Works in forced-colors mode.
 - One polite live region. While the ruler moves, announce only after 400 ms of rest.
 - Form errors: summary at top that takes focus, linked to each field, plus text beside the field.
