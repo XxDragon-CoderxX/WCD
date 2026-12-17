@@ -40,6 +40,7 @@ anything
 anywhere
 apache
 appears
+apple
 approve
 approved
 approves
@@ -55,6 +56,7 @@ asked
 asks
 at
 atkinson
+auction
 august
 author
 automatic
@@ -159,6 +161,7 @@ clause
 cleaning
 cleanup
 clear
+clinic
 clip
 close
 closed
@@ -203,13 +206,14 @@ cord
 core
 corner
 cost
-could
+costume
 council
 count
 counting
 counts
 county
 covers
+cream
 create
 credits
 crowd
@@ -260,6 +264,7 @@ dress
 drink
 drips
 drive
+drum
 drumline
 dry
 due
@@ -321,11 +326,13 @@ finish
 finished
 first
 fits
+fitting
 five
 fix
 fixed
 flask
 flat
+flower
 folding
 follows
 font
@@ -346,6 +353,7 @@ full
 gallon
 gallons
 garden
+gear
 get
 gets
 giveaway
@@ -366,7 +374,9 @@ group's
 groups
 guide
 guides
+gutter
 had
+halftime
 hand
 handed
 handing
@@ -394,9 +404,9 @@ helped
 helps
 here
 hi
+hike
 hill
 hint
-history
 hoffman
 hold
 holds
@@ -493,6 +503,7 @@ license
 lid
 lids
 lift
+lights
 like
 lindqvist
 link
@@ -521,6 +532,7 @@ mar
 march
 marcus
 marked
+market
 match
 may
 md
@@ -556,6 +568,7 @@ moving
 mpl
 much
 mulch
+mural
 must
 my
 name
@@ -623,6 +636,7 @@ packs
 page
 pages
 painted
+painting
 pancake
 panes
 pantry
@@ -633,12 +647,10 @@ park
 part
 partly
 partners
-pass
 password
 past
 patch
 patio
-pattern
 payments
 peg
 pegboard
@@ -727,6 +739,7 @@ records
 red
 reduced
 reel
+reels
 reference
 rehearsal
 remote
@@ -741,6 +754,7 @@ reserve
 reserved
 reset
 rest
+restock
 return
 returned
 returns
@@ -795,6 +809,7 @@ semicolons
 send
 sending
 sends
+senior
 sent
 separate
 sept
@@ -805,6 +820,7 @@ service
 serving
 set
 setting
+setup
 several
 shades
 share
@@ -848,6 +864,7 @@ something
 song
 songs
 soon
+sort
 sound
 soup
 source
@@ -863,6 +880,7 @@ square
 squares
 stack
 stacks
+stage
 stand
 standards
 standing
@@ -956,11 +974,13 @@ tools
 top
 tops
 tour
+toy
 track
 tracking
 trail
 tray
 tree
+trimming
 troop
 truck
 trucks
@@ -1002,11 +1022,13 @@ venue's
 visit
 visitors
 voice
+volunteer
 wagon
 wagons
 waiting
 waitlist
 waitress
+walk
 want
 wants
 warned
@@ -1059,6 +1081,5 @@ yes
 yet
 you
 your
-yours
 zoom
 zpl

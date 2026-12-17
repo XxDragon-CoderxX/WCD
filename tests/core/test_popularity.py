@@ -3,8 +3,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from pegwell import db
-from pegwell.core import ledger, popularity
+from pegwell import db, seed
+from pegwell.core import clock, ledger, popularity
 
 
 def counted_by_hand(conn, item_id, first, last):
@@ -56,3 +56,19 @@ def test_the_sentence(total, totals, text):
 def test_ordinals():
     assert [popularity.ordinal(n) for n in (1, 2, 3, 4, 11, 12, 13, 21, 22)] == [
         "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd"]
+
+
+@pytest.mark.parametrize("day", [date(2027, 4, 15), date(2027, 3, 1), date(2026, 12, 17), date(2027, 1, 31), date(2028, 2, 29), date(2027, 8, 1)])
+def test_every_demo_item_has_enough_history_for_both_graphs(tmp_path, day):
+    """Whatever day the demo is built on, even the first of a month."""
+    clock.set_today(day)
+    try:
+        conn = db.connect(tmp_path / "history.db")
+        seed.build(conn, demo=True)
+        for item in db.rows(conn, "active_items"):
+            for graph in popularity.popularity(conn, item["id"], day):
+                assert graph["total"] >= popularity.ENOUGH_LOANS, (item["slug"], graph["key"])
+                assert "not enough" not in graph["sentence"]
+        conn.close()
+    finally:
+        clock.set_today(None)

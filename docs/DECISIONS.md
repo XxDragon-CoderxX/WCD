@@ -113,3 +113,7 @@ Found by using the finished redesign as a first-time visitor.
 68. **`wsgi.py` starts a demo that does not last,** because Vercel's disk is temporary. Real use needs one computer that keeps its disk, as `run.py` expects.
 69. **No live streams there.** Each one would hold a function open. Pages already knew how to check every five seconds, so they do that.
 70. **A session holds the email as well as the account number.** Two copies of the demo can give the same number to different people, and neither may become the other.
+
+### More demo history
+
+71. **Thirty-four more finished loans, so every item has both of its graphs.** They are invented, like the rest of the demo. The rule that fewer than three loans is not enough to show a pattern stays, because a real shed starts empty.
