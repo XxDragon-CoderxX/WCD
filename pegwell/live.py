@@ -22,6 +22,7 @@ LOOK_SECONDS = 1
 class Broadcaster:
     def __init__(self) -> None:
         self._lock = threading.Lock()
+        self.most_streams = MOST_STREAMS
         # Each listener, and whose loans it hears about. None means it listens to the whole board.
         self._listeners: dict[queue.Queue[str], frozenset[str] | None] = {}
         # Starting from the clock means the number still goes up after a restart.
@@ -44,7 +45,7 @@ class Broadcaster:
         """The text sent down one connection, until the browser leaves."""
         listener: queue.Queue[str] = queue.Queue()
         with self._lock:
-            is_full = len(self._listeners) >= MOST_STREAMS
+            is_full = len(self._listeners) >= self.most_streams
             if not is_full:
                 self._listeners[listener] = None if hears is None else frozenset(hears)
         if is_full:

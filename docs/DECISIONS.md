@@ -107,3 +107,9 @@ Found by using the finished redesign as a first-time visitor.
 65. **The conversation lives in the browser tab only** and is thrown away when a different person signs in, because it may hold a group's loans.
 66. **The button sits above the dock on phones** and hides while the reserve bar or a tour card needs the corner. The tour's offer now sits in the page on upright tablets too.
 67. **It does not mention address, hours or phone number, because the site has none.** It says that instead of guessing.
+
+### The demo on Vercel
+
+68. **`wsgi.py` starts a demo that does not last,** because Vercel's disk is temporary. Real use needs one computer that keeps its disk, as `run.py` expects.
+69. **No live streams there.** Each one would hold a function open. Pages already knew how to check every five seconds, so they do that.
+70. **A session holds the email as well as the account number.** Two copies of the demo can give the same number to different people, and neither may become the other.

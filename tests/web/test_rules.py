@@ -8,7 +8,7 @@ ROOT = Path(__file__).parent.parent.parent
 CODE = ROOT / "pegwell"
 CSS = sorted((CODE / "static/css").glob("*.css"))
 VIEWS = sorted((CODE / "views").rglob("*.html"))
-PYTHON = [p for p in [*CODE.rglob("*.py"), ROOT / "run.py", ROOT / "config.py"]]
+PYTHON = [p for p in [*CODE.rglob("*.py"), ROOT / "run.py", ROOT / "config.py", ROOT / "wsgi.py"]]
 SCRIPTS = sorted((CODE / "static/js").glob("*.js"))
 
 

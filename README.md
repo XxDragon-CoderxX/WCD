@@ -71,6 +71,16 @@ School Wi-Fi often stops devices from seeing each other. If the phone cannot con
 
 Add `--port 8001` if another program is using 8000. `--reset` refuses to run without `--demo`, so it cannot erase real records.
 
+## Put the demo on Vercel
+
+`wsgi.py` is the file Vercel starts. It always runs the demo.
+
+1. Import the GitHub repository at vercel.com/new and leave every build setting as it is.
+2. Under Environment Variables add `PEGWELL_SECRET`. Make a value with `python3 -c "import secrets; print(secrets.token_hex(32))"`. Never put it in a file here.
+3. Press Deploy.
+
+Changes made on that site do not last. Vercel can run several copies, each with its own demo, and wipes them when they are idle. Live updates check every five seconds there. Use your own computer to present, and never keep real records on Vercel.
+
 ## Backup plan: run from a USB drive
 
 Do this at home, on the same kind of computer (Mac or Windows) with the same Python version that you will present on.

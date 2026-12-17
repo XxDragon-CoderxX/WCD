@@ -29,7 +29,9 @@ def close_connection(_error: BaseException | None = None) -> None:
 def current_user() -> sqlite3.Row | None:
     if "user" not in g:
         user_id = session.get("user")
-        g.user = db.row(get_conn(), "user_by_id", id=user_id) if user_id else None
+        found = db.row(get_conn(), "user_by_id", id=user_id) if user_id else None
+        # After a reset, or on another copy of the demo, the same number can belong to somebody else.
+        g.user = found if found and found["email"] == session.get("email") else None
     return g.user
 
 

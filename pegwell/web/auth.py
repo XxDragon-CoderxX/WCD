@@ -47,7 +47,7 @@ def sign_in_send():
 
 def _welcome(user):
     """Start the session, add what they wanted before signing in, and go back to that page."""
-    start_session(user["id"])
+    start_session(user["id"], user["email"])
     return redirect(wanted.claim(user) or safe_next(request.form.get("next"), "/dashboard"))
 
 

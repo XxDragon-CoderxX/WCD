@@ -101,11 +101,11 @@ def refuse(user: sqlite3.Row | None) -> Response | tuple[dict, int]:
     return redirect(url_for("auth.sign_in", next=came_from))
 
 
-def start_session(user_id: int) -> None:
+def start_session(user_id: int, email: str) -> None:
     """A new session at sign-in, keeping only what the visitor wanted to add to a tray."""
     wanted = session.get("wanted")
     session.clear()
-    session["user"] = user_id
+    session["user"], session["email"] = user_id, email
     if wanted:
         session["wanted"] = wanted
     form_token()
