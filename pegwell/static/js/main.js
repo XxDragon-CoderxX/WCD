@@ -1,9 +1,10 @@
-// Loaded on every page: the dock menu, search, display switches, steppers, double-tap protection, passwords, messages and the light on the glass.
+// Loaded on every page: the dock menu, search, the tour, display switches, steppers, double-tap protection, passwords, messages and the light on the glass.
 
 import { announce } from "./announce.js";
 import { setUpDisplay } from "./display.js";
 import { motionIsOff } from "./motion.js";
 import { setUpSearch } from "./search.js";
+import { setUpTour } from "./tour.js";
 
 // A drop-down menu closes with Escape or a press outside it.
 function setUpMenus() {
@@ -130,4 +131,5 @@ setUpPrint();
 setUpLight();
 setUpDisplay();
 setUpSearch();
+setUpTour();
 greet();

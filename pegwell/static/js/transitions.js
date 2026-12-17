@@ -15,6 +15,8 @@
   // Forward moves left (1), back moves right (-1).
   function directionOf({ from, entry, navigationType }) {
     if (navigationType === "traverse") return entry.index < from.index ? -1 : 1;
+    const [before, after] = [from.url, entry.url].map((url) => Number(new URL(url).searchParams.get("tour")));
+    if (before && after) return after < before ? -1 : 1; // The tour's stops have their own order.
     return place(entry.url) < place(from.url) ? -1 : 1;
   }
 

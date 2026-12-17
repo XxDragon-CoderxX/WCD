@@ -69,6 +69,11 @@ export function slideIn(element) {
   play(element, [{ transform: "translateX(40px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: GLIDE });
 }
 
+// Something that is about to be removed fades first. Wait for it, then remove it.
+export function fadeAway(element) {
+  return play(element, [{ opacity: 1 }, { opacity: 0, translate: "0 12px" }], { duration: 180, easing: GLIDE });
+}
+
 // The bar at the bottom of the screen comes up from below it.
 export function riseUp(element) {
   play(element, [{ translate: "0 120%", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 420, easing: GLIDE });

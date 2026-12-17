@@ -1,0 +1,23 @@
+{# The quick tour: a small card, and on the pages people arrive at, an offer to start it. #}
+{% from "partials/macros.html" import secure %}
+{% if tour %}
+<section class="tour" role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text" tabindex="-1" data-tour="{{ tour.name }}">
+  <p class="tour__count">{{ tour.number }} of 3</p>
+  <h2 class="tour__title" id="tour-title">{{ tour.title }}</h2>
+  <p id="tour-text">{{ tour.text }}</p>
+  <div class="tour__buttons">
+    <form class="tour__{{ "skip" if tour.next else "finish" }}" action="/tour" method="post" data-tour-leave>{{ secure(form_token()) }}<input type="hidden" name="next" value="{{ tour_leave }}">
+      {% if tour.next %}<button class="plain-button" type="submit">Skip</button>{% else %}<button class="button button--main" type="submit">Finish</button>{% endif %}</form>
+    {% if tour.back %}<a class="button" href="{{ tour.back }}">Back</a>{% endif %}
+    {% if tour.next %}<a class="button button--main" href="{{ tour.next }}">Next</a>{% endif %}
+  </div>
+</section>
+{% elif offers_tour %}
+<aside class="tour tour--offer" aria-label="Quick tour" data-tour-offer>
+  <p class="tour__title">New here? Take the <span class="tour__together">20-second</span> tour</p>
+  <div class="tour__buttons">
+    <form class="tour__skip" action="/tour" method="post" data-tour-leave>{{ secure(form_token()) }}<input type="hidden" name="next" value="{{ tour_leave }}"><button class="plain-button" type="submit">No thanks</button></form>
+    <a class="button button--main" href="{{ tour_start }}">Start</a>
+  </div>
+</aside>
+{% endif %}

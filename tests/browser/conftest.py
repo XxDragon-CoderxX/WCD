@@ -49,10 +49,13 @@ def open_page(chromium, site):
     """open_page("phone", "choir") gives a page that fails the test on any console error."""
     contexts, problems = [], []
 
-    def make(size="laptop", user=None, **options):
+    def make(size="laptop", user=None, offers_tour=False, **options):
         width, height = SIZES.get(size, size)
         context = chromium.new_context(viewport={"width": width, "height": height}, base_url=site, **options)
         contexts.append(context)
+        # The offer of a tour has its own tests. Elsewhere, people have already answered it.
+        if not offers_tour:
+            context.add_cookies([{"name": "tour", "value": "seen", "url": site}])
 
         def only_this_site(route):
             if not route.request.url.startswith(site):

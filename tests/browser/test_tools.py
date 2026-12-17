@@ -2,6 +2,7 @@
 import pytest
 
 from tests.browser.conftest import SIZES, let_it_settle, wait_until
+from tests.browser.test_quality import run_axe
 
 LOOKS = ["light", "dark"]
 
@@ -383,3 +384,74 @@ def test_search_and_help_without_javascript(open_page):
     page.get_by_label("Search or ask a question").first.fill("how do i give it back late")
     page.locator("main").get_by_role("button", name="Search").click()
     page.get_by_text("It shows as late on the board").first.wait_for()
+
+
+# ---------- The quick tour ----------
+
+def stop(page, number):
+    page.get_by_role("dialog").get_by_text(f"{number} of 3").wait_for()
+    return page.get_by_role("dialog")
+
+
+@pytest.mark.parametrize("look", LOOKS)
+@pytest.mark.parametrize("size", SIZES)
+@pytest.mark.parametrize("user", [None, "choir", "steward"])
+def test_the_whole_tour(look_page, size, look, user):
+    page = look_page(size, user, look, offers_tour=True, bypass_csp=True)
+    page.goto("/dashboard" if user else "/")
+    assert run_axe(page) == []
+    page.get_by_role("link", name="Start", exact=True).click()
+    for number in (1, 2, 3):
+        card = stop(page, number)
+        let_it_settle(page)
+        light, box = page.locator(".tour__light").bounding_box(), card.bounding_box()
+        assert light["width"] > 40 and light["y"] >= -8, "the control is on the screen"
+        if number == 2:
+            page.get_by_role("button", name="5 more people").click()
+            assert page.get_by_label("How many people?").input_value() == "125"
+            dial = page.locator("[data-dial]").bounding_box()
+            assert dial["y"] + dial["height"] <= box["y"] or dial["x"] + dial["width"] <= box["x"]
+        assert run_axe(page) == []
+        if number < 3:
+            card.get_by_role("link", name="Next").click()
+    card.get_by_role("button", name="Finish").click()
+    page.locator(".tour").wait_for(state="detached")
+    assert page.locator(".tour__light").count() == 0 and "tour" not in page.url
+    page.goto("/board")
+    assert page.locator(".tour").count() == 0
+
+
+def test_the_tour_by_keyboard(open_page):
+    page = open_page("laptop", offers_tour=True)
+    page.goto("/board?tour=1")
+    card = stop(page, 1)
+    assert card.evaluate("card => card === document.activeElement")
+    for _ in range(2):
+        page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    stop(page, 2)
+    page.keyboard.press("Escape")
+    page.locator(".tour").wait_for(state="detached")
+    assert page.evaluate("document.activeElement.id") == "main"
+    page.goto("/")
+    assert page.locator(".tour").count() == 0
+
+
+def test_no_thanks(open_page):
+    page = open_page("phone", offers_tour=True)
+    page.goto("/")
+    page.get_by_role("button", name="No thanks").click()
+    page.locator(".tour").wait_for(state="detached")
+    for path in ("/", "/board"):
+        page.goto(path)
+        assert page.locator(".tour").count() == 0
+
+
+def test_the_offer_and_the_stops_without_javascript(open_page):
+    page = open_page("phone", offers_tour=True, java_script_enabled=False)
+    page.goto("/")
+    page.get_by_role("link", name="Start", exact=True).click()
+    page.get_by_role("link", name="Next").click()
+    page.get_by_role("link", name="Next").click()
+    page.get_by_role("button", name="Finish").click()
+    assert page.locator(".tour").count() == 0

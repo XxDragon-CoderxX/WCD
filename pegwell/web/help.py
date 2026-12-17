@@ -17,6 +17,7 @@ from ..core.planner import MOST_PEOPLE
 from ..core.search import best_match, matches, words_in
 from ..core.stock import load_stock
 from ..security import access
+from . import tour
 from .common import current_user, get_conn
 
 bp = Blueprint("help", __name__)
@@ -50,6 +51,7 @@ PAGES = [
 # "weekend" becomes the next Saturday. Nothing here changes a loan: it opens the right page.
 ACTIONS = [
     ("See what is free on Saturday", "/board?day=weekend", EVERYONE, "weekend available open today"),
+    ("Take the tour", "tour", EVERYONE, "guide new start introduction quick"),
     ("Create a borrower account", "/signup", VISITOR, "sign up register join new"),
     ("Sign in", "/sign-in", VISITOR, "log in login account"),
     ("Ask for more time", "/loans", BORROWER, "extend longer late extension"),
@@ -146,8 +148,12 @@ def places(table: list[tuple], question: str, role: str) -> list[dict]:
         own = words_in(name)
         if role in who and typed and all(any(w.startswith(t) for w in own + others.split()) for t in typed):
             is_named = all(any(w.startswith(t) for w in own) for t in typed)
-            found.append((not is_named, {"name": name, "link": link.replace("weekend", str(next_saturday(clock.today())))}))
+            found.append((not is_named, {"name": name, "link": real_link(link)}))
     return [place for _rank, place in sorted(found, key=lambda pair: pair[0])[:MOST_PLACES]]
+
+
+def real_link(link: str) -> str:
+    return tour.stops()[0]["link"] if link == "tour" else link.replace("weekend", str(next_saturday(clock.today())))
 
 
 def planned(question: str) -> list[dict]:
@@ -172,7 +178,7 @@ def display_actions(question: str) -> list[dict]:
 
 def suggestions(role: str) -> list[dict]:
     """Four useful things to start from. A leading "?" marks a question to ask in the box."""
-    known = {name: link.replace("weekend", str(next_saturday(clock.today()))) for name, link, who, _ in PAGES + ACTIONS if role in who}
+    known = {name: real_link(link) for name, link, who, _ in PAGES + ACTIONS if role in who}
     known["Plan for 80 people"] = plan_link(80)
     return [{"name": text[1:], "link": url_for("help.page", q=text[1:]), "asks": True} if text.startswith("?")
             else {"name": text, "link": known[text]} for text in SUGGESTIONS[role]]
