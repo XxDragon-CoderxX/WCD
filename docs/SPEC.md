@@ -173,7 +173,7 @@ Upcoming, out now, past. Calendar file download, "Ask for more time" (checked ag
 | Where everything is | Ring chart: all here, some out, all out, with counts beside it | Availability today |
 | Handed out, Checked in | "1 of 3" with a filling bar each | Today's pickups and returns |
 | Work list, the largest panel | Tabs with live counts: Waiting for you, Going out, Coming back. Late ones first with a red label. People asking to join a group appear under Waiting for you | Requests and movements |
-| Loans this week | Seven bars. Tap one to see that day's count and its pickups and returns | Bookings by day |
+| Loans by day | Sixty days, seven at a time (see 5.10). Tap one to see that day's count and its pickups and returns | Bookings by day |
 
 Approve, Decline, Hand out and Check in work right in the list, with a message that offers Undo for 10 seconds. Undo adds a reversing row and never deletes. Decline asks for a short reason. Check in asks how many came back and "Good to lend again?", and "No" sends units to repair. Competing requests say who asked first. Loans due later, items in repair and overbooked days stay on this page.
 
@@ -203,6 +203,45 @@ Borrowers only: name, group (pick one or add a new one), email, and a password o
 
 How it works; Sources (MLA style, each listing the pages that use it); Accessibility; Credits; Sign in; Create a borrower account; 403, 404 and 500 pages with an empty painted outline, a plain explanation and a way back. In Phase 7: item editing, labels, spreadsheet import, Insights.
 
+### 5.10 Tools and tour
+
+Added on the `tools-and-tour` branch. Everything here works with JavaScript off and with the internet disconnected.
+
+**Dashboard cards are links.** Each card's title is a real link, stretched over the card with a pseudo-element. Buttons, forms, tabs and links inside sit above it. Never a link inside a link, never a click handler on a plain box. On hover (only where the device can hover) and on keyboard focus the border turns yellow, 2 px, with no layout shift, a soft glow and a 2 px lift in 180 ms. Pressing settles it back. With less motion only the border changes.
+
+| Steward card | Goes to | Numbers inside go to |
+|---|---|---|
+| Loans out today | `/desk/loans?show=out` | Groups: sorted by group. Units: the same page. Late: `?show=late` |
+| Where everything is | `/board` for today | All here, Some out, All out: the board with only those items and a "Show everything" link |
+| Handed out, Checked in | `?show=handed-out`, `?show=checked-in` | |
+| Loans by day | `/desk/loans?day=` the chosen day | |
+| In repair | `/desk/repairs` | Each item: its page |
+
+| Borrower card | Goes to |
+|---|---|
+| Bring back next, Your next request | That loan on `/loans` |
+| What you have | `/loans`. Each item goes to its own page |
+| Next event | `/plan` with the number already set |
+| Borrow again | The board on that Saturday |
+
+**Loans `/desk/loans`, stewards only.** Every loan, with filters for Out, Late, Going out, Coming back, Handed out today, Checked in today and Past, a day picker and a group filter, all kept in the address. Each row has the same buttons as the work list. Every list has as many entries as the number that led there.
+
+**Loans by day** covers 60 days, seven at a time, in a strip with a visible scroll bar, Earlier and Later buttons, arrow keys and whole-day snapping. One scale for all bars. One query for all days.
+
+**Repairs `/desk/repairs`, stewards only.** Open repairs with Finish repair, finished ones with how long each took, and an "Add a repair" form: item, how many, what is wrong. The item page has "Send to repair." Only units in the shed can be sent: owned, minus in repair, minus out. If too few are left for approved loans, name those loans and ask once more, but never block. Undo for 10 seconds.
+
+**How popular is this item?** On the item page, for stewards only: a line of how often it was borrowed over 6 months or 12 weeks, a quieter line for the average item, one sentence worked out from the data, and a hidden table. Only loans that really went out count. The unfinished month is dashed. Under 3 loans it says there is not enough history. The data is never sent to anyone else.
+
+**Scan to check in.** `/i/<code>`, the address on each label, opens a one-button page for a signed-in steward: Check in if it is out, Hand out if it is due to leave today, otherwise Send to repair and Open item page. Everyone else goes to the item page. Opening the address changes nothing.
+
+**Reserve from the calendar.** Each of the next 60 days on the item page is a link. Tap one day, then a later one to stretch the loan. A bar at the bottom shows the dates, how many are free on all of them, the amount and Add to tray. With none free it offers the nearest open days and the waitlist.
+
+**Search and help.** Control+K, Command+K or the search button in the dock. Results in four groups: Answers, Items, Pages, Actions, and only what the person's role may see, enforced by the server. Answers come word for word from `data/answers.csv`, ranked with BM25 written in `core/answers.py`. When nothing scores well enough it says "I could not find that." It never writes new text. `/help?q=` does the same with JavaScript off. It is called "Search and help."
+
+**Impact counter.** "42 loans shared instead of bought, by 6 groups, from one shed." One loan here is one item lent on one request, counted from the movements. It links to "How we count" on How it works, and says "Demo data" while the demo is loaded.
+
+**Quick tour.** Offered once, in a small card that blocks nothing. Three stops: the board and its days, the planner's dial, the tray. Back, Next, Skip and Escape. It never moves on by itself. The choice is kept in a cookie, and "Take the tour" stays in the footer.
+
 ### Words
 
 One name per thing: reserve, pick up, return, hang back, tray, steward, shelf. A button and its confirmation match ("Reserve 5 items," then "5 items reserved"). Errors say what happened and what to do, with no apology and no codes. American English. Dates as "Saturday, April 17."
@@ -217,11 +256,12 @@ config.py
 pegwell/
   __init__.py  db.py  schema.sql  seed.py  live.py  security.py
   queries/*.sql
-  core/   availability.py  reservations.py  planner.py  ledger.py  search.py  clock.py
+  core/   availability.py  reservations.py  planner.py  ledger.py  search.py  answers.py
+          repairs.py  popularity.py  clock.py
   web/    pages.py  board.py  plan.py  loans.py  desk.py  auth.py  api.py
   views/  layout.html  partials/  pages/
   static/ css/  js/  art/  fonts/
-data/     items.csv  organizations.csv  rules.csv  sources.csv
+data/     items.csv  organizations.csv  rules.csv  sources.csv  answers.csv
 tests/    core/  web/  browser/
 docs/     SPEC.md  PROGRESS.md  DECISIONS.md  ARCHITECTURE.md  AI_USE.md  SOURCES.md
           CREDITS.md  TESTING.md  STUDY_GUIDE.md
@@ -312,6 +352,7 @@ Dates are always relative to today, so the demo never goes stale. `python run.py
 - About 24 items, including: canopy 10 by 10 (6), canopy weight 40 lb (24), folding table (12), accessible table (4), folding chair (150), PA speaker (1), megaphone (1), projector (1), screen (1), drink cooler (3), clothing rack (5), hand truck (2), wagon (2), safety cones (24), first aid kit (2), cord reel (2), lantern (8), sign stand (6).
 - On today's board: most items in, three out, one late, one in repair, two requests waiting that compete for the same item, two pickups and two returns due.
 - Over the next 14 days the ruler must show visible change on most days.
+- About 40 more finished loans over the last 6 months, with ups and downs, and a few approved ones 2 to 8 weeks ahead. They never overbook, and today's board and work list stay as described above.
 
 `data/sources.csv` starts with the rows below. Mark each `verified = no`. I will open each source and change it to yes. Print a reminder in the server log, not on the site, while any used source is unverified.
 
